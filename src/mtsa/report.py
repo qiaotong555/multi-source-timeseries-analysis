@@ -348,13 +348,28 @@ def render_report(
     lines.append("## 8. 异常点与变化点")
     lines.append("")
     if ctx.anomalies:
-        lines.append(f"### 异常点（共 {len(ctx.anomalies)} 个）")
+        # 报告只列「结论级」的（每列前 k），全量候选留给交互图与 result.json。
+        shown = getattr(ctx, "conclusion_anomalies", None)
+        shown = ctx.anomalies if shown is None else shown
+        if len(shown) < len(ctx.anomalies):
+            lines.append(f"### 异常点（检出 {len(ctx.anomalies)} 个候选，报告列出 {len(shown)} 个）")
+        else:
+            lines.append(f"### 异常点（共 {len(ctx.anomalies)} 个）")
         lines.append("")
         lines.append(_md_table(
             ["时间", "序号", "列", "取值", "稳健 Z", "方法"],
             [[a.timestamp, str(a.index), a.column, _fmt(a.value), _fmt(a.score), a.method]
-             for a in ctx.anomalies[:MAX_TABLE_ROWS]],
+             for a in shown[:MAX_TABLE_ROWS]],
         ))
+        if len(shown) < len(ctx.anomalies):
+            k = ctx.plan.parameters.get("conclusion_top_k", 3)
+            lines.append("")
+            lines.append(
+                f"> 收敛规则：每列按稳健 |Z| 取前 {k} 个作为结论级异常；"
+                f"其余 {len(ctx.anomalies) - len(shown)} 个候选保留在 `data.anomalies`，"
+                f"可在第 8 张交互图与 `result.json` 中查看。候选不等于结论——"
+                f"列出全部会让报告里的「异常」形同虚设（精确率实测 0.13）。"
+            )
     elif ctx.tool_ran("detect_anomalies"):
         # 「未检出」必须带出实际执行范围：目标列数不等于实检列数（列缺失、点太少会被跳过），
         # 窗口也必须报 anomaly_window（不是指标模块的 rolling_window）。

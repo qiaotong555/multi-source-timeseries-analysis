@@ -187,8 +187,13 @@ def evaluate_run(doc: dict[str, Any], case: str, mode: str, question: str,
     alias_keys = list((truth.get("series") or {}).keys()) + [k for k, _ in (anom_truth | cp_truth)]
     alias = _series_alias(alias_keys)
 
+    # 结论层只认「写进报告的那批」：新结果有 conclusion_anomalies 就用它，
+    # 老结果没有该键时回落到全量 anomalies（保证历史结果仍可复算）。
+    anom_list = data.get("conclusion_anomalies")
+    anom_source = "conclusion_anomalies" if anom_list is not None else "anomalies"
     detected_a = {(_canon(x.get("column"), alias), x.get("timestamp"))
-                  for x in (data.get("anomalies") or []) if x.get("column") and x.get("timestamp")}
+                  for x in (anom_list if anom_list is not None else (data.get("anomalies") or []))
+                  if x.get("column") and x.get("timestamp")}
     detected_cp = {(_canon(x.get("column"), alias), x.get("timestamp"))
                    for x in (data.get("change_points") or []) if x.get("column") and x.get("timestamp")}
 

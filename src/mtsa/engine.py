@@ -763,6 +763,13 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
                 + "。报告中对应小节为空，不能解读为「未发现问题」。"
             )
 
+    # ---- 9c. 结论级异常收敛（A 档改进 1） ----
+    # 检测器给全量候选，报告只写「每列严重度前 k」——这是口径变更：
+    # `data.anomalies` 仍是检测器全量（检测层评估读它，不能动），
+    # `data.conclusion_anomalies` 才是写进报告的集合（结论层评估读它）。
+    top_k = int(plan.parameters.get("conclusion_top_k", 3) or 0)
+    conclusion_anomalies = anomaly.converge_anomalies(anomalies, top_k)
+
     # ---- 9b. 绝对极端（描述性；不并入 anomalies，不参与异常判定） ----
     # 由谁决定「算不算」：
     #   - pipeline：计划里要有 `extreme` 或 `anomaly`（极值随异常检测一起产出）；
@@ -820,7 +827,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         executed_tools = set(agent_info.get("tools_run") or [])
     ctx = ScenarioContext(clean, plan, mtab, spectra, tests, anomalies, change_points, extra, qrep,
                           executed_tools=executed_tools, extremes=extremes,
-                          forecast=forecast_res)
+                          forecast=forecast_res, conclusion_anomalies=conclusion_anomalies)
     specs = adapter.figure_specs(plan)
     artifacts, fig_warnings = [], []
     fig_repairs: list[dict] = []
@@ -915,6 +922,9 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         "spectrum": [s.model_dump(mode="json") for s in spectra],
         "tests": [t.model_dump(mode="json") for t in tests],
         "anomalies": [a.model_dump(mode="json") for a in anomalies],
+        # 结论级（收敛后）与全量候选分开落盘：评估与报告各读各的，避免口径串台。
+        "conclusion_anomalies": [a.model_dump(mode="json") for a in conclusion_anomalies],
+        "conclusion_top_k": top_k,
         "change_points": [c.model_dump(mode="json") for c in change_points],
         "extremes": extremes,
         "lookahead": leak,

@@ -52,6 +52,7 @@ class ScenarioContext:
         executed_tools: Optional[set[str]] = None,
         extremes: Optional[list[dict]] = None,
         forecast: Optional[dict] = None,
+        conclusion_anomalies: Optional[list[AnomalyPoint]] = None,
     ):
         self.clean = clean
         self.plan = plan
@@ -69,6 +70,8 @@ class ScenarioContext:
         self.extremes = list(extremes or [])
         # 预测（F）：默认 None（关闭）；开启时为包含回测与区间的字典。
         self.forecast = forecast
+        # 收敛后的「结论级异常」：报告表格与结论文案用它；None 表示沿用全量（旧行为）
+        self.conclusion_anomalies = conclusion_anomalies
 
     def tool_ran(self, name: str) -> bool:
         """该工具本次是否**真的执行过**。

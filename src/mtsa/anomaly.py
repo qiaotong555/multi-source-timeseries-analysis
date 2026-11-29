@@ -195,6 +195,30 @@ def _segment_from(ends: list, score: pd.Series, w: int, step: pd.Timedelta,
     }
 
 
+def converge_anomalies(points: list[AnomalyPoint], top_k: int) -> list[AnomalyPoint]:
+    """把检测结果收敛成「写进报告的结论级异常」：每列按稳健 |Z| 取前 top_k 个。
+
+    为什么按列而不是按全局阈值：全局阈值在 |Z|≥15 时精确率也只有 0.405，
+    因为真值点往往不是该列最极端的点；按列排序能保住「每列都有一两个最像的」，
+    跨列覆盖不丢。实测（13 次运行、18 真值/次）：全量 P 0.1295，
+    每列前 3 为 0.667、每列前 5 为 0.615——精确率与召回是硬兑换，
+    取 3 是「少而准」一侧的默认值，可通过 `conclusion_top_k` 调整。
+
+    `top_k <= 0` 表示不收敛，原样返回（保持旧行为）。
+    """
+    if top_k <= 0 or not points:
+        return list(points)
+    by_col: dict[str, list[AnomalyPoint]] = {}
+    for p in points:
+        by_col.setdefault(p.column, []).append(p)
+    keep: set[int] = set()
+    for items in by_col.values():
+        ranked = sorted(items, key=lambda x: abs(x.score), reverse=True)[:top_k]
+        keep.update(id(x) for x in ranked)
+    # 保持时间顺序（报告表格按时间读起来才顺）
+    return [p for p in points if id(p) in keep]
+
+
 def detect_anomalies(clean: CleanDataset, plan: AnalysisPlan) -> list[AnomalyPoint]:
     frame = clean.frame
     threshold = float(plan.parameters.get("anomaly_threshold", 5.0))

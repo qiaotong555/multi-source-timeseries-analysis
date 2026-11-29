@@ -450,7 +450,7 @@ class WeatherAdapter(ScenarioAdapter):
             for col, items in list(by_col.items())[:3]:
                 worst = max(items, key=lambda x: abs(x.score))
                 add("异常检测",
-                    f"{col}：检出 {len(items)} 个异常点，最显著者位于 {worst.timestamp}，"
+                    f"{col}：检出 {len(items)} 个候选异常点，最显著者位于 {worst.timestamp}，"
                     f"取值 {worst.value:.3f}，稳健 Z={worst.score:.2f}（方法：{worst.method}）。",
                     [], ["art_fig_anomaly"], "src/mtsa/anomaly.py::detect_anomalies",
                     "阈值与窗口为可配置参数；极端值与真实事件需业务确认",
