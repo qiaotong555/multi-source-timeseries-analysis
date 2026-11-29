@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T22:06:01",
+  "generated_at": "2026-11-29T22:37:42",
   "source": "existing_results",
   "result_root": "artifacts\\t212_compare",
   "labels": {
@@ -21,27 +21,27 @@
           "truth_per_run": 18,
           "not_run_truth_instances": 0,
           "point": {
-            "tp": 156,
-            "fp": 78,
-            "fn": 78,
-            "detected": 234,
+            "tp": 234,
+            "fp": 247,
+            "fn": 0,
+            "detected": 481,
             "truth": 234,
-            "precision": 0.6667,
-            "recall": 0.6667,
-            "f1": 0.6667
+            "precision": 0.4865,
+            "recall": 1.0,
+            "f1": 0.6546
           },
           "event": {
-            "tp": 156,
-            "fp": 78,
-            "fn": 78,
-            "detected": 234,
+            "tp": 234,
+            "fp": 234,
+            "fn": 0,
+            "detected": 468,
             "truth": 234,
-            "precision": 0.6667,
-            "recall": 0.6667,
+            "precision": 0.5,
+            "recall": 1.0,
             "f1": 0.6667
           },
-          "mean_precision": 0.6667,
-          "mean_recall": 0.6667
+          "mean_precision": 0.4865,
+          "mean_recall": 1.0
         },
         "changepoint": {
           "scored_runs": 13,
@@ -118,32 +118,32 @@
         "runs": 13,
         "succeeded": 13,
         "anomaly": {
-          "scored_runs": 7,
-          "not_run_runs": 6,
+          "scored_runs": 6,
+          "not_run_runs": 7,
           "truth_per_run": 18,
-          "not_run_truth_instances": 108,
+          "not_run_truth_instances": 126,
           "point": {
-            "tp": 84,
-            "fp": 42,
-            "fn": 42,
-            "detected": 126,
-            "truth": 126,
-            "precision": 0.6667,
-            "recall": 0.6667,
-            "f1": 0.6667
+            "tp": 108,
+            "fp": 114,
+            "fn": 0,
+            "detected": 222,
+            "truth": 108,
+            "precision": 0.4865,
+            "recall": 1.0,
+            "f1": 0.6546
           },
           "event": {
-            "tp": 84,
-            "fp": 42,
-            "fn": 42,
-            "detected": 126,
-            "truth": 126,
-            "precision": 0.6667,
-            "recall": 0.6667,
+            "tp": 108,
+            "fp": 108,
+            "fn": 0,
+            "detected": 216,
+            "truth": 108,
+            "precision": 0.5,
+            "recall": 1.0,
             "f1": 0.6667
           },
-          "mean_precision": 0.6667,
-          "mean_recall": 0.6667
+          "mean_precision": 0.4865,
+          "mean_recall": 1.0
         },
         "changepoint": {
           "scored_runs": 4,
@@ -286,13 +286,13 @@
     "agent_vs_pipeline": {
       "anomaly": {
         "pipeline_scored_runs": 13,
-        "agent_scored_runs": 7,
-        "agent_not_run_runs": 6,
-        "pipeline_tp_instances": 156,
-        "agent_tp_instances": 84,
-        "missed_instances_due_to_not_run": 108,
-        "pipeline_fp_instances": 78,
-        "agent_fp_instances": 42,
+        "agent_scored_runs": 6,
+        "agent_not_run_runs": 7,
+        "pipeline_tp_instances": 234,
+        "agent_tp_instances": 108,
+        "missed_instances_due_to_not_run": 126,
+        "pipeline_fp_instances": 247,
+        "agent_fp_instances": 114,
         "distinct_truth": 18,
         "pipeline_distinct_hit": 18,
         "agent_distinct_hit": 18,
@@ -350,26 +350,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -553,26 +553,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -932,26 +932,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -1137,26 +1137,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -1347,26 +1347,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -1723,26 +1723,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -1920,26 +1920,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "not_run",
@@ -2112,26 +2112,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -2310,26 +2310,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -2511,26 +2511,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -2692,42 +2692,21 @@
       ],
       "executed_tools": [
         "compute_metrics",
-        "run_stat_tests",
-        "detect_anomalies"
+        "run_stat_tests"
       ],
-      "conclusion_count": 40,
+      "conclusion_count": 34,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
         "季节性": 10,
         "相关性": 3,
-        "滞后关系": 1,
-        "异常检测": 3,
-        "极端值": 3
+        "滞后关系": 1
       },
       "anomaly": {
-        "state": "scored",
-        "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
-          "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
-        },
-        "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
-          "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
-        },
-        "detected_events": 18
+        "state": "not_run",
+        "point": null,
+        "event": null,
+        "reason": "detect_anomalies 未执行，不能把未看当成没异常"
       },
       "changepoint": {
         "state": "not_run",
@@ -2900,26 +2879,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -3094,26 +3073,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "not_run",
@@ -3282,26 +3261,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -3474,26 +3453,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "not_run",
@@ -3662,26 +3641,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -4030,26 +4009,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -4403,26 +4382,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -4945,26 +4924,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",
@@ -5148,26 +5127,26 @@
       "anomaly": {
         "state": "scored",
         "point": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 19,
+          "fn": 0,
+          "detected": 37,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
-          "f1": 0.6667
+          "precision": 0.4865,
+          "recall": 1.0,
+          "f1": 0.6546
         },
         "event": {
-          "tp": 12,
-          "fp": 6,
-          "fn": 6,
-          "detected": 18,
+          "tp": 18,
+          "fp": 18,
+          "fn": 0,
+          "detected": 36,
           "truth": 18,
-          "precision": 0.6667,
-          "recall": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
           "f1": 0.6667
         },
-        "detected_events": 18
+        "detected_events": 36
       },
       "changepoint": {
         "state": "scored",

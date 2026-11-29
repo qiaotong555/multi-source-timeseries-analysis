@@ -52,7 +52,7 @@ def test_engine_writes_both_sets(tmp_path):
     full = res.data["anomalies"]
     conv = res.data["conclusion_anomalies"]
     k = res.data["conclusion_top_k"]
-    assert k == 3
+    assert k == 8
     assert len(conv) <= len(full)
     # 每列不超过 k 个，且收敛集是全量的子集（按 列+时间 比较）
     per_col: dict[str, int] = {}

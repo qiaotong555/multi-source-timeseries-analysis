@@ -767,7 +767,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     # 检测器给全量候选，报告只写「每列严重度前 k」——这是口径变更：
     # `data.anomalies` 仍是检测器全量（检测层评估读它，不能动），
     # `data.conclusion_anomalies` 才是写进报告的集合（结论层评估读它）。
-    top_k = int(plan.parameters.get("conclusion_top_k", 3) or 0)
+    top_k = int(plan.parameters.get("conclusion_top_k", 8) or 0)
     conclusion_anomalies = anomaly.converge_anomalies(anomalies, top_k)
 
     # ---- 9b. 绝对极端（描述性；不并入 anomalies，不参与异常判定） ----

@@ -362,7 +362,7 @@ def render_report(
              for a in shown[:MAX_TABLE_ROWS]],
         ))
         if len(shown) < len(ctx.anomalies):
-            k = ctx.plan.parameters.get("conclusion_top_k", 3)
+            k = ctx.plan.parameters.get("conclusion_top_k", 8)
             lines.append("")
             lines.append(
                 f"> 收敛规则：每列按稳健 |Z| 取前 {k} 个作为结论级异常；"
