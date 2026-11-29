@@ -235,15 +235,18 @@ def _execute(app: FastAPI, run_id: str) -> None:
                               mode=rec.mode, **rec.kwargs)
         res = run_with_timeout(req, timeout_s=app.state.run_timeout,
                                verbose=False, cancel_event=event)
+        # 先算出终态，**最后**才写进 rec.status。轮询方以 status 为「可读」信号：
+        # 先写状态再填 artifacts，会让它读到「succeeded 但产物为空」——全量并发跑时
+        # 真实出现过（tests/test_api_store.py::test_state_survives_restart 间歇失败）。
         if res.status == "cancelled":
-            rec.status = "cancelled"
+            status = "cancelled"
         elif res.status == "succeeded":
-            rec.status = "succeeded"
+            status = "succeeded"
         else:
             code = res.error.code if res.error else None
             required = FIXABLE_INPUTS.get(code or "")
             # 「补一个字段就能跑」与「跑不动」是两回事：前者挂起等输入，后者判失败。
-            rec.status = "waiting_for_input" if required else "failed"
+            status = "waiting_for_input" if required else "failed"
             rec.input_required = list(required or [])
         rec.engine_run_id = getattr(res, "run_id", None)
         if res.error is not None:
@@ -259,6 +262,7 @@ def _execute(app: FastAPI, run_id: str) -> None:
              "bytes": os.path.getsize(a.path) if os.path.exists(a.path) else None}
             for a in res.artifacts
         ]
+        rec.status = status
     except Exception as exc:                            # noqa: BLE001  兜底，不让线程静默死掉
         rec.status = "failed"
         rec.error = {"code": "INTERNAL_ERROR", "node": "api",
