@@ -1,5 +1,5 @@
 # test_timeout_guard
-# status=PASS exit=0 duration=35.49s passed=8 failed=0 errors=0
+# status=PASS exit=0 duration=28.87s passed=8 failed=0 errors=0
 ........                                                                 [100%]
-8 passed in 32.22s
+8 passed in 26.72s
 
