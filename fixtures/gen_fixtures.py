@@ -240,6 +240,69 @@ EVAL_COLLECTIVE_HOURS = 8
 EVAL_COLLECTIVE_Z_RANGE = (7.0, 9.0)
 
 
+# ---------------- 财务报表样例（合成） ----------------
+# 六家公司 × 40 个季度。字段名与 Alpha Vantage / SEC XBRL 的常用标签对齐，
+# 后续接真实数据时只需换数据源，不改适配器。
+# 两家公司各注入一处红旗：WMT 应收增速持续高于收入，XOM 经营现金流/净利润偏低。
+FIN_COMPANIES = {
+    # rev0(百万美元), 年增长, 毛利率, 营业利润率, 净利率, 资产/收入, 负债/资产,
+    # 流动比率, 存货/收入, 应收/收入, OCF/净利润, 资本开支/收入
+    "AAPL": (50000, 0.06, 0.42, 0.28, 0.23, 2.20, 0.55, 1.10, 0.02, 0.12, 1.10, 0.04),
+    "MSFT": (25000, 0.10, 0.68, 0.38, 0.30, 2.50, 0.45, 1.60, 0.01, 0.15, 1.15, 0.05),
+    "WMT":  (120000, 0.03, 0.24, 0.04, 0.025, 0.55, 0.60, 0.90, 0.12, 0.03, 1.20, 0.03),
+    "XOM":  (80000, 0.01, 0.22, 0.08, 0.06, 1.20, 0.45, 1.30, 0.08, 0.10, 0.90, 0.06),
+    "KO":   (10000, 0.04, 0.60, 0.25, 0.20, 3.00, 0.70, 1.00, 0.05, 0.08, 1.10, 0.03),
+    "NVDA": (3000, 0.25, 0.62, 0.30, 0.25, 1.50, 0.30, 3.00, 0.10, 0.12, 1.00, 0.04),
+}
+FIN_QUARTERS = 40
+FIN_SEASONAL = (0.92, 0.96, 0.98, 1.14)
+
+
+def gen_financial(seed: int = SEED + 11) -> pd.DataFrame:
+    """生成 6 家公司 × 40 个季度的三张表摘要（单位：百万美元）。"""
+    rng = np.random.default_rng(seed)
+    periods = pd.date_range("2015-03-31", periods=FIN_QUARTERS, freq="QE")
+    rows: list[dict] = []
+    for symbol, (rev0, growth, gm, om, nm, a_ratio, l_ratio,
+                 current_ratio, inv_ratio, recv_ratio, ocf_ratio, capex_ratio) in FIN_COMPANIES.items():
+        for i, period in enumerate(periods):
+            t = i / 4.0
+            season = FIN_SEASONAL[i % 4]
+            rev = rev0 * (1.0 + growth) ** t * season * float(np.exp(rng.normal(0, 0.03)))
+            gross = rev * (gm + rng.normal(0, 0.004))
+            op = rev * (om + rng.normal(0, 0.003))
+            net = rev * (nm + rng.normal(0, 0.002))
+            assets = rev * a_ratio * float(np.exp(rng.normal(0, 0.02)))
+            liab = assets * (l_ratio + rng.normal(0, 0.01))
+            equity = assets - liab
+            cur_assets = assets * 0.45
+            cur_liab = cur_assets / max(current_ratio, 0.3)
+            inventory = rev * inv_ratio * float(np.exp(rng.normal(0, 0.05)))
+            receivables = rev * recv_ratio * float(np.exp(rng.normal(0, 0.05)))
+            ocf = net * (ocf_ratio + rng.normal(0, 0.05))
+            capex = rev * capex_ratio * float(np.exp(rng.normal(0, 0.05)))
+
+            # 红旗一：WMT 最后 8 个季度应收逐季上调（线性 ramp），
+            # 不能用固定倍数——固定倍数会在同比里相互抵消。
+            if symbol == "WMT" and i >= FIN_QUARTERS - 8:
+                receivables *= 1.0 + 0.10 * (i - (FIN_QUARTERS - 9))
+            # 红旗二：XOM 最后 4 个季度经营现金流只有净利润的 45%
+            if symbol == "XOM" and i >= FIN_QUARTERS - 4:
+                ocf *= 0.45
+
+            rows.append({
+                "period": period.strftime("%Y-%m-%d"), "symbol": symbol,
+                "revenue": round(rev, 4), "gross_profit": round(gross, 4),
+                "operating_income": round(op, 4), "net_income": round(net, 4),
+                "total_assets": round(assets, 4), "total_liabilities": round(liab, 4),
+                "total_equity": round(equity, 4),
+                "current_assets": round(cur_assets, 4), "current_liabilities": round(cur_liab, 4),
+                "inventory": round(inventory, 4), "receivables": round(receivables, 4),
+                "operating_cash_flow": round(ocf, 4), "capex": round(capex, 4),
+            })
+    return pd.DataFrame(rows)
+
+
 def _stratified_positions(rng, n: int, k: int, exclude=None, margin: int = 1) -> list[int]:
     """把 [0, n) 等分 k 段，每段随机取一个位置，避免异常扎堆。"""
     edges = np.linspace(0, n - margin, k + 1).astype(int)
@@ -367,7 +430,7 @@ def main(argv: list[str] | None = None) -> None:
 
     ap = argparse.ArgumentParser(description="生成 fixtures")
     ap.add_argument("--only", default="all",
-                    choices=("all", "weather_eval_large"),
+                    choices=("all", "weather_eval_large", "financial"),
                     help="只生成指定产物；默认全量（确定性，重跑逐字节一致）")
     args = ap.parse_args(argv)
 
@@ -377,6 +440,11 @@ def main(argv: list[str] | None = None) -> None:
         we3l.to_csv(os.path.join(HERE, "labels_weather_eval_v3.csv"), index=False,
                     encoding="utf-8-sig")
         print("已生成：weather_eval_v3.csv（%d 行，%d 站）" % (len(we3), we3["station"].nunique()))
+    if args.only in ("all", "financial"):
+        fin = gen_financial()
+        fin.to_csv(os.path.join(HERE, "financial_us_v1.csv"), index=False, encoding="utf-8-sig")
+        print("已生成：financial_us_v1.csv（%d 行，%d 家）"
+              % (len(fin), fin["symbol"].nunique()))
     if args.only != "all":
         return
 

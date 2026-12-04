@@ -46,6 +46,7 @@ from .models import (
     ErrorDetail,
     EventRecord,
 )
+from .scenarios import financial as financial_scene  # noqa: F401  注册适配器
 from .scenarios import stock as stock_scene  # noqa: F401  注册适配器
 from .scenarios import weather as weather_scene  # noqa: F401
 from .scenarios.base import ScenarioContext, detect_scene, get_adapter

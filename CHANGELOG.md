@@ -33,6 +33,21 @@
 - 隔离是**进程级**，不是安全边界（本机无容器运行时）；报告与字段说明中都写明。
 - `reproduce.py` 不重建该通道——模型每次生成的代码可能不同，脚本本身才是复现单位。
 
+## 未发布
+
+**新增：财务报表场景 `financial`（季度，仅 pipeline）**
+
+- 字段别名覆盖合成夹具、Alpha Vantage、SEC XBRL 常见标签；多家公司按 `symbol` 分组，
+  引擎透视成 `revenue@AAPL` 形式的宽表。
+- 17 个场景指标：毛利率/营业利润率/净利率、ROE/ROA、资产周转、权益乘数、杜邦 ROE、
+  流动比率、资产负债率、OCF/净利润、应计比率、应收同比与「应收增速减收入增速」、
+  资本开支/收入、收入 TTM 与同比。
+- 季度频率，`plan.not_supported` 明确关闭 `spectrum` 与 `seasonal`；变化点仅作描述。
+- 新增图表类型 `metric_bar`（按实体画场景指标），用于同行对比。
+- 夹具 `fixtures/financial_us_v1.csv` 为**合成数据**（6 家 × 40 季），不是真实行情。
+- `scripts/import_financials.py`：把 Alpha Vantage 的三张表 JSON 合并成同一套列名，
+  统一换算为百万美元；SEC EDGAR 直连在本机 403，故走聚合层。
+
 ## 0.7.1 — 2026-11-15
 
 补丁版本：修 0.7.0 的 `reproduce.py` 少写两个参数。

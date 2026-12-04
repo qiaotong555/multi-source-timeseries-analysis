@@ -1,0 +1,410 @@
+# -*- coding: utf-8 -*-
+"""财务报表场景：季度三张表摘要 → 比率、杜邦分解与红旗。
+
+边界
+----
+- **季度频率**：频谱、季节分解、变化点在这个尺度上没有意义，计划里明确不选；
+- **面板数据**：多家公司按 `symbol` 分组，引擎会透视成 `revenue@AAPL` 这种宽表；
+- **TTM 口径**：利润表与现金流用最近 4 个季度求和，资产负债表用最近 4 季均值，
+  避免单季季节性把比率拉偏；
+- 领域知识只放在适配器里，数值计算复用引擎的通用指标与检验。
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pandas as pd
+
+from ..models import (
+    AnalysisPlan,
+    CleanDataset,
+    Conclusion,
+    DatasetProfile,
+    Evidence,
+    MetricRow,
+    MetricTable,
+    QualityReport,
+)
+from .base import ScenarioAdapter, ScenarioContext, register
+
+# 字段别名：合成夹具、Alpha Vantage、SEC XBRL 常见标签都收进来。
+ALIASES: dict[str, tuple[str, ...]] = {
+    "revenue": ("revenue", "total_revenue", "revenues", "sales", "revenuefromcontractwithcustomer"),
+    "gross_profit": ("gross_profit", "grossprofit"),
+    "operating_income": ("operating_income", "operatingincome", "ebit"),
+    "net_income": ("net_income", "netincome", "net_profit", "netincomeloss"),
+    "total_assets": ("total_assets", "totalassets", "assets"),
+    "total_liabilities": ("total_liabilities", "totalliabilities", "liabilities"),
+    "total_equity": ("total_equity", "totalstockholdersequity", "shareholders_equity",
+                     "stockholders_equity", "equity"),
+    "current_assets": ("current_assets", "totalcurrentassets"),
+    "current_liabilities": ("current_liabilities", "totalcurrentliabilities"),
+    "inventory": ("inventory", "inventories"),
+    "receivables": ("receivables", "currentnetreceivables", "accounts_receivable"),
+    "operating_cash_flow": ("operating_cash_flow", "operatingcashflow", "cfo",
+                            "netcashprovidedbyusedinoperatingactivities"),
+    "capex": ("capex", "capital_expenditures", "capitalexpenditures"),
+    "symbol": ("symbol", "ticker", "company", "code"),
+}
+
+REQUIRED = ("revenue", "net_income")
+
+
+def _lower_map(frame: pd.DataFrame) -> dict[str, str]:
+    return {str(c).lower().replace(" ", "_"): str(c) for c in frame.columns}
+
+
+def _find(frame: pd.DataFrame) -> dict[str, str | None]:
+    low = _lower_map(frame)
+    out: dict[str, str | None] = {}
+    for key, names in ALIASES.items():
+        out[key] = next((low[n] for n in names if n in low), None)
+    return out
+
+
+class FinancialAdapter(ScenarioAdapter):
+    scene_id = "financial"
+    name = "财务报表分析"
+
+    def detect(self, frame: pd.DataFrame, profile: DatasetProfile) -> float:
+        found = _find(frame)
+        matched = sum(1 for k in REQUIRED if found.get(k))
+        matched += sum(1 for k in ("total_assets", "total_liabilities", "total_equity",
+                                   "operating_cash_flow") if found.get(k))
+        if any(not found.get(k) for k in REQUIRED):
+            return 0.0
+        # 股票场景同时有 close/volume，但没有 revenue/net_income，不会被误判。
+        return min(1.0, 0.55 + 0.09 * matched)
+
+    def plan(self, question: str, profile: DatasetProfile,
+             quality: QualityReport, frame: pd.DataFrame) -> AnalysisPlan:
+        found = _find(frame)
+        targets = [found[k] for k in ("revenue", "net_income", "operating_cash_flow",
+                                      "total_assets", "gross_profit")
+                   if found.get(k)]
+        symbol = found.get("symbol")
+        symbols = sorted(frame[symbol].astype(str).unique()) if symbol else []
+        params = {
+            "revenue_column": found.get("revenue"),
+            "gross_profit_column": found.get("gross_profit"),
+            "operating_income_column": found.get("operating_income"),
+            "net_income_column": found.get("net_income"),
+            "assets_column": found.get("total_assets"),
+            "liabilities_column": found.get("total_liabilities"),
+            "equity_column": found.get("total_equity"),
+            "current_assets_column": found.get("current_assets"),
+            "current_liabilities_column": found.get("current_liabilities"),
+            "inventory_column": found.get("inventory"),
+            "receivables_column": found.get("receivables"),
+            "ocf_column": found.get("operating_cash_flow"),
+            "capex_column": found.get("capex"),
+            "symbol_column": symbol,
+            "symbols": symbols,
+            "multi_entity": len(symbols) > 1,
+            "anomaly_threshold": 4.0,
+            "rolling_window": 4,
+        }
+        # 季度数据不做频谱/季节；变化点保留但只作描述——40 个点的分辨率有限。
+        return AnalysisPlan(
+            scene_id="financial",
+            scene_confidence=0.0,
+            question=question,
+            target_columns=targets,
+            group_column=symbol,
+            resample_rule=None,
+            analyses=["trend", "changepoint", "anomaly", "test", "stationarity", "normality"],
+            parameters=params,
+            not_supported=["spectrum", "seasonal"],
+        )
+
+    # ---------------- 比率 ----------------
+    def extra_metrics(self, clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
+        frame = clean.frame
+        p = plan.parameters
+        rows: list[MetricRow] = []
+
+        def add(mid, name, col, value, unit, method, formula, window="TTM", group=None):
+            if value is None or (isinstance(value, float) and not math.isfinite(value)):
+                value = None
+            else:
+                value = float(value)
+            rows.append(MetricRow(metric_id=mid, name=name, column=str(col or ""),
+                                  group=group, value=value, unit=unit, window=window,
+                                  method=method, formula=formula))
+
+        def per_symbol(base_key: str) -> dict[str, str]:
+            base = p.get(base_key)
+            if not base:
+                return {}
+            prefix = f"{base}@"
+            direct = {c.split("@", 1)[1]: c for c in frame.columns
+                      if isinstance(c, str) and c.startswith(prefix)}
+            if direct:
+                return direct
+            return {"": base} if base in frame.columns else {}
+
+        symbols = per_symbol("revenue_column")
+        if not symbols:
+            return MetricTable(rows=[], generated_by="mtsa.scenarios.financial.extra_metrics")
+
+        for sym, rev_col in symbols.items():
+            mapping = {k: per_symbol(k).get(sym) for k in (
+                "revenue_column", "gross_profit_column", "operating_income_column",
+                "net_income_column", "assets_column", "liabilities_column", "equity_column",
+                "current_assets_column", "current_liabilities_column", "inventory_column",
+                "receivables_column", "ocf_column", "capex_column")}
+            if not mapping.get("net_income_column"):
+                continue
+            # 统一成规范列名；不能简单去掉 `_column` 后缀——`assets_column` 会变成
+            # `assets`，而下游按 `total_assets` 取值，结果全是 None（第一版踩过）。
+            canon = {
+                "revenue_column": "revenue", "gross_profit_column": "gross_profit",
+                "operating_income_column": "operating_income", "net_income_column": "net_income",
+                "assets_column": "total_assets", "liabilities_column": "total_liabilities",
+                "equity_column": "total_equity", "current_assets_column": "current_assets",
+                "current_liabilities_column": "current_liabilities",
+                "inventory_column": "inventory", "receivables_column": "receivables",
+                "ocf_column": "operating_cash_flow", "capex_column": "capex",
+            }
+            df = pd.DataFrame({canon[k]: pd.to_numeric(frame[v], errors="coerce")
+                               for k, v in mapping.items() if v}).sort_index()
+            if len(df) < 5:
+                continue
+
+            def ttm(col: str) -> float | None:
+                if col not in df:
+                    return None
+                s = df[col].dropna()
+                return float(s.tail(4).sum()) if len(s) >= 4 else None
+
+            def avg(col: str) -> float | None:
+                if col not in df:
+                    return None
+                s = df[col].dropna()
+                return float(s.tail(4).mean()) if len(s) >= 4 else None
+
+            def latest(col: str) -> float | None:
+                if col not in df:
+                    return None
+                s = df[col].dropna()
+                return float(s.iloc[-1]) if len(s) else None
+
+            def yoy(col: str) -> float | None:
+                if col not in df:
+                    return None
+                s = df[col].dropna()
+                if len(s) < 8:
+                    return None
+                now, before = s.tail(4).sum(), s.tail(8).head(4).sum()
+                return float(now / before - 1.0) if before else None
+
+            rev, ni, ocf = ttm("revenue"), ttm("net_income"), ttm("operating_cash_flow")
+            assets, equity = avg("total_assets"), avg("total_equity")
+            gross, op = ttm("gross_profit"), ttm("operating_income")
+            ca, cl = latest("current_assets"), latest("current_liabilities")
+            recv_now, recv_prev = latest("receivables"), None
+            if "receivables" in df:
+                s = df["receivables"].dropna()
+                recv_prev = float(s.iloc[-5]) if len(s) >= 5 else None
+
+            def ratio(num, den):
+                return num / den if num is not None and den not in (None, 0) else None
+
+            net_margin = ratio(ni, rev)
+            gross_margin = ratio(gross, rev)
+            op_margin = ratio(op, rev)
+            asset_turnover = ratio(rev, assets)
+            equity_mult = ratio(assets, equity)
+            roe = ratio(ni, equity)
+            roa = ratio(ni, assets)
+            current_ratio = ratio(ca, cl)
+            debt_ratio = ratio(latest("total_liabilities"), latest("total_assets"))
+            ocf_ni = ratio(ocf, ni)
+            accrual = ratio((ni - ocf) if (ni is not None and ocf is not None) else None, assets)
+            rev_yoy = yoy("revenue")
+            recv_yoy = (recv_now / recv_prev - 1.0) if (recv_now and recv_prev) else None
+            capex_ratio = ratio(ttm("capex"), rev)
+
+            add(f"fin.revenue_ttm@{sym}", "营业收入（TTM）", rev_col, rev, "百万美元",
+                "sum_last_4q", "sum(revenue, last 4 quarters)", group=sym)
+            add(f"fin.revenue_yoy@{sym}", "营业收入同比", rev_col, rev_yoy, None,
+                "ttm_yoy", "TTM_revenue / TTM_revenue(t-4) - 1", group=sym)
+            add(f"fin.gross_margin@{sym}", "毛利率", rev_col, gross_margin, None,
+                "ttm_ratio", "TTM_gross_profit / TTM_revenue", group=sym)
+            add(f"fin.operating_margin@{sym}", "营业利润率", rev_col, op_margin, None,
+                "ttm_ratio", "TTM_operating_income / TTM_revenue", group=sym)
+            add(f"fin.net_margin@{sym}", "净利率", rev_col, net_margin, None,
+                "ttm_ratio", "TTM_net_income / TTM_revenue", group=sym)
+            add(f"fin.roe@{sym}", "净资产收益率 ROE", rev_col, roe, None,
+                "ttm_ratio", "TTM_net_income / mean(equity, last 4q)", group=sym)
+            add(f"fin.roa@{sym}", "总资产收益率 ROA", rev_col, roa, None,
+                "ttm_ratio", "TTM_net_income / mean(assets, last 4q)", group=sym)
+            add(f"fin.asset_turnover@{sym}", "总资产周转率", rev_col, asset_turnover, None,
+                "ttm_ratio", "TTM_revenue / mean(assets, last 4q)", group=sym)
+            add(f"fin.equity_multiplier@{sym}", "权益乘数", rev_col, equity_mult, None,
+                "ratio", "mean(assets) / mean(equity)", group=sym)
+            add(f"fin.dupont_roe@{sym}", "杜邦分解 ROE", rev_col,
+                (net_margin * asset_turnover * equity_mult
+                 if None not in (net_margin, asset_turnover, equity_mult) else None),
+                None, "dupont", "net_margin * asset_turnover * equity_multiplier", group=sym)
+            add(f"fin.current_ratio@{sym}", "流动比率", rev_col, current_ratio, None,
+                "ratio", "current_assets / current_liabilities", window="latest", group=sym)
+            add(f"fin.debt_to_assets@{sym}", "资产负债率", rev_col, debt_ratio, None,
+                "ratio", "total_liabilities / total_assets", window="latest", group=sym)
+            add(f"fin.ocf_to_net_income@{sym}", "经营现金流/净利润", rev_col, ocf_ni, None,
+                "ttm_ratio", "TTM_OCF / TTM_net_income", group=sym)
+            add(f"fin.accrual_ratio@{sym}", "应计比率", rev_col, accrual, None,
+                "ttm_ratio", "(TTM_net_income - TTM_OCF) / mean(assets)", group=sym)
+            add(f"fin.receivables_yoy@{sym}", "应收账款同比", rev_col, recv_yoy, None,
+                "yoy", "receivables / receivables(t-4) - 1", window="latest", group=sym)
+            add(f"fin.receivables_gap@{sym}", "应收增速减收入增速", rev_col,
+                (recv_yoy - rev_yoy) if (recv_yoy is not None and rev_yoy is not None) else None,
+                None, "difference", "receivables_yoy - revenue_yoy", group=sym)
+            add(f"fin.capex_to_revenue@{sym}", "资本开支/收入", rev_col, capex_ratio, None,
+                "ttm_ratio", "TTM_capex / TTM_revenue", group=sym)
+        return MetricTable(rows=rows, generated_by="mtsa.scenarios.financial.extra_metrics",
+                           code_ref="src/mtsa/scenarios/financial.py::FinancialAdapter.extra_metrics")
+
+    # ---------------- 图表 ----------------
+    def figure_specs(self, plan: AnalysisPlan) -> list[dict]:
+        p = plan.parameters
+        symbols = list(p.get("symbols") or [])
+        rev = p.get("revenue_column")
+        ni = p.get("net_income_column")
+
+        specs: list[dict] = []
+        multi = bool(p.get("multi_entity"))
+        show = [s for s in ("AAPL", "NVDA", "MSFT") if s in symbols][:2] or symbols[:2]
+        if not multi:
+            specs.append({"id": "fin_company", "kind": "series",
+                          "title": "营业收入与净利润（季度）",
+                          "columns": [c for c in (rev, ni) if c]})
+        else:
+            for sym in show:
+                specs.append({"id": f"fin_{sym.lower()}", "kind": "series",
+                              "title": f"{sym}：营业收入与净利润（季度）",
+                              "columns": [c for c in (f"{rev}@{sym}", f"{ni}@{sym}") if rev and ni]})
+        specs.append({"id": "fin_margin", "kind": "metric_bar",
+                      "title": "净利率（TTM）", "metric_prefix": "fin.net_margin@"})
+        specs.append({"id": "fin_roe", "kind": "metric_bar",
+                      "title": "ROE（TTM）", "metric_prefix": "fin.roe@"})
+        if multi and "WMT" in symbols and rev:
+            specs.append({"id": "fin_wmt_anom", "kind": "anomaly",
+                          "title": "WMT：营业收入异常季度", "columns": [f"{rev}@WMT"]})
+        return specs
+
+    # ---------------- 结论 ----------------
+    def conclusions(self, ctx: ScenarioContext) -> tuple[list[Conclusion], list[Evidence]]:
+        conclusions: list[Conclusion] = []
+        evidences: list[Evidence] = []
+        nid = [0]
+
+        def add(category, text, metric_ids, artifact_ids, code_ref, caveat=""):
+            nid[0] += 1
+            eid = f"ev_{nid[0]:03d}"
+            evidences.append(Evidence(evidence_id=eid, claim=text, metric_ids=list(metric_ids),
+                                      artifact_ids=list(artifact_ids), code_ref=code_ref,
+                                      caveat=caveat))
+            conclusions.append(Conclusion(conclusion_id=f"con_{nid[0]:03d}", category=category,
+                                          text=text, evidence_ids=[eid], limitations=caveat))
+
+        def rows(prefix):
+            return [r for r in ctx.extra.rows
+                    if r.metric_id.startswith(prefix) and r.value is not None]
+
+        def fmt_pct(v):
+            return f"{v:.1%}"
+
+        multi = bool(ctx.plan.parameters.get("multi_entity"))
+        margins = rows("fin.net_margin@")
+        if margins:
+            if multi:
+                best = max(margins, key=lambda r: r.value)
+                worst = min(margins, key=lambda r: r.value)
+                med = float(np.median([r.value for r in margins]))
+                text = (f"六家公司 TTM 净利率中位数 {fmt_pct(med)}，最高 {best.group} "
+                        f"{fmt_pct(best.value)}，最低 {worst.group} {fmt_pct(worst.value)}。")
+            else:
+                text = f"TTM 净利率 {fmt_pct(margins[0].value)}。"
+            add("盈利能力", text, [r.metric_id for r in margins], ["art_fig_fin_margin"],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "TTM 口径；净利率受一次性损益影响，未做非经常性项目剔除")
+
+        growth = rows("fin.revenue_yoy@")
+        if growth:
+            if multi:
+                top = max(growth, key=lambda r: r.value)
+                med = float(np.median([r.value for r in growth]))
+                text = (f"TTM 营业收入同比中位数 {fmt_pct(med)}，最快 {top.group} "
+                        f"{fmt_pct(top.value)}。")
+            else:
+                text = f"TTM 营业收入同比 {fmt_pct(growth[0].value)}。"
+            add("成长性", text,
+                [r.metric_id for r in growth] + [r.metric_id for r in rows("fin.revenue_ttm@")],
+                ["art_fig_fin_margin"],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "季度同比未剔除并购与汇率影响；合成数据不代表真实公司")
+
+        cash = rows("fin.ocf_to_net_income@")
+        if cash:
+            weak = [r for r in cash if r.value < 0.8]
+            med = float(np.median([r.value for r in cash]))
+            if multi:
+                detail = ("；".join(f"{r.group} {r.value:.2f}" for r in weak)
+                          if weak else "无")
+                text = f"经营现金流/净利润中位数 {med:.2f}；低于 0.8 的公司：{detail}。"
+            else:
+                text = f"经营现金流/净利润 {cash[0].value:.2f}。"
+            add("现金质量", text, [r.metric_id for r in cash], ["art_fig_fin_roe"],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "OCF 为 TTM 求和；季节性强的公司单季比值波动大")
+
+        solvency = rows("fin.current_ratio@") + rows("fin.debt_to_assets@")
+        if solvency:
+            cur = rows("fin.current_ratio@")
+            debt = rows("fin.debt_to_assets@")
+            if multi:
+                low = min(cur, key=lambda r: r.value) if cur else None
+                high = max(debt, key=lambda r: r.value) if debt else None
+                parts = []
+                if low:
+                    parts.append(f"流动比率最低 {low.group} {low.value:.2f}")
+                if high:
+                    parts.append(f"资产负债率最高 {high.group} {fmt_pct(high.value)}")
+                text = "；".join(parts) + "。"
+            else:
+                parts = []
+                if cur:
+                    parts.append(f"流动比率 {cur[0].value:.2f}")
+                if debt:
+                    parts.append(f"资产负债率 {fmt_pct(debt[0].value)}")
+                text = "；".join(parts) + "。"
+            add("偿债能力", text, [r.metric_id for r in solvency], [],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "比率按最新季度资产负债表计算，未做表外负债调整")
+
+        gaps = [r for r in rows("fin.receivables_gap@") if r.value > 0.15]
+        if gaps:
+            if multi:
+                detail = "、".join(f"{r.group}（+{r.value:.1%}）" for r in gaps)
+                text = ("应收增速显著高于收入增速：" + detail +
+                        "。可能意味着放宽信用政策或收入确认偏早，需要核对账龄与坏账准备。")
+            else:
+                text = (f"应收增速高于收入增速 {gaps[0].value:.1%}。"
+                        "可能意味着放宽信用政策或收入确认偏早，需要核对账龄与坏账准备。")
+            add("红旗", text,
+                [r.metric_id for r in gaps] + [r.metric_id for r in rows("fin.receivables_yoy@")],
+                [],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "应收与收入的期间口径不完全一致；仅提示核查，不构成造假判断")
+
+        add("数据口径",
+            "本场景为季度频率：已关闭频谱与季节分解，变化点仅作描述；"
+            "利润表与现金流用 TTM，资产负债表用最近 4 季均值。",
+            [], [], "src/mtsa/scenarios/financial.py::plan",
+            "季度样本 40 期，统计检验的样本量远小于日频数据")
+        return conclusions, evidences
+
+
+register(FinancialAdapter())

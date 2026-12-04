@@ -25,7 +25,7 @@ Status = Literal[
     "queued", "running", "waiting_for_input", "cancel_requested",
     "succeeded", "failed", "cancelled",
 ]
-SceneId = Literal["weather", "stock"]
+SceneId = Literal["weather", "stock", "financial"]
 
 ERR_DATA_LOAD_FAILED = "DATA_LOAD_FAILED"
 ERR_TIME_AXIS_NOT_FOUND = "TIME_AXIS_NOT_FOUND"

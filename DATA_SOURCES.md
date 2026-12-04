@@ -27,6 +27,21 @@
 | R16 | ushuaia_hourly_2024 | Open-Meteo Archive API | 2024-01-01 ~ 2024-12-31 | 8,784 | CC BY 4.0 |
 | R17 | nyc_asos_hourly_2018_2024 | NOAA/NWS ASOS via Iowa Environmental Mesonet | 2018-01-01 ~ 2024-12-30 | 61,098 | 公有领域 + IEM 引用要求 |
 
+### 1.1 合成夹具（不属于真实数据）
+
+| 文件 | 生成方式 | 说明 |
+| --- | --- | --- |
+| `fixtures/stock_v1.csv` | `fixtures/gen_fixtures.py::gen_stock` | 合成股票，DEMO.SZ，非真实投资表现 |
+| `fixtures/financial_us_v1.csv` | `fixtures/gen_fixtures.py::gen_financial` | 合成三张表摘要，6 家 × 40 季，公司名仅作占位 |
+
+两者都由固定随机种子生成，可逐字节复现；**不得**在对外材料中当作真实公司数据引用。
+
+真实财报的接入脚本是 `scripts/import_financials.py`（Alpha Vantage 聚合层，数据源仍是
+上市公司申报）。SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403，直连不可用。
+真实数据落地后，应在本节补来源、期间、许可与抓取时间。
+真实财报数据接入后，应在本文件单列来源、期间与许可（SEC EDGAR 为公有领域，
+Alpha Vantage 需查其条款）。
+
 ## 2. 必须原样保留的署名文本
 
 - **Open-Meteo Archive API**（CC BY 4.0）

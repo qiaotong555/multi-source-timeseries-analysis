@@ -173,6 +173,23 @@ def _fig_bar(ctx: ScenarioContext, spec: dict) -> go.Figure:
     return fig
 
 
+def _fig_metric_bar(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """按实体画场景指标（如各公司净利率）。数据来自 `ctx.extra`，不是原始列。"""
+    prefix = str(spec.get("metric_prefix") or "")
+    rows = [r for r in ctx.extra.rows
+            if r.metric_id.startswith(prefix) and r.value is not None]
+    rows.sort(key=lambda r: float(r.value), reverse=True)
+    labels = [r.group or "本公司" for r in rows]
+    values = [float(r.value) for r in rows]
+    fig = go.Figure(go.Bar(x=labels, y=values, marker_color="#1E4FA8",
+                           text=[f"{v:.1%}" for v in values] if spec.get("percent", True) else None,
+                           textposition="outside"))
+    fig.update_layout(title=spec.get("title", "场景指标"), height=FIG_HEIGHT, width=FIG_WIDTH,
+                      template="plotly_white", margin=dict(l=60, r=30, t=50, b=60),
+                      yaxis_tickformat=".0%" if spec.get("percent", True) else None)
+    return fig
+
+
 def _fig_box(ctx: ScenarioContext, spec: dict) -> go.Figure:
     frame = ctx.clean.frame
     cols = [c for c in spec.get("columns", []) if c in frame.columns]
@@ -342,6 +359,7 @@ _BUILDERS = {
     "heatmap": lambda ctx, spec: _fig_heatmap(ctx.clean.frame, spec),
     "spectrum": _fig_spectrum,
     "bar": _fig_bar,
+    "metric_bar": _fig_metric_bar,
     "box": _fig_box,
     "anomaly": _fig_anomaly,
     "calendar": _fig_calendar,
