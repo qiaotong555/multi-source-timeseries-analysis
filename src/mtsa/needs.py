@@ -117,6 +117,8 @@ _COMPILED: dict[str, re.Pattern[str]] = {
 _UNSUPPORTED_REASON = {
     "spectrum": "季度频率（约 40 个点）估不出有意义的频谱",
     "seasonal": "季度数据不做季节分解",
+    "anomaly": "季度序列上点检器给出的候选过多（实测 143 个），暂关闭",
+    "changepoint": "季度数据的变化点定位精度不足，暂关闭",
 }
 
 _NULL_NAME = {"adf": "单位根", "kpss": "平稳", "ljungbox": "无自相关",

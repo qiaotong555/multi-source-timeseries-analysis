@@ -122,9 +122,12 @@ class FinancialAdapter(ScenarioAdapter):
             target_columns=targets,
             group_column=symbol,
             resample_rule=None,
-            analyses=["trend", "changepoint", "anomaly", "test", "stationarity", "normality"],
+            # 变化点与异常点默认关闭：季度序列只有 40–81 个观测，
+            # 点检器会给出上百个候选（实测 143 个），噪声远大于信息。
+            # 待真实季度数据上的检出质量有独立评估后，再决定是否打开。
+            analyses=["trend", "test", "stationarity", "normality"],
             parameters=params,
-            not_supported=["spectrum", "seasonal"],
+            not_supported=["spectrum", "seasonal", "anomaly", "changepoint"],
         )
 
     # ---------------- 比率 ----------------
@@ -310,9 +313,6 @@ class FinancialAdapter(ScenarioAdapter):
                       "title": "净利率（TTM）", "metric_prefix": "fin.net_margin@"})
         specs.append({"id": "fin_roe", "kind": "metric_bar",
                       "title": "ROE（TTM）", "metric_prefix": "fin.roe@"})
-        if multi and "WMT" in symbols and rev:
-            specs.append({"id": "fin_wmt_anom", "kind": "anomaly",
-                          "title": "WMT：营业收入异常季度", "columns": [f"{rev}@WMT"]})
         return specs
 
     # ---------------- 结论 ----------------
@@ -439,7 +439,8 @@ class FinancialAdapter(ScenarioAdapter):
                 data_refs=hit_refs(high))
 
         add("数据口径",
-            "本场景为季度频率：已关闭频谱与季节分解，变化点仅作描述；"
+            "本场景为季度频率：频谱、季节分解、异常点与变化点均已关闭——"
+            "季度样本只有 40–81 个观测，这些方法给不出可用结果；"
             "利润表与现金流用 TTM，资产负债表用最近 4 季均值。",
             [], [], "src/mtsa/scenarios/financial.py::plan",
             "季度样本 40 期，统计检验的样本量远小于日频数据")

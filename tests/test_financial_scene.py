@@ -50,9 +50,9 @@ def result(tmp_path_factory):
 def test_plan_skips_spectrum_and_seasonal(result):
     plan = result.data["plan"]
     assert plan["scene_id"] == "financial"
-    assert "spectrum" not in plan["analyses"]
-    assert "seasonal" not in plan["analyses"]
-    assert set(plan["not_supported"]) == {"spectrum", "seasonal"}
+    for off in ("spectrum", "seasonal", "anomaly", "changepoint"):
+        assert off not in plan["analyses"]
+    assert set(plan["not_supported"]) == {"spectrum", "seasonal", "anomaly", "changepoint"}
     assert len(plan["target_columns"]) >= 24
 
 
