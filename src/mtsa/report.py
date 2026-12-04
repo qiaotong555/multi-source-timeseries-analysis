@@ -17,6 +17,7 @@ from .anomaly import (EXTREME_MIN_POINTS, EXTREME_QUANTILE, MIN_ANOMALY_POINTS,
                       anomaly_window_len, change_point_min_len, examined_series,
                       extreme_examined)
 from .quality import LEVEL_SHIFT_MIN_POINTS, ROBUST_Z_THRESHOLD
+from .needs import STATUS_TEXT
 from .scenarios.base import ScenarioContext
 from .verify import evidence_coverage
 
@@ -125,6 +126,49 @@ def _md_table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(out)
 
 
+def render_needs_section(answers: list, unmatched: list[str]) -> list[str]:
+    """首屏「直接回答」：逐条列出问题里的需求项、状态与结论出处。
+
+    这一节不产生任何新数值——回答列只摘录第 9 节已有结论的句子，或指出第 2/5/7 节的位置。
+    没有需求项时也不空着：明确说明「本问题没有可识别的分析项」，避免读者以为漏了。
+    """
+    lines: list[str] = ["## 直接回答", ""]
+    if not answers:
+        lines.append("本问题没有可识别的具体分析项（属于开放式提问），已按场景默认计划执行。"
+                     "实际执行了什么见第 3 节，全部结论见第 9 节。")
+        lines.append("")
+        return lines
+
+    rows: list[list[str]] = []
+    for i, a in enumerate(answers, 1):
+        need = a.need
+        answer = a.summary
+        if a.status == "answered" and a.conclusion_ids:
+            # 多列各一条结论时，把「共几条」写出来；只给首个编号会让人以为只有一条。
+            ids = a.conclusion_ids
+            ref = ids[0] if len(ids) == 1 else f"{ids[0]} 等 {len(ids)} 条"
+            answer = f"{answer}（{ref}）"
+        rows.append([str(i), need.clause, need.label, STATUS_TEXT[a.status], answer])
+    lines.append(_md_table(["#", "问题中的子句", "需求", "状态", "回答"], rows))
+    lines.append("")
+    lines.append("> `状态` 只说明「问题有没有被回答」，不代表「有没有发现问题」——"
+                 "`已回答` 的结论也可能是「未检出异常」。`见表格` = 结论在指标/检验表里，"
+                 "正文没有对应段落；`未执行` = 计划里没有这一项；`不适用` = 该场景显式关闭此项。"
+                 "逐项数值与出处见第 5、7、9 节。")
+    lines.append("")
+    lines.append("> 需求项由问题中的关键词按固定词表抽取（`src/mtsa/needs.py`），不经过模型；"
+                 "同一个问题每次得到同一份清单。")
+    lines.append("")
+
+    if unmatched:
+        shown = "、".join(f"`{c}`" for c in unmatched[:5])
+        more = f"等 {len(unmatched)} 处" if len(unmatched) > 5 else ""
+        lines.append(f"> 另有 {shown}{more}没有映射到分析项，上面的表不覆盖这些子句。"
+                     "相关线索见第 9 节；需要单独分析时可用 `--explore`。")
+        lines.append("")
+    return lines
+
+
 def render_report(
     ctx: ScenarioContext,
     artifacts: list[Artifact],
@@ -137,6 +181,8 @@ def render_report(
     warnings: Optional[list[str]] = None,
     agent: Optional[dict] = None,
     explore: Optional[dict] = None,
+    need_answers: Optional[list] = None,
+    need_unmatched: Optional[list[str]] = None,
 ) -> Artifact:
     os.makedirs(outdir, exist_ok=True)
     lines: list[str] = []
@@ -150,6 +196,10 @@ def render_report(
     lines.append(f"- 分析问题：{ctx.plan.question}")
     lines.append(f"- 生成时间：{dataset_info.get('created_at')}")
     lines.append("")
+
+    # 0) 首屏：按问题子句逐条回答。放在数据与计划之前——读者先要知道「问的答了没有」。
+    if need_answers is not None:
+        lines.extend(render_needs_section(need_answers, need_unmatched or []))
 
     # 1) 数据集
     lines.append("## 1. 数据集")
@@ -575,7 +625,8 @@ def render_report(
         evs = [ev_map[i] for i in c.evidence_ids if i in ev_map]
         metric_ids = sorted({m for e in evs for m in e.metric_ids})
         art_ids = sorted({a for e in evs for a in e.artifact_ids})
-        lines.append(f"**[{c.category}]** {c.text}")
+        # 带结论编号：首屏「直接回答」用 `con_003` 指向这里，没有编号就跳不过来。
+        lines.append(f"**[{c.category}]** `{c.conclusion_id}` {c.text}")
         lines.append("")
         lines.append(f"  - 证据指标：{', '.join(metric_ids) if metric_ids else '（无）'}")
         lines.append(f"  - 证据产物：{', '.join(art_ids) if art_ids else '（无）'}")

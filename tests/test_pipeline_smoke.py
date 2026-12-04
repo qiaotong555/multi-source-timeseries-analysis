@@ -112,3 +112,27 @@ def test_determinism_same_input_twice(tmp_path):
     assert r1.data == r2.data
     assert [c.model_dump() for c in r1.conclusions] == [c.model_dump() for c in r2.conclusions]
     assert [e.model_dump() for e in r1.evidence] == [e.model_dump() for e in r2.evidence]
+
+
+def test_needs_payload_points_at_real_conclusions(weather_result):
+    """首屏需求项必须指向真实存在的结论编号，且状态取值合法。"""
+    rows = weather_result.data.get("needs")
+    assert rows, "data.needs 缺失：首屏没有按问题子句回答"
+    valid = {"answered", "table", "no_conclusion", "not_run", "unsupported"}
+    ids = {c.conclusion_id for c in weather_result.conclusions}
+    for row in rows:
+        assert row["status"] in valid, row
+        assert set(row["conclusion_ids"]) <= ids, row
+        assert row["clause"] and row["label"]
+
+
+def test_report_starts_with_direct_answer(weather_result):
+    """报告第一屏就是「直接回答」，且第 9 节能按编号找到结论。"""
+    path = next(a.path for a in weather_result.artifacts if a.artifact_id == "art_report_md")
+    report = open(path, encoding="utf-8").read()
+    assert "## 直接回答" in report
+    assert report.index("## 直接回答") < report.index("## 1. 数据集")
+    first = weather_result.data["needs"][0]
+    assert first["clause"] in report
+    for cid in first["conclusion_ids"]:
+        assert f"`{cid}`" in report, f"首屏引用了 {cid}，第 9 节却没有编号"

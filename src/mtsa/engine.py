@@ -55,6 +55,7 @@ from . import cost as cost_mod
 from . import report as report_mod
 from . import verify as verify_mod
 from . import explore as explore_mod
+from . import needs as needs_mod
 from . import viz as viz_mod
 from .planner import TOOL_SPECS, build_planner
 
@@ -867,6 +868,13 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
 
     # ---- 12. 报告与结论 ----
     conclusions, evidences = adapter.conclusions(ctx)
+    # 需求抽取放在结论之后：判定「答没答」必须看实际产出了什么，
+    # 而不是计划里写了什么。纯规则，不调模型——同一问题每次得到同一份清单。
+    need_answers, need_unmatched = needs_mod.analyze(
+        request.question, plan.scene_id,
+        conclusions=conclusions, tests=ctx.tests, analyses=plan.analyses,
+        not_supported=plan.not_supported, quality=qrep, metrics=mtab.rows,
+        scenario_metrics=extra.rows, executed_tools=ctx.executed_tools)
     clean_art = report_mod.write_clean_csv(ctx, outdir)
     artifacts.append(clean_art)
     # A4：指标表单独导出，供人工复算（报告里只放前 N 行）
@@ -908,7 +916,8 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             warnings.append(f"探索性分析未产出：{detail}")
     rep_art = report_mod.render_report(ctx, artifacts, conclusions, evidences, qrep, profile,
                                        dataset_info, outdir, warnings, agent=agent_info,
-                                       explore=explore_res)
+                                       explore=explore_res, need_answers=need_answers,
+                                       need_unmatched=need_unmatched)
     # 复现脚本要能复现「同一套计划」：rule 原样写；llm 与 cache 都归到 llm
     # （cache 是 LLM 路径的计划缓存）；replay 无法独立复现，不写。
     _ps = plan.plan_source or "rule"
@@ -943,6 +952,9 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         # 结论级（收敛后）与全量候选分开落盘：评估与报告各读各的，避免口径串台。
         "conclusion_anomalies": [a.model_dump(mode="json") for a in conclusion_anomalies],
         "conclusion_top_k": top_k,
+        # 首屏的依据：每个需求项的原文子句、状态与结论编号。报告里那节是它的渲染结果。
+        "needs": [a.as_dict() for a in need_answers],
+        "needs_unmatched": list(need_unmatched),
         "change_points": [c.model_dump(mode="json") for c in change_points],
         "extremes": extremes,
         "lookahead": leak,
