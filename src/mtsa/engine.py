@@ -53,6 +53,7 @@ from .tools import ToolContext
 from . import cost as cost_mod
 from . import report as report_mod
 from . import verify as verify_mod
+from . import explore as explore_mod
 from . import viz as viz_mod
 from .planner import TOOL_SPECS, build_planner
 
@@ -889,8 +890,24 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     if forecast_res is not None:
         dataset_info["forecast"] = True
         dataset_info["forecast_horizon"] = forecast_res["horizon"]
+    # 探索性分析：默认关闭。放在固定结论之后、报告之前，产出单独落盘，
+    # 不参与 22 项指标——同输入两次可能得到不同代码，混进基线会失真。
+    explore_res = None
+    if request.explore:
+        try:
+            explore_res = explore_mod.run_explore(clean.frame, request.question, outdir)
+        except Exception as exc:          # noqa: BLE001  探索失败不能拖垮主流程
+            explore_res = {
+                "status": "failed", "question": request.question,
+                "error": {"code": "EXPLORE_INTERNAL",
+                          "message": f"{type(exc).__name__}: {exc}"},
+            }
+        if explore_res.get("status") != "ok":
+            detail = (explore_res.get("error") or {}).get("message", "")
+            warnings.append(f"探索性分析未产出：{detail}")
     rep_art = report_mod.render_report(ctx, artifacts, conclusions, evidences, qrep, profile,
-                                       dataset_info, outdir, warnings, agent=agent_info)
+                                       dataset_info, outdir, warnings, agent=agent_info,
+                                       explore=explore_res)
     # 复现脚本要能复现「同一套计划」：rule 原样写；llm 与 cache 都归到 llm
     # （cache 是 LLM 路径的计划缓存）；replay 无法独立复现，不写。
     _ps = plan.plan_source or "rule"
@@ -973,6 +990,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         **evidence_view,
         **({"forecast": forecast_res} if forecast_res is not None else {}),
         **({"verify": verify_block} if verify_block else {}),
+        **({"explore": [explore_res]} if explore_res is not None else {}),
     }
     if agent_info is not None and replay_source is not None:
         recorded = {k: v for k, v in replay_source["data"].items() if k != "agent"}

@@ -121,6 +121,9 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--strict-verify", action="store_true",
                    help="校验时额外抽查「结论里的数值能否在指标里找到」；"
                         "结果写进 data.verify.advisory，不改变成败")
+    r.add_argument("--explore", action="store_true",
+                   help="开启探索性分析：模型针对问题写一段代码，落盘、静态校验、"
+                        "隔离执行并二次复算。产物单列，不参与 22 项指标；需要配置模型")
     r.add_argument("--max-cost", type=float, default=None, metavar="AMOUNT",
                    help="金额预算上限，币种与价目表 currency 一致；超过只标记、不中止。"
                         "缺省读 MTSA_MAX_COST。设了上限却没配价目表会直接失败")
@@ -263,6 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         price_table=args.price_table,
         max_cost=_resolve_max_cost(args.max_cost),
         strict_verify=args.strict_verify,
+        explore=args.explore,
         replay_from=args.replay,
         forecast=args.forecast,
         forecast_horizon=args.forecast_horizon,

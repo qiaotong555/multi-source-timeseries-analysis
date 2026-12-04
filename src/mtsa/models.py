@@ -113,6 +113,9 @@ class AnalysisRequest(MtsaModel):
     agent_max_tokens: int = 0
     # 预测（F）：默认关闭，避免改变既有报告；开启后附带 walk-forward 回测。
     forecast: bool = False
+    # 探索性分析：默认关闭。开启后由模型写一段受控代码（落盘、静态校验、隔离执行、
+    # 二次复算），产出与固定流水线分开，不进 22 项指标。见 `explore.py`。
+    explore: bool = False
     forecast_horizon: Optional[int] = None
     # 从一次 agent 运行的 result.json 重放；设置后不调用模型，按记录顺序重跑工具。
     replay_from: Optional[str] = None

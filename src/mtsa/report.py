@@ -136,6 +136,7 @@ def render_report(
     outdir: str,
     warnings: Optional[list[str]] = None,
     agent: Optional[dict] = None,
+    explore: Optional[dict] = None,
 ) -> Artifact:
     os.makedirs(outdir, exist_ok=True)
     lines: list[str] = []
@@ -591,6 +592,45 @@ def render_report(
                      f"（{cov['numeric_locatable_rate']:.0%}）**：含小数的结论里，能指到具体指标"
                      f"（`metric_ids`）或 `result.data` 节点（`data_refs`）的比例。"
                      f"免责声明、方法说明这类不带数字的结论不计入分母。")
+        lines.append("")
+
+    # 9b) 探索性分析（可选，非默认路径）
+    if explore:
+        lines.append("## 9b. 探索性分析（非默认路径）")
+        lines.append("")
+        lines.append(f"- 问题：{explore.get('question', '—')}")
+        status = explore.get("status")
+        if status == "ok":
+            lines.append(f"- 复算一致性：{'通过（同一脚本执行两次，数值一致）' if explore.get('replay_match') else '未通过'}")
+            lines.append(f"- 脚本：`{explore.get('script', '')}`（sha1 `{str(explore.get('script_sha1', ''))[:12]}`）")
+            lines.append(f"- 输入指纹：`{str(explore.get('input_sha1', ''))[:12]}`")
+            lines.append("")
+            if explore.get("summary"):
+                lines.append(str(explore["summary"]))
+                lines.append("")
+            metrics = explore.get("metrics") or {}
+            if metrics:
+                lines.append(_md_table(["指标", "数值"],
+                                       [[k, _fmt(v)] for k, v in metrics.items()]))
+                lines.append("")
+            for name, rows in (explore.get("tables") or {}).items():
+                if not rows:
+                    continue
+                cols = list(rows[0].keys())
+                lines.append(f"**{name}**")
+                lines.append("")
+                lines.append(_md_table(cols, [[_fmt(r.get(c)) for c in cols]
+                                              for r in rows[:10]]))
+                lines.append("")
+        else:
+            err = explore.get("error") or {}
+            lines.append(f"- 状态：未产出（`{err.get('code', 'UNKNOWN')}`）")
+            lines.append(f"- 原因：{err.get('message', '—')}")
+            lines.append("")
+        lines.append("> 本节由模型生成的代码产出，脚本已落盘、隔离执行并做二次复算；"
+                     "**不参与 22 项指标，也不与其他运行横向比较**。"
+                     "`reproduce.py` 不含探索通道——模型每次生成的代码可能不同，"
+                     "要复现请直接运行 `explore/explore_001.py`。")
         lines.append("")
 
     # 10) 图表与产物
