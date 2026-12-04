@@ -1,0 +1,19 @@
+# test_financial_scene
+# status=PASS exit=0 duration=8.52s passed=5 failed=0 errors=0
+.....                                                                    [100%]
+============================== warnings summary ===============================
+tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
+  <repo>\src\mtsa\profiler.py:28: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+    parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
+
+tests/test_financial_scene.py: 25 warnings
+  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+    kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
+
+tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
+  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+    kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 27 warnings in 6.55s
+
