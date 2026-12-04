@@ -87,6 +87,23 @@ def test_scene_gating():
     assert _keys("看看量价关系", "stock") == ["volume_price"]
 
 
+def test_conjunction_of_subjects_is_not_split():
+    """「气温与气压」是并列主语；切开会让「气温」变成孤立的未识别子句。"""
+    found, unmatched = needs_mod.extract(
+        "柏林 2024 年的气温与气压有什么季节性和趋势？", "weather")
+    assert [n.key for n in found] == ["seasonal", "trend"]
+    assert unmatched == []
+
+
+def test_named_column_wins_over_first_conclusion():
+    """子句问气压，就不能拿第一条（气温）的结论当回答。"""
+    cons = [_con("con_1", "季节性", "temperature：月均振幅 20.2，峰值月 8 月。"),
+            _con("con_2", "季节性", "pressure：月均振幅 6.1，峰值月 1 月。")]
+    got = _answer("气压有什么季节性", conclusions=cons)
+    assert got["seasonal"].conclusion_ids[0] == "con_2"
+    assert got["seasonal"].summary.startswith("共 2 条")
+
+
 def test_unmatched_clause_is_reported():
     """没映射到分析项的子句必须露出来，不能静默丢掉。"""
     found, unmatched = needs_mod.extract("有没有异常交易日？跳空多不多？", "stock")

@@ -94,6 +94,18 @@ TERMS: tuple[_Term, ...] = (
           metric_prefixes=("fin.receivables_gap@", "fin.receivables_yoy@")),
 )
 
+# 子句里点了名的列，优先引用它对应的结论。
+# 没有这张表时，「气压有什么季节性」会摘到第一条（temperature）的句子——
+# 子句问气压、回答讲气温，首屏就成了新的误导源。
+_COLUMN_ALIASES = {
+    "气温": ("temperature", "temp"), "温度": ("temperature", "temp"),
+    "气压": ("pressure",), "湿度": ("humidity",),
+    "风速": ("wind",), "阵风": ("gust",), "降水": ("rain", "precip"), "降雨": ("rain",),
+    "收入": ("revenue",), "净利润": ("net_income",), "毛利": ("gross_profit",),
+    "现金流": ("cash_flow", "ocf"), "应收": ("receiv",),
+    "成交量": ("volume",), "收盘": ("close",), "收益": ("return",),
+}
+
 _BY_KEY = {t.key: t for t in TERMS}
 
 _COMPILED: dict[str, re.Pattern[str]] = {
@@ -130,8 +142,11 @@ _TEST_KEYS = {
     "autocorr": ("ljungbox",),
 }
 
-# 子句切分：标点 + 连接词。`(?<![参给])与` 防止把「参与」「给与」切开。
-_SPLIT = re.compile(r"[，,。；;？?！!\n、]|以及|并且|同时|还有|另外|和|(?<![参给])与")
+# 子句切分：标点 + 顺承/并列连接词。
+# **不切 `和` / `与`**：它们连接的是并列主语（「气温与气压有什么季节性」），
+# 切开后「气温」会变成一个孤立的未识别子句，而「气压」带走谓语——
+# 首屏于是报「另有『柏林 2024 年的气温』没有映射」，这是假问题。
+_SPLIT = re.compile(r"[，,。；;？?！!\n、]|以及|并且|同时|还有|另外")
 
 # 纯元话语：去掉之后剩不下实词，就不算「一个没被识别的问题」。
 _META = re.compile(
@@ -242,6 +257,42 @@ def extract(question: str, scene_id: str) -> tuple[list[Need], list[str]]:
 _TAIL_NOTE = re.compile(r"（(?:方法|口径|注|说明)[：:][^（）]*）[。]?\s*$")
 
 
+def _leading_column(text: str) -> str:
+    """结论文本的前缀列名（`temperature：月均振幅…` → `temperature`）。"""
+    head = (text or "").split("：", 1)[0]
+    return head if 0 < len(head) <= 24 and " " not in head else ""
+
+
+def _preferred_columns(clause: str) -> tuple[str, ...]:
+    hit: list[str] = []
+    for word, cols in _COLUMN_ALIASES.items():
+        if word in clause:
+            hit.extend(cols)
+    return tuple(dict.fromkeys(hit))
+
+
+def _order_hits(clause: str, hits: Sequence[Any]) -> list[Any]:
+    """把子句点到名的那一列排到前面；没点名时保持原顺序。"""
+    prefer = _preferred_columns(clause)
+    if not prefer:
+        return list(hits)
+
+    def rank(c: Any) -> int:
+        col = _leading_column(getattr(c, "text", ""))
+        return 0 if col and any(col.startswith(p) for p in prefer) else 1
+
+    return sorted(hits, key=rank)
+
+
+def _columns_of(hits: Sequence[Any]) -> list[str]:
+    cols: list[str] = []
+    for c in hits:
+        col = _leading_column(getattr(c, "text", ""))
+        if col and col not in cols:
+            cols.append(col)
+    return cols
+
+
 def _first_sentence(text: str, limit: int = 110) -> str:
     body = (text or "").strip()
     # 只按句号断句：按分号断会把「…中位数 1.09；低于 0.8 的公司：XOM 0.38」的
@@ -328,10 +379,17 @@ def resolve(needs: Iterable[Need],
         term = _BY_KEY[need.key]
         hits = [c for c in conclusions if getattr(c, "category", "") in term.categories]
         if hits:
-            first = hits[0]
-            ids = [c.conclusion_id for c in hits]
+            ordered = _order_hits(need.clause, hits)
+            first = ordered[0]
+            ids = [c.conclusion_id for c in ordered]
+            summary = _first_sentence(first.text)
+            cols = _columns_of(ordered)
+            # 多列各一条时要写明覆盖面：只摘第一列会让人以为「只查了 temperature」。
+            if len(cols) >= 2:
+                shown = "、".join(cols[:4]) + ("等" if len(cols) > 4 else "")
+                summary = f"共 {len(ordered)} 条（{shown}）：{summary}"
             out.append(NeedAnswer(
-                need=need, status="answered", summary=_first_sentence(first.text),
+                need=need, status="answered", summary=summary,
                 conclusion_ids=ids, section="第 9 节"))
             continue
 
