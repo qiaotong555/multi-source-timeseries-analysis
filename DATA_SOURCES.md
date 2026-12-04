@@ -36,11 +36,23 @@
 
 两者都由固定随机种子生成，可逐字节复现；**不得**在对外材料中当作真实公司数据引用。
 
-真实财报的接入脚本是 `scripts/import_financials.py`（Alpha Vantage 聚合层，数据源仍是
-上市公司申报）。SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403，直连不可用。
-真实数据落地后，应在本节补来源、期间、许可与抓取时间。
-真实财报数据接入后，应在本文件单列来源、期间与许可（SEC EDGAR 为公有领域，
-Alpha Vantage 需查其条款）。
+### 1.2 真实财报数据（2026-12-04 接入）
+
+| 项 | 值 |
+| --- | --- |
+| 来源 | Alpha Vantage 三个端点（`INCOME_STATEMENT` / `BALANCE_SHEET` / `CASH_FLOW`），底层为上市公司向 SEC 的申报 |
+| 抓取时间 | 2026-12-04 |
+| 覆盖 | 6 家 × 81 季 = 486 行；区间 2006-09-30 ~ 2026-10-31 |
+| 财季末日 | AAPL / MSFT / KO / XOM 为 9 月；WMT / NVDA 为 10 月（**不一致**，见 `doc/改进记录.md` #54） |
+| 落盘 | `fixtures/financial_av_v1.csv`（导入后，单位百万美元，已入库）；原始 JSON 在 `data/raw/av/`，**不入库** |
+| 许可 | Alpha Vantage 免费 key 限非商业用途；数据本身来自公开申报。对外引用需注明来源与抓取日期 |
+| 复现 | `python scripts/import_financials.py --input-dir data/raw/av --out fixtures/financial_av_v1.csv` |
+
+原始 JSON 不入库的理由：18 个文件共 2.8 MB，且重新抓取的内容可能随申报更新而变化；
+入库的是导入后的 CSV（56 KB），字段、单位与行数固定，便于对照报告复算。
+
+SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403（"Undeclared Automated Tool"），
+因此走 Alpha Vantage 聚合层；若以后要直连，需换网络出口或申请 SEC 的自动化访问许可。
 
 ## 2. 必须原样保留的署名文本
 

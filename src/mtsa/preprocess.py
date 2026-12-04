@@ -172,23 +172,35 @@ def clean_dataset(
     imputed_index: list[str] = []
     imputed_columns: dict[str, list[str]] = {}
     if numeric_cols:
-        na_before = int(frame[numeric_cols].isna().sum().sum())
+        # **透视后的实体列不插值。** `revenue@AAPL` 这类列的时间轴是多个实体的并集，
+        # 空值表示「这家公司在这个时点没有申报」，不是「这一个测量丢了」。
+        # 填上会伪造季度值：实测（6 家美股财报，财季末日 9 月与 10 月混合）把
+        # AAPL 的 TTM 收入同比从 +15.1% 算成 -9.8%，并凭空产出 35 个变化点。
+        entity_cols = [c for c in numeric_cols if "@" in str(c)]
+        plain_cols = [c for c in numeric_cols if "@" not in str(c)]
+        na_before = int(frame[plain_cols].isna().sum().sum()) if plain_cols else 0
         if na_before:
-            imputed_index = [str(ts) for ts in frame.index[frame[numeric_cols].isna().any(axis=1)]]
+            imputed_index = [str(ts) for ts in frame.index[frame[plain_cols].isna().any(axis=1)]]
             # 逐列记录：哪一列在这个时刻是补出来的。行级并集只保留给旧调用方兜底。
             imputed_columns = {c: [str(ts) for ts in frame.index[frame[c].isna()]]
-                               for c in numeric_cols if frame[c].isna().any()}
+                               for c in plain_cols if frame[c].isna().any()}
             if isinstance(frame.index, pd.DatetimeIndex):
-                frame[numeric_cols] = frame[numeric_cols].interpolate(
+                frame[plain_cols] = frame[plain_cols].interpolate(
                     method="time", limit_direction="both"
                 )
             else:
-                frame[numeric_cols] = frame[numeric_cols].interpolate(
+                frame[plain_cols] = frame[plain_cols].interpolate(
                     method="linear", limit_direction="both"
                 )
-            imputed = na_before - int(frame[numeric_cols].isna().sum().sum())
+            imputed = na_before - int(frame[plain_cols].isna().sum().sum())
             operations.append({"op": "interpolate", "cells": int(imputed),
                                "method": "time" if isinstance(frame.index, pd.DatetimeIndex) else "linear"})
+        if entity_cols:
+            gaps = int(frame[entity_cols].isna().sum().sum())
+            if gaps:
+                operations.append({"op": "keep_entity_gaps", "columns": len(entity_cols),
+                                   "cells": gaps,
+                                   "reason": "实体时间轴不重合，空值不是缺失测量，插值会伪造观测"})
 
     # 6) 丢弃全空行
     before = len(frame)

@@ -28,3 +28,7 @@ fixtures/holdout/*/raw/
 # 打包产物
 build/
 dist/
+
+# 真实财报原始 JSON（Alpha Vantage 三张表，单文件数 MB）
+# 只保留导入后的 CSV；原始文件可由 scripts/import_financials.py 的说明重新下载
+data/raw/
