@@ -56,6 +56,7 @@ from . import report as report_mod
 from . import verify as verify_mod
 from . import explore as explore_mod
 from . import needs as needs_mod
+from . import rules as rules_mod
 from . import viz as viz_mod
 from .planner import TOOL_SPECS, build_planner
 
@@ -828,9 +829,13 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     executed_tools = None
     if agent_info is not None:
         executed_tools = set(agent_info.get("tools_run") or [])
+    # 判据在结论之前跑：结论要引用命中的规则编号，报告要列同一批命中。
+    scene_rules = rules_mod.rules_for(plan.scene_id)
+    rule_hits = rules_mod.evaluate(plan.scene_id, extra.rows)
     ctx = ScenarioContext(clean, plan, mtab, spectra, tests, anomalies, change_points, extra, qrep,
                           executed_tools=executed_tools, extremes=extremes,
-                          forecast=forecast_res, conclusion_anomalies=conclusion_anomalies)
+                          forecast=forecast_res, conclusion_anomalies=conclusion_anomalies,
+                          rule_hits=rule_hits)
     specs = adapter.figure_specs(plan)
     artifacts, fig_warnings = [], []
     fig_repairs: list[dict] = []
@@ -955,6 +960,15 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         # 首屏的依据：每个需求项的原文子句、状态与结论编号。报告里那节是它的渲染结果。
         "needs": [a.as_dict() for a in need_answers],
         "needs_unmatched": list(need_unmatched),
+        # 判据：只落「跑了哪些规则 + 命中了什么」，规则定义本身在 rules.py。
+        # 该场景没有判据时不写这两个键——天气/股票的结果与改动前逐字节一致。
+        **({"rules": {"version": rules_mod.REGISTRY_VERSION,
+                      "evaluated": [r.rule_id for r in scene_rules],
+                      "disabled": [r.rule_id for r in rules_mod.rules_for(
+                          plan.scene_id, include_disabled=True) if not r.enabled],
+                      "hits": len(rule_hits)},
+            "rule_hits": [h.as_dict() for h in rule_hits]}
+           if scene_rules else {}),
         "change_points": [c.model_dump(mode="json") for c in change_points],
         "extremes": extremes,
         "lookahead": leak,

@@ -17,6 +17,7 @@ from .anomaly import (EXTREME_MIN_POINTS, EXTREME_QUANTILE, MIN_ANOMALY_POINTS,
                       anomaly_window_len, change_point_min_len, examined_series,
                       extreme_examined)
 from .quality import LEVEL_SHIFT_MIN_POINTS, ROBUST_Z_THRESHOLD
+from . import rules as rules_mod
 from .needs import STATUS_TEXT
 from .scenarios.base import ScenarioContext
 from .verify import evidence_coverage
@@ -167,6 +168,34 @@ def render_needs_section(answers: list, unmatched: list[str]) -> list[str]:
                      "相关线索见第 9 节；需要单独分析时可用 `--explore`。")
         lines.append("")
     return lines
+
+
+def _append_rule_hits(lines: list[str], ctx: ScenarioContext) -> None:
+    """判据表：把「跑了哪些规则、命中什么」摆在结论前面。
+
+    零命中时也要写「已执行 N 条」——否则读者无法区分「查过、没命中」与「没查」。
+    """
+    active = rules_mod.rules_for(ctx.plan.scene_id)
+    if not active:
+        return
+    all_rules = rules_mod.rules_for(ctx.plan.scene_id, include_disabled=True)
+    off = len(all_rules) - len(active)
+    hits = list(getattr(ctx, "rule_hits", []) or [])
+    lines.append(f"### 判据命中（注册表 v{rules_mod.REGISTRY_VERSION}）")
+    lines.append("")
+    if hits:
+        rows = [[h.rule_id, rules_mod.SEVERITY_TEXT.get(h.severity, h.severity),
+                 h.entity or "—", rules_mod.fmt_value(h.value, h.rule.unit),
+                 rules_mod.fmt_value(h.rule.threshold, h.rule.unit), h.rule.name]
+                for h in hits]
+        lines.append(_md_table(["规则", "级别", "对象", "命中值", "阈值", "判据"], rows))
+        lines.append("")
+    lines.append(f"已执行 {len(active)} 条启用的判据，命中 {len(hits)} 条"
+                 + (f"；另有 {off} 条显式关闭（原因见 `doc/判据注册表.md`）。" if off else "。"))
+    lines.append("")
+    lines.append("> 判据只根据已落盘指标判断真假，不自己算数；阈值是经验线，未按行业校准，"
+                 "命中只作核查线索。")
+    lines.append("")
 
 
 def render_report(
@@ -620,6 +649,8 @@ def render_report(
     # 9) 结论
     lines.append("## 9. 结论与限制")
     lines.append("")
+    # 判据清单放在结论之前：先看「查了哪些线、哪几条命中」，再看逐条结论。
+    _append_rule_hits(lines, ctx)
     ev_map = {e.evidence_id: e for e in evidences}
     for c in conclusions:
         evs = [ev_map[i] for i in c.evidence_ids if i in ev_map]

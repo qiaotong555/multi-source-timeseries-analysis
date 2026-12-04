@@ -83,3 +83,28 @@ def test_figures_and_conclusions(result):
     assert "art_fig_fin_margin" in ids
     assert "art_fig_fin_roe" in ids
     assert len(result.conclusions) >= 5
+
+
+def test_rule_hits_match_injected_flags(result):
+    """两条注入的信号必须由编号判据抓到，而不是靠人读表格。"""
+    from mtsa import rules as rules_mod
+
+    hits = {(h["rule_id"], h["entity"]) for h in result.data["rule_hits"]}
+    assert ("FIN-R001", "WMT") in hits          # 应收 ramp
+    assert ("FIN-R002", "XOM") in hits          # 现金流被压
+    assert result.data["rules"]["version"] == rules_mod.REGISTRY_VERSION
+    # 关闭的判据要出现在快照里，否则读者以为「没查」就是不查
+    assert "FIN-X001" in result.data["rules"]["disabled"]
+
+
+def test_report_lists_rule_hits(result):
+    import re
+
+    path = next(a.path for a in result.artifacts if a.artifact_id == "art_report_md")
+    report = open(path, encoding="utf-8").read()
+    assert "判据命中（注册表 v" in report
+    assert "FIN-R001" in report
+    # 条数会随注册表变，别把 8 写死
+    assert re.search(r"已执行 \d+ 条启用的判据，命中 \d+ 条", report)
+    flag = next(c for c in result.conclusions if c.category == "红旗")
+    assert "FIN-R001" in flag.text and "FIN-R002" in flag.text

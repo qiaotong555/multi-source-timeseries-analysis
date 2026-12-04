@@ -53,6 +53,7 @@ class ScenarioContext:
         extremes: Optional[list[dict]] = None,
         forecast: Optional[dict] = None,
         conclusion_anomalies: Optional[list[AnomalyPoint]] = None,
+        rule_hits: Optional[list] = None,
     ):
         self.clean = clean
         self.plan = plan
@@ -72,6 +73,9 @@ class ScenarioContext:
         self.forecast = forecast
         # 收敛后的「结论级异常」：报告表格与结论文案用它；None 表示沿用全量（旧行为）
         self.conclusion_anomalies = conclusion_anomalies
+        # 判据命中（`rules.evaluate` 的结果）。场景据此写结论，报告据此列清单，
+        # 两边读同一份，避免「报告说命中、结论不提」。
+        self.rule_hits = list(rule_hits or [])
 
     def tool_ran(self, name: str) -> bool:
         """该工具本次是否**真的执行过**。

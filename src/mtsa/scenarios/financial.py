@@ -63,6 +63,15 @@ def _find(frame: pd.DataFrame) -> dict[str, str | None]:
     return out
 
 
+# 命中之后给一句人话。规则本身只判真假，不解释业务含义——
+# 解释放在这里，改措辞不会动判据。
+_RULE_NOTE = {
+    "FIN-R001": "可能放宽信用政策或提前确认收入，需核对账龄与坏账准备",
+    "FIN-R002": "利润没有转成现金，需核对营运资本变动",
+    "FIN-R003": "TTM 亏损，需确认是否含一次性损益",
+}
+
+
 class FinancialAdapter(ScenarioAdapter):
     scene_id = "financial"
     name = "财务报表分析"
@@ -300,14 +309,24 @@ class FinancialAdapter(ScenarioAdapter):
         evidences: list[Evidence] = []
         nid = [0]
 
-        def add(category, text, metric_ids, artifact_ids, code_ref, caveat=""):
+        def add(category, text, metric_ids, artifact_ids, code_ref, caveat="", data_refs=()):
             nid[0] += 1
             eid = f"ev_{nid[0]:03d}"
             evidences.append(Evidence(evidence_id=eid, claim=text, metric_ids=list(metric_ids),
                                       artifact_ids=list(artifact_ids), code_ref=code_ref,
-                                      caveat=caveat))
+                                      caveat=caveat, data_refs=list(data_refs)))
             conclusions.append(Conclusion(conclusion_id=f"con_{nid[0]:03d}", category=category,
                                           text=text, evidence_ids=[eid], limitations=caveat))
+
+        # 判据命中由引擎在结论之前算好（`rules.evaluate`），这里只消费。
+        hits = list(getattr(ctx, "rule_hits", []) or [])
+
+        def hits_of(*rule_ids):
+            return [h for h in hits if h.rule_id in rule_ids]
+
+        def hit_refs(subset):
+            keep = {id(h) for h in subset}
+            return [f"data.rule_hits[{i}]" for i, h in enumerate(hits) if id(h) in keep]
 
         def rows(prefix):
             return [r for r in ctx.extra.rows
@@ -348,17 +367,20 @@ class FinancialAdapter(ScenarioAdapter):
 
         cash = rows("fin.ocf_to_net_income@")
         if cash:
-            weak = [r for r in cash if r.value < 0.8]
+            weak = hits_of("FIN-R002")
             med = float(np.median([r.value for r in cash]))
             if multi:
-                detail = ("；".join(f"{r.group} {r.value:.2f}" for r in weak)
+                detail = ("；".join(f"{h.entity} {h.value:.2f}" for h in weak)
                           if weak else "无")
-                text = f"经营现金流/净利润中位数 {med:.2f}；低于 0.8 的公司：{detail}。"
+                text = (f"经营现金流/净利润中位数 {med:.2f}；低于 0.8 的公司：{detail}"
+                        f"（判据 FIN-R002）。")
             else:
-                text = f"经营现金流/净利润 {cash[0].value:.2f}。"
+                tail = "，命中 FIN-R002" if weak else "，未命中 FIN-R002"
+                text = f"经营现金流/净利润 {cash[0].value:.2f}{tail}。"
             add("现金质量", text, [r.metric_id for r in cash], ["art_fig_fin_roe"],
-                "src/mtsa/scenarios/financial.py::extra_metrics",
-                "OCF 为 TTM 求和；季节性强的公司单季比值波动大")
+                "src/mtsa/rules.py::FINANCIAL_RULES",
+                "OCF 为 TTM 求和；季节性强的公司单季比值波动大",
+                data_refs=hit_refs(weak))
 
         solvency = rows("fin.current_ratio@") + rows("fin.debt_to_assets@")
         if solvency:
@@ -380,24 +402,29 @@ class FinancialAdapter(ScenarioAdapter):
                 if debt:
                     parts.append(f"资产负债率 {fmt_pct(debt[0].value)}")
                 text = "；".join(parts) + "。"
+            debt_hits = hits_of("FIN-R004", "FIN-R005")
+            if debt_hits:
+                text += "判据命中：" + "、".join(dict.fromkeys(h.rule_id for h in debt_hits)) + "。"
             add("偿债能力", text, [r.metric_id for r in solvency], [],
-                "src/mtsa/scenarios/financial.py::extra_metrics",
-                "比率按最新季度资产负债表计算，未做表外负债调整")
+                "src/mtsa/rules.py::FINANCIAL_RULES",
+                "比率按最新季度资产负债表计算，未做表外负债调整",
+                data_refs=hit_refs(debt_hits))
 
-        gaps = [r for r in rows("fin.receivables_gap@") if r.value > 0.15]
-        if gaps:
-            if multi:
-                detail = "、".join(f"{r.group}（+{r.value:.1%}）" for r in gaps)
-                text = ("应收增速显著高于收入增速：" + detail +
-                        "。可能意味着放宽信用政策或收入确认偏早，需要核对账龄与坏账准备。")
-            else:
-                text = (f"应收增速高于收入增速 {gaps[0].value:.1%}。"
-                        "可能意味着放宽信用政策或收入确认偏早，需要核对账龄与坏账准备。")
+        # 红旗 = 所有高优先级判据的命中，不再单独写死「应收」一条。
+        high = [h for h in hits if h.severity == "high"]
+        if high:
+            body = "；".join(h.describe() for h in high)
+            notes = "；".join(dict.fromkeys(_RULE_NOTE[h.rule_id]
+                                           for h in high if h.rule_id in _RULE_NOTE))
+            text = f"命中 {len(high)} 条高优先级判据：{body}。"
+            if notes:
+                text += f"解读：{notes}。"
             add("红旗", text,
-                [r.metric_id for r in gaps] + [r.metric_id for r in rows("fin.receivables_yoy@")],
-                [],
-                "src/mtsa/scenarios/financial.py::extra_metrics",
-                "应收与收入的期间口径不完全一致；仅提示核查，不构成造假判断")
+                [h.metric_id for h in high]
+                + [r.metric_id for r in rows("fin.receivables_yoy@")],
+                [], "src/mtsa/rules.py::FINANCIAL_RULES",
+                "判据是核查线索，不是造假认定；阈值未按行业校准",
+                data_refs=hit_refs(high))
 
         add("数据口径",
             "本场景为季度频率：已关闭频谱与季节分解，变化点仅作描述；"
