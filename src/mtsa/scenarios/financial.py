@@ -213,9 +213,15 @@ class FinancialAdapter(ScenarioAdapter):
             gross, op = ttm("gross_profit"), ttm("operating_income")
             ca, cl = latest("current_assets"), latest("current_liabilities")
             recv_now, recv_prev = latest("receivables"), None
+            recv_ttm_now = recv_ttm_prev = None
             if "receivables" in df:
                 s = df["receivables"].dropna()
                 recv_prev = float(s.iloc[-5]) if len(s) >= 5 else None
+                # TTM 均值口径：单季末的应收受账期与季节性影响，可比性差。
+                # 用「最近 4 季均值 / 前 4 季均值」衡量应收的常态水平变化。
+                if len(s) >= 8:
+                    recv_ttm_now = float(s.tail(4).mean())
+                    recv_ttm_prev = float(s.tail(8).head(4).mean())
 
             def ratio(num, den):
                 return num / den if num is not None and den not in (None, 0) else None
@@ -233,6 +239,8 @@ class FinancialAdapter(ScenarioAdapter):
             accrual = ratio((ni - ocf) if (ni is not None and ocf is not None) else None, assets)
             rev_yoy = yoy("revenue")
             recv_yoy = (recv_now / recv_prev - 1.0) if (recv_now and recv_prev) else None
+            recv_ttm_yoy = (recv_ttm_now / recv_ttm_prev - 1.0) \
+                if (recv_ttm_now is not None and recv_ttm_prev) else None
             capex_ratio = ratio(ttm("capex"), rev)
 
             add(f"fin.revenue_ttm@{sym}", "营业收入（TTM）", rev_col, rev, "百万美元",
@@ -265,11 +273,15 @@ class FinancialAdapter(ScenarioAdapter):
                 "ttm_ratio", "TTM_OCF / TTM_net_income", group=sym)
             add(f"fin.accrual_ratio@{sym}", "应计比率", rev_col, accrual, None,
                 "ttm_ratio", "(TTM_net_income - TTM_OCF) / mean(assets)", group=sym)
-            add(f"fin.receivables_yoy@{sym}", "应收账款同比", rev_col, recv_yoy, None,
+            add(f"fin.receivables_yoy@{sym}", "应收账款同比（单季）", rev_col, recv_yoy, None,
                 "yoy", "receivables / receivables(t-4) - 1", window="latest", group=sym)
-            add(f"fin.receivables_gap@{sym}", "应收增速减收入增速", rev_col,
-                (recv_yoy - rev_yoy) if (recv_yoy is not None and rev_yoy is not None) else None,
-                None, "difference", "receivables_yoy - revenue_yoy", group=sym)
+            add(f"fin.receivables_ttm_yoy@{sym}", "应收账款 TTM 同比", rev_col, recv_ttm_yoy, None,
+                "ttm_yoy", "mean(receivables, last 4q) / mean(receivables, t-7..t-4) - 1",
+                group=sym)
+            add(f"fin.receivables_gap@{sym}", "应收 TTM 增速减收入增速", rev_col,
+                (recv_ttm_yoy - rev_yoy)
+                if (recv_ttm_yoy is not None and rev_yoy is not None) else None,
+                None, "difference", "receivables_ttm_yoy - revenue_yoy", group=sym)
             add(f"fin.capex_to_revenue@{sym}", "资本开支/收入", rev_col, capex_ratio, None,
                 "ttm_ratio", "TTM_capex / TTM_revenue", group=sym)
         return MetricTable(rows=rows, generated_by="mtsa.scenarios.financial.extra_metrics",

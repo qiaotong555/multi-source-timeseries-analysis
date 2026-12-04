@@ -69,8 +69,9 @@ def test_ttm_net_margin_matches_hand_calc(result):
 
 
 def test_red_flags_are_detected(result):
-    # WMT：应收 ramp 注入，应收增速显著高于收入
-    assert _metric(result, "fin.receivables_gap@WMT") > 0.15
+    # WMT：应收 ramp 注入，TTM 平均应收的增速显著高于收入
+    assert _metric(result, "fin.receivables_ttm_yoy@WMT") > 0.25
+    assert _metric(result, "fin.receivables_gap@WMT") > 0.20
     # XOM：最后 4 季经营现金流被压到净利润的 45%
     assert _metric(result, "fin.ocf_to_net_income@XOM") < 0.6
     cats = {c.category for c in result.conclusions}

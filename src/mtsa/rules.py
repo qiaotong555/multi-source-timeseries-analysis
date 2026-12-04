@@ -130,11 +130,12 @@ def fmt_value(v: Optional[float], unit: str) -> str:
 # 避免读者把「0.80」当成会计准则。
 
 FINANCIAL_RULES: tuple[Rule, ...] = (
-    Rule("FIN-R001", "应收增速显著高于收入增速", "financial", "红旗", "high",
-         "fin.receivables_gap@*", "gt", 0.15, "pct", "1.0",
-         rationale="应收比收入涨得快，可能是放宽信用政策或提前确认收入；"
-                   "15 个百分点是经验线，未按行业账期校准",
-         reference="doc/改进记录.md #51；doc/GitHub对标调研.md §3.1"),
+    Rule("FIN-R001", "应收 TTM 增速显著高于收入增速", "financial", "红旗", "high",
+         "fin.receivables_gap@*", "gt", 0.20, "pct", "1.1",
+         rationale="TTM 平均应收对比 TTM 收入，避开单季末账期的抖动。阈值取 444 个"
+                   "历史观测（6 家 × 74 个季度末）的 95 分位 20.4pp 并取整；"
+                   "15pp 会命中 7.9% 的季度，过密。未按行业校准",
+         reference="doc/改进记录.md #56"),
     Rule("FIN-R002", "经营现金流对净利润的覆盖偏弱", "financial", "红旗", "high",
          "fin.ocf_to_net_income@*", "lt", 0.80, "ratio", "1.0",
          rationale="OCF/净利润长期低于 0.8，说明利润没有转成现金；"

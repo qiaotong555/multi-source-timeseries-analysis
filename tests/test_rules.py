@@ -62,8 +62,8 @@ def test_invalid_rule_is_rejected():
 # ---------------------------------------------------------------- 求值
 
 def test_threshold_boundary_is_strict():
-    """`gt 0.15` 在 0.15 上不命中：等于阈值不是「高于」。"""
-    metrics = [_row("fin.receivables_gap@A", 0.15), _row("fin.receivables_gap@B", 0.1501)]
+    """`gt 0.20` 在 0.20 上不命中：等于阈值不是「高于」。"""
+    metrics = [_row("fin.receivables_gap@A", 0.20), _row("fin.receivables_gap@B", 0.2001)]
     hits = rules_mod.evaluate("financial", metrics)
     assert [h.entity for h in hits if h.rule_id == "FIN-R001"] == ["B"]
 
@@ -128,7 +128,7 @@ def test_describe_is_traceable():
     """命中描述必须带编号与阈值，读者能据此回到第 5 节。"""
     hits = rules_mod.evaluate("financial", [_row("fin.receivables_gap@WMT", 0.272, "WMT")])
     text = hits[0].describe()
-    assert "FIN-R001" in text and "27.2%" in text and "15.0%" in text
+    assert "FIN-R001" in text and "27.2%" in text and "20.0%" in text
 
 
 # ---------------------------------------------------------------- 文档
