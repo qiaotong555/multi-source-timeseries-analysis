@@ -446,7 +446,7 @@ class WeatherAdapter(ScenarioAdapter):
                         f"{col}：Mann-Kendall tau={tau.value:.4f}，原始 p={mk.value:.4g} 显著，"
                         f"但 {_family_size(ctx, col)} 条序列的 Holm 校正后 p={adj_p:.4g} "
                         f"不显著——证据不足，暂不判定是否存在趋势{extra}。",
-                        ids, ["art_fig_series"], "src/mtsa/multiple_testing.py::holm",
+                        ids, ["art_fig_wx_series"], "src/mtsa/multiple_testing.py::holm",
                         "多重比较：同一批序列上做的趋势检验次数越多，单次过线越可能是偶然；"
                         "校正后不显著的列不宣称趋势",
                         support="abstain",
@@ -456,7 +456,7 @@ class WeatherAdapter(ScenarioAdapter):
                         f"{col}：Mann-Kendall tau={tau.value:.4f}，p={adj_p:.4g}（Holm 校正），"
                         f"{'存在' if sig else '未发现'}显著单调趋势"
                         f"{'，方向' + ('上升' if tau.value > 0 else '下降') if sig else ''}{extra}。",
-                        ids, ["art_fig_series"], "src/mtsa/metrics.py::compute_metrics",
+                        ids, ["art_fig_wx_series"], "src/mtsa/metrics.py::compute_metrics",
                         "Mann-Kendall 要求观测独立；未做季节调整时强季节周期会污染趋势检验，"
                         "应以月度均值斜率与 STL 趋势项为准")
 
@@ -467,7 +467,7 @@ class WeatherAdapter(ScenarioAdapter):
                     f"{col}：功率谱主频 {spec.dominant_freq:.6g} Hz，对应周期 {spec.dominant_period}；"
                     f"低/中/高频能量占比 {spec.band_power.get('低频', 0):.2%} / "
                     f"{spec.band_power.get('中频', 0):.2%} / {spec.band_power.get('高频', 0):.2%}。",
-                    [], ["art_fig_spectrum"], "src/mtsa/freq.py::analyze_spectrum",
+                    [], ["art_fig_wx_spectrum"], "src/mtsa/freq.py::analyze_spectrum",
                     "Welch 法主频分辨率受 nperseg 限制；短样本下周期估计不稳定",
                     data_refs=[f"data.spectrum[{spec_idx}]"])
 
@@ -477,7 +477,7 @@ class WeatherAdapter(ScenarioAdapter):
             if amp and hot and cold:
                 add("季节性",
                     f"{col}：月均振幅 {amp.value:.3f}，峰值月 {int(hot.value)} 月，谷值月 {int(cold.value)} 月。",
-                    [amp.metric_id, hot.metric_id, cold.metric_id], ["art_fig_month"],
+                    [amp.metric_id, hot.metric_id, cold.metric_id], ["art_fig_wx_month"],
                     "src/mtsa/scenarios/weather.py::extra_metrics",
                     "月度统计按日历月聚合，跨年样本合并了不同年份")
 
@@ -492,7 +492,7 @@ class WeatherAdapter(ScenarioAdapter):
             add("相关性",
                 f"{r.column}：Pearson 相关系数 {r.value:.3f}（{'正' if r.value > 0 else '负'}相关，"
                 f"{'强' if abs(r.value) >= 0.6 else '中等'}）。",
-                [r.metric_id], ["art_fig_corr"], "src/mtsa/metrics.py::compute_metrics",
+                [r.metric_id], ["art_fig_wx_corr"], "src/mtsa/metrics.py::compute_metrics",
                 "相关不等于因果；两列可能共同受季节驱动")
 
         lag_rows = [r for r in ctx.metrics.rows
@@ -505,7 +505,7 @@ class WeatherAdapter(ScenarioAdapter):
             add("滞后关系",
                 f"{r.column}：最优滞后 {int(r.value)} 个采样点"
                 f"（相关系数 {c.value:.3f}），{'前者领先后者' if r.value > 0 else '后者领先前者'}。",
-                [r.metric_id] + ([c.metric_id] if c else []), ["art_fig_series"],
+                [r.metric_id] + ([c.metric_id] if c else []), ["art_fig_wx_series"],
                 "src/mtsa/metrics.py::lag_correlation",
                 "滞后扫描在有限 lag 范围内取最大绝对相关，多重比较下需谨慎")
 
@@ -520,7 +520,7 @@ class WeatherAdapter(ScenarioAdapter):
                 add("异常检测",
                     f"{col}：检出 {len(items)} 个候选异常点，最显著者位于 {worst.timestamp}，"
                     f"取值 {worst.value:.3f}，稳健 Z={worst.score:.2f}（方法：{worst.method}）。",
-                    [], ["art_fig_anomaly"], "src/mtsa/anomaly.py::detect_anomalies",
+                    [], ["art_fig_wx_anomaly"], "src/mtsa/anomaly.py::detect_anomalies",
                     "阈值与窗口为可配置参数；极端值与真实事件需业务确认",
                     data_refs=[f"data.anomalies[{anom_pos[id(worst)]}]"])
         if ctx.change_points:
@@ -528,7 +528,7 @@ class WeatherAdapter(ScenarioAdapter):
             add("变化点",
                 f"{cp.column} 在 {cp.timestamp}（第 {cp.index} 个采样点）存在均值突变，"
                 f"前后中位数 {cp.before:.3f} → {cp.after:.3f}，统计量 {cp.statistic:.2f}。",
-                [], ["art_fig_anomaly"], "src/mtsa/anomaly.py::detect_change_points",
+                [], ["art_fig_wx_anomaly"], "src/mtsa/anomaly.py::detect_change_points",
                 "二分分割受最大深度限制，密集变化点可能被合并",
                 data_refs=["data.change_points[0]"])
 
@@ -549,7 +549,7 @@ class WeatherAdapter(ScenarioAdapter):
             add("异常检测",
                 f"未发现异常点（{method}已对 {n_run}/{n_total} 条目标序列执行检测；"
                 f"有效点少于 {MIN_ANOMALY_POINTS} 的列不参与，插补点不计入）。",
-                [], ["art_fig_anomaly"], "src/mtsa/anomaly.py::detect_anomalies",
+                [], ["art_fig_wx_anomaly"], "src/mtsa/anomaly.py::detect_anomalies",
                 "未检出不等于不存在；阈值与窗口可配置，极端事件需业务确认",
                 data_refs=["data.plan.parameters"])
         if ctx.tool_ran("detect_change_points") and not ctx.change_points:
@@ -558,7 +558,7 @@ class WeatherAdapter(ScenarioAdapter):
             add("变化点",
                 f"未发现均值突变（二分分割；已对 {n_run}/{n_total} 条目标序列执行检测，"
                 f"最小段长 {min_len} 点，序列有效点须 ≥ {4 * min_len} 点才纳入）。",
-                [], ["art_fig_anomaly"], "src/mtsa/anomaly.py::detect_change_points",
+                [], ["art_fig_wx_anomaly"], "src/mtsa/anomaly.py::detect_change_points",
                 "未检出不等于不存在；密集或幅度较小的变化点可能低于检出下限",
                 data_refs=["data.plan.parameters"])
 

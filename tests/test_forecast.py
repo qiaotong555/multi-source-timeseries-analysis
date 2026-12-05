@@ -187,9 +187,13 @@ def test_forecast_on_adds_section_and_keeps_other_fields(tmp_path):
     assert len(col["forecast"]) == 24
     assert {m["method"] for m in col["methods"]} == set(forecast.METHODS)
 
-    # F5：除 forecast 外，data 其余字段逐位相同
-    rest_on = {k: v for k, v in d_on["data"].items() if k != "forecast"}
-    assert rest_on == d_off["data"]
+    # F5：除 forecast 外，data 其余字段逐位相同。
+    # `review` 是由结论派生的审计块，而 forecast 会新增一条结论，所以它必然变化——
+    # 把它一起比会把「派生视图」误当成「原始数据」。
+    rest_on = {k: v for k, v in d_on["data"].items() if k not in ("forecast", "review")}
+    rest_off = {k: v for k, v in d_off["data"].items() if k != "review"}
+    assert rest_on == rest_off
+    assert d_on["data"]["review"]["passed"] is True
     # 既有结论是新增结论的前缀，没有被改写
     assert d_on["conclusions"][:len(d_off["conclusions"])] == d_off["conclusions"]
 

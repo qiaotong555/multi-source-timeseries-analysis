@@ -221,6 +221,40 @@ def render_needs_section(answers: list, unmatched: list[str]) -> list[str]:
     return lines
 
 
+def _append_review(lines: list[str], review: dict) -> None:
+    """复核清单：五项检查逐项给「查了几条、发现几条」。
+
+    error 级问题必须逐条列出（它们意味着结论与证据矛盾），warn 只给计数——
+    否则报告会被一堆「重复措辞」的提示淹掉，真正要看的错误反而看不见。
+    """
+    checks = review.get("checks") or []
+    if not checks:
+        return
+    lines.append("### 结论复核")
+    lines.append("")
+    lines.append(_md_table(
+        ["检查", "级别", "范围", "发现"],
+        [[c.get("title", c.get("id")), c.get("severity"),
+          str(c.get("checked", "—")), str(len(c.get("findings") or []))] for c in checks],
+    ))
+    lines.append("")
+    errors = [f for c in checks for f in (c.get("findings") or [])
+              if f.get("severity") == "error"]
+    warns = sum(len(c.get("findings") or []) for c in checks) - len(errors)
+    if errors:
+        lines.append("**复核发现的错误**（结论与证据矛盾）：")
+        lines.append("")
+        for f in errors[:10]:
+            lines.append(f"- `{f.get('conclusion_id')}` {f.get('detail')}")
+        if len(errors) > 10:
+            lines.append(f"- 另有 {len(errors) - 10} 条，见 `result.data.review.checks`")
+        lines.append("")
+    state = "通过" if review.get("passed") else "未通过"
+    lines.append(f"> **复核{state}**：错误 {review.get('errors', 0)} 条、提示 {warns} 条。"
+                 "本清单只读：不改结论、不改数值；错误意味着结论与它引用的证据不一致。")
+    lines.append("")
+
+
 def _append_rule_hits(lines: list[str], ctx: ScenarioContext) -> None:
     """判据表：把「跑了哪些规则、命中什么」摆在结论前面。
 
@@ -263,6 +297,7 @@ def render_report(
     explore: Optional[dict] = None,
     need_answers: Optional[list] = None,
     need_unmatched: Optional[list[str]] = None,
+    review: Optional[dict] = None,
 ) -> Artifact:
     os.makedirs(outdir, exist_ok=True)
     lines: list[str] = []
@@ -857,6 +892,10 @@ def render_report(
                      f"（`metric_ids`）或 `result.data` 节点（`data_refs`）的比例。"
                      f"免责声明、方法说明这类不带数字的结论不计入分母。")
         lines.append("")
+
+    # 9a) 结论复核：告诉读者「这些结论和证据对得上吗」。
+    if review:
+        _append_review(lines, review)
 
     # 9b) 探索性分析（可选，非默认路径）
     if explore:

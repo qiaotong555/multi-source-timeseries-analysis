@@ -56,6 +56,7 @@ from . import report as report_mod
 from . import verify as verify_mod
 from . import explore as explore_mod
 from . import needs as needs_mod
+from . import review as review_mod
 from . import rules as rules_mod
 from . import viz as viz_mod
 from .planner import TOOL_SPECS, build_planner
@@ -931,10 +932,21 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         if explore_res.get("status") != "ok":
             detail = (explore_res.get("error") or {}).get("message", "")
             warnings.append(f"探索性分析未产出：{detail}")
+    # 结论复核：只读，不改结论也不改数值。放在报告之前，报告里那一节就是它的渲染结果。
+    review_block = review_mod.run_review(
+        conclusions, evidences,
+        metrics=list(mtab.rows) + list(extra.rows), artifacts=artifacts,
+        # 报告与复现脚本在本步之后才生成，但它们的 ID 是固定的。
+        known_future_artifacts=("art_report_md", "art_script"))
+    if review_block["errors"]:
+        # 复核不改结果，但错误必须出现在告警里——否则它只躺在第 9 节表格里没人看。
+        warnings.append(f"结论复核发现 {review_block['errors']} 条错误"
+                        "（结论与引用的证据不一致，见报告第 9 节）")
+
     rep_art = report_mod.render_report(ctx, artifacts, conclusions, evidences, qrep, profile,
                                        dataset_info, outdir, warnings, agent=agent_info,
                                        explore=explore_res, need_answers=need_answers,
-                                       need_unmatched=need_unmatched)
+                                       need_unmatched=need_unmatched, review=review_block)
     # 复现脚本要能复现「同一套计划」：rule 原样写；llm 与 cache 都归到 llm
     # （cache 是 LLM 路径的计划缓存）；replay 无法独立复现，不写。
     _ps = plan.plan_source or "rule"
@@ -1030,6 +1042,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         **({"forecast": forecast_res} if forecast_res is not None else {}),
         **({"verify": verify_block} if verify_block else {}),
         **({"explore": [explore_res]} if explore_res is not None else {}),
+        "review": review_block,
     }
     if agent_info is not None and replay_source is not None:
         recorded = {k: v for k, v in replay_source["data"].items() if k != "agent"}

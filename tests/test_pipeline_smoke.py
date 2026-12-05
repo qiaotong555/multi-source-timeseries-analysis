@@ -136,3 +136,33 @@ def test_report_starts_with_direct_answer(weather_result):
     assert first["clause"] in report
     for cid in first["conclusion_ids"]:
         assert f"`{cid}`" in report, f"首屏引用了 {cid}，第 9 节却没有编号"
+
+
+def test_review_is_present_and_passes(weather_result):
+    """复核清单必须落盘且通过；它只读，不能改动结论。"""
+    review = weather_result.data.get("review")
+    assert review, "data.review 缺失：结论没有经过复核"
+    assert review["passed"] is True, review
+    assert len(review["checks"]) == 5
+    ids = {c.conclusion_id for c in weather_result.conclusions}
+    for check in review["checks"]:
+        for f in check["findings"]:
+            assert f["conclusion_id"] in ids
+
+
+def test_report_contains_review_section(weather_result):
+    path = next(a.path for a in weather_result.artifacts if a.artifact_id == "art_report_md")
+    report = open(path, encoding="utf-8").read()
+    assert "### 结论复核" in report
+    assert "复核通过" in report
+
+
+def test_conclusion_artifacts_exist(weather_result):
+    """结论引用的产物必须在本次结果里真实存在（这条曾长期不成立）。"""
+    ids = {a.artifact_id for a in weather_result.artifacts}
+    ev_map = {e.evidence_id: e for e in weather_result.evidence}
+    for c in weather_result.conclusions:
+        for eid in c.evidence_ids:
+            ev = ev_map[eid]
+            for aid in ev.artifact_ids:
+                assert aid in ids, f"{c.conclusion_id} 引用了不存在的产物 {aid}"

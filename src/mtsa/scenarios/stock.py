@@ -325,7 +325,7 @@ class StockAdapter(ScenarioAdapter):
             add("收益风险",
                 f"区间累计收益 {ret.value:.2%}，年化波动率 {vol.value:.2%}，最大回撤 {mdd.value:.2%}"
                 f"，夏普比率 {(sharpe.value if sharpe else float('nan')):.3f}（无风险利率 2%）。",
-                [r.metric_id for r in (ret, vol, mdd, sharpe) if r], ["art_fig_nav"],
+                [r.metric_id for r in (ret, vol, mdd, sharpe) if r], ["art_fig_stk_nav"],
                 "src/mtsa/scenarios/stock.py::extra_metrics",
                 "回测不含交易成本与滑点；结果不代表实盘可得收益")
 
@@ -335,7 +335,7 @@ class StockAdapter(ScenarioAdapter):
             add("回测",
                 f"Walk-forward 共 {len(folds)} 段，策略跑赢基准 {win} 段；"
                 f"各段超额：" + "、".join(f"{r.value:+.2%}" for r in folds) + "。",
-                [r.metric_id for r in folds], ["art_fig_fold"],
+                [r.metric_id for r in folds], ["art_fig_stk_fold"],
                 "src/mtsa/scenarios/stock.py::extra_metrics",
                 "信号为 20 日动量的滚动 Z 值，参数未做敏感性扫描；分段边界为等分切割")
 
@@ -369,7 +369,7 @@ class StockAdapter(ScenarioAdapter):
             add("量价关系",
                 f"成交量与绝对收益相关系数 {vp.value:.3f}，"
                 f"{'呈现' if abs(vp.value) > 0.2 else '未呈现'}显著的量价同步特征。",
-                [vp.metric_id], ["art_fig_corr"], "src/mtsa/scenarios/stock.py::extra_metrics",
+                [vp.metric_id], ["art_fig_stk_corr"], "src/mtsa/scenarios/stock.py::extra_metrics",
                 "相关关系受样本区间影响，不构成交易依据")
 
         adj = m("stk.adj.max_rel_diff")
@@ -395,7 +395,7 @@ class StockAdapter(ScenarioAdapter):
             add("异常检测",
                 f"未检出异常点：已对 {len(ctx.plan.target_columns)} 条序列执行稳健 z 检测，"
                 f"阈值 {float(ctx.plan.parameters.get('anomaly_threshold') or 0):g}σ。",
-                [], ["art_fig_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
+                [], ["art_fig_stk_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
                 "只覆盖单点偏离；缓慢漂移与整段偏移不在判据内")
         else:
             cols = {a.column for a in ctx.anomalies}
@@ -404,7 +404,7 @@ class StockAdapter(ScenarioAdapter):
             add("异常检测",
                 f"检出 {n_anom} 个异常点，覆盖 {len(cols)} 条序列；偏离最大的是 "
                 f"{top.column} 的 {top.timestamp}（{top.score:.2f}σ，值 {top.value:.4g}）。",
-                [], ["art_fig_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
+                [], ["art_fig_stk_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
                 "异常点是相对自身基线的统计偏离，不构成买卖信号",
                 data_refs=[f"data.anomalies[{top_idx}]"])
 
@@ -418,7 +418,7 @@ class StockAdapter(ScenarioAdapter):
             add("变化点",
                 f"未检出变化点：已对 {len(ctx.plan.target_columns)} 条序列做 SSE 二分 + "
                 "局部信噪比判据，未发现通过门槛的均值突变。",
-                [], ["art_fig_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
+                [], ["art_fig_stk_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
                 "判据只覆盖均值突变；方差突变与缓慢趋势改变不在范围内")
         else:
             cols = {c.column for c in ctx.change_points}
@@ -428,7 +428,7 @@ class StockAdapter(ScenarioAdapter):
                 f"检出 {n_cp} 个变化点，覆盖 {len(cols)} 条序列；最强的一处在 "
                 f"{cp.column} 的 {cp.timestamp}（{cp.kind}，统计量 {cp.statistic:.2f}，"
                 f"置信度 {cp.confidence}）。",
-                [], ["art_fig_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
+                [], ["art_fig_stk_anomaly"], "src/mtsa/scenarios/stock.py::conclusions",
                 "变化点时间戳的定位误差约为窗口一半，不是精确时刻；不构成买卖信号",
                 data_refs=[f"data.change_points[{cp_idx}]"])
 
