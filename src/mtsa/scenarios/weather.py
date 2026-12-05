@@ -292,23 +292,63 @@ class WeatherAdapter(ScenarioAdapter):
 
     # ---------------- 图表 ----------------
     def figure_specs(self, plan: AnalysisPlan) -> list[dict]:
+        # 图例写中文并带单位：`temperature@STA_A` 既不是读者语言，也没说单位。
+        # 一张图里四五种单位，纵轴标题写不下，单位只能挂在图例上。
+        element = {
+            "temperature": ("温度", "°C"), "humidity": ("湿度", "%"),
+            "pressure": ("气压", "hPa"),
+            # 列名可能是 `wind` 也可能是 `wind_speed`（原表头保留），两个都要覆盖，
+            # 否则图例会出现半中半英的 `wind_speed STA_A`。
+            "wind": ("风速", "m/s"), "wind_speed": ("风速", "m/s"),
+            "wind_gust": ("阵风", "m/s"), "gust": ("阵风", "m/s"),
+            "rainfall": ("降水量", "mm"),
+        }
+
+        def _label(col: str) -> str:
+            base, _, station = str(col).partition("@")
+            text, unit = element.get(base, (base, ""))
+            head = f"{text} {station}".strip() if station else text
+            return f"{head}（{unit}）" if unit else head
+
+        # 同一种要素的所有站点列（`temperature@STA_A`、`temperature@STA_B`）单位相同，
+        # 可以画在一张图上；不同要素量级差一两个数量级，混在一根轴上只会剩最高的那条。
+        groups: dict[str, list[str]] = {}
+        for c in plan.target_columns:
+            groups.setdefault(str(c).split("@", 1)[0], []).append(c)
+        first_base = next(iter(groups), "")
+        main_cols = groups.get(first_base, [])
+        main_text, main_unit = element.get(first_base, (first_base, ""))
+        main_title = f"{main_text}（{main_unit}）" if main_unit else main_text
+
         specs = [
+            # 概览图保留全部要素，靠副轴解决气压与其他要素的量级差。
             {"id": "wx_series", "kind": "series", "title": "气象要素时间序列",
-             "columns": plan.target_columns, "downsample": 4000},
+             "columns": plan.target_columns, "downsample": 4000,
+             "label_map": {c: _label(c) for c in plan.target_columns},
+             "secondary_bases": ("pressure",), "secondary_title": "气压（hPa）",
+             # 10 hPa 一格：0.1 hPa 的精度在这个量级上没有意义。
+             "secondary_dtick": 10, "secondary_tickformat": ",.0f",
+             "note": "左轴：温度 / 湿度 / 风速 / 降水；右轴：气压（虚线）"},
             {"id": "wx_corr", "kind": "heatmap", "title": "变量相关矩阵", "columns": plan.target_columns},
             {"id": "wx_spectrum", "kind": "spectrum", "title": "功率谱密度（Welch）", "columns": plan.target_columns},
-            {"id": "wx_month", "kind": "bar", "title": "月度均值", "columns": plan.target_columns[:4],
-             "groupby": "month"},
+            # 以下三张只画同一个要素：月度均值、箱线图、异常点本身都是「看形状」，
+            # 混入别单位的要素后纵轴被最大量级占满，其余形状全被压平。
+            {"id": "wx_month", "kind": "bar", "title": f"月度均值：{main_title}",
+             "columns": main_cols, "groupby": "month",
+             "label_map": {c: _label(c) for c in main_cols}},
             {"id": "wx_calendar", "kind": "calendar", "title": "日历热力图（日均值）",
-             "columns": plan.target_columns[:1], "agg": "mean"},
-            {"id": "wx_box_month", "kind": "box", "title": "按月分布箱线图",
-             "columns": plan.target_columns[:2], "groupby": "month"},
-            {"id": "wx_anomaly", "kind": "anomaly", "title": "异常点与变化点", "columns": plan.target_columns[:3]},
+             "columns": main_cols[:1], "agg": "mean"},
+            {"id": "wx_box_month", "kind": "box", "title": f"按月分布：{main_title}",
+             "columns": main_cols[:2], "groupby": "month",
+             "note": "箱体不含离群点，极值见「异常点与变化点」图",
+             "label_map": {c: _label(c) for c in main_cols[:2]}},
+            {"id": "wx_anomaly", "kind": "anomaly", "title": f"异常点与变化点：{main_title}",
+             "columns": main_cols[:3],
+             "label_map": {c: _label(c) for c in main_cols[:3]}},
         ]
-        if any("@" in c for c in plan.target_columns):
-            # 清洗阶段已透视成 `列名@站点` 宽表，直接比较各列均值即为站点对比
-            specs.append({"id": "wx_station", "kind": "bar", "title": "各站点要素均值对比",
-                          "columns": plan.target_columns[:8]})
+        # 不再生成「各站点要素均值对比」：它把 hPa、°C、%、m/s 五种单位的均值画进
+        # 同一根轴，只有气压可见（实测其余四类贴着零轴）。站点差异改由「月度均值」
+        # 按要素呈现，那张图的纵轴只有一个单位。
         return specs
 
     # ---------------- 结论 ----------------

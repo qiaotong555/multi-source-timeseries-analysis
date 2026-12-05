@@ -57,3 +57,39 @@ def test_label_map_and_axis_options_are_applied():
     assert fig.data[0].name == "营业收入"
     assert fig.layout.yaxis.title.text == "百万美元"
     assert fig.layout.yaxis.tickformat == ",.0f"
+
+
+def test_secondary_axis_puts_matched_columns_on_y2():
+    """副轴：按要素名匹配（含 `@站点`），并把线型设为虚线做第二重编码。"""
+    frame = pd.DataFrame({
+        "temperature@A": [1.0, 2.0, 3.0],
+        "pressure@A": [1010.0, 1012.0, 1011.0],
+    }, index=IDX[:3])
+    fig = viz._fig_series(frame, {
+        "columns": ["temperature@A", "pressure@A"],
+        "secondary_bases": ("pressure",), "secondary_title": "气压（hPa）",
+        "secondary_dtick": 10, "secondary_tickformat": ",.0f"})
+    assert fig.data[0].yaxis in (None, "y")
+    assert fig.data[1].yaxis == "y2"
+    assert fig.data[1].line.dash == "dash"
+    assert fig.layout.yaxis2.title.text == "气压（hPa）"
+    assert fig.layout.yaxis2.overlaying == "y"
+    assert fig.layout.yaxis2.dtick == 10
+
+
+def test_box_groups_by_month_with_one_trace_per_column():
+    """箱线图按月分组：一列一条 trace，横轴是 1–12 月，须线止于 1.5 IQR。"""
+    from types import SimpleNamespace
+
+    idx = pd.date_range("2021-01-01", periods=365, freq="D")
+    values = list(range(365))
+    values[10] = 999.0          # 单个极值：不能把须线拉到 999
+    frame = pd.DataFrame({"temperature@A": values}, index=idx)
+    ctx = SimpleNamespace(clean=SimpleNamespace(frame=frame))
+    fig = viz._fig_box(ctx, {
+        "columns": ["temperature@A"], "label_map": {"temperature@A": "温度 A（°C）"}})  # type: ignore[arg-type]
+    assert len(fig.data) == 1
+    trace = fig.data[0]
+    assert len(trace.x) == 12
+    assert trace.name == "温度 A（°C）"
+    assert max(trace.upperfence) < 400

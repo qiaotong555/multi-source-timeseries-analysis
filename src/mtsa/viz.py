@@ -100,10 +100,27 @@ def _downsample(frame: pd.DataFrame, n: int) -> pd.DataFrame:
     return frame.iloc[::step]
 
 
+# 副轴序列的配色：用无彩色的深灰系。原先取暖色，结果与 plotly 默认调色板里的
+# 湿度红（#EF553B）几乎同色，两条线只能靠虚线分辨。无彩色不与任何默认色相撞，
+# 读者也不会误以为「红线都属于同一个轴」。
+SECONDARY_COLORS = ("#1F1F1F", "#6E6E6E", "#8C8C8C")
+
+
 def _fig_series(frame: pd.DataFrame, spec: dict) -> go.Figure:
     cols = [c for c in spec.get("columns", []) if c in frame.columns]
     d = _downsample(frame, int(spec.get("downsample", 4000)))
     fig = go.Figure()
+
+    # 双轴：量级差两个数量级的要素（气压 ~1013 hPa 与温度 0–30 °C）画在同一轴上，
+    # 小量级的线会被压成贴着零轴的一条直线。`secondary_bases` 按列名 `@` 前的
+    # 要素名匹配，这样多站点透视后的 `pressure@STA_A` 也能进副轴。
+    sec_cols = tuple(spec.get("secondary_columns") or ())
+    sec_bases = tuple(spec.get("secondary_bases") or ())
+
+    def _is_secondary(c: str) -> bool:
+        return c in sec_cols or (bool(sec_bases) and str(c).split("@", 1)[0] in sec_bases)
+
+    sec_i = 0
     for c in cols:
         y = pd.to_numeric(d[c], errors="coerce")
         # **实体列（列名含 `@`）只画真实观测点。** 多实体透视后各实体的时间轴是并集，
@@ -115,17 +132,49 @@ def _fig_series(frame: pd.DataFrame, spec: dict) -> go.Figure:
             y = y.dropna()
         # 图例写中文：`revenue@AAPL` 是内部列名，读者不该在图上见到数据库字段。
         label = (spec.get("label_map") or {}).get(c, c)
+        secondary = _is_secondary(c)
+        line = dict(width=1.2)
+        if secondary:
+            line["color"] = SECONDARY_COLORS[sec_i % len(SECONDARY_COLORS)]
+            # 虚线：只靠颜色区分主轴/副轴不够——暖色与温度的默认色接近，
+            # 投影或色弱时几乎分不出。线型是比颜色更稳的第二重编码。
+            line["dash"] = "dash"
+            sec_i += 1
         fig.add_trace(go.Scatter(x=(y.index if "@" in str(c) else d.index), y=y,
-                                 mode="lines", name=label, line=dict(width=1.2),
+                                 mode="lines", name=label, line=line,
+                                 yaxis="y2" if secondary else "y",
                                  connectgaps=False))
     # 有纵轴标题时左边距要加大，否则旋转的中文标题会被画布裁掉。
     left = 90 if spec.get("yaxis_title") else 60
-    fig.update_layout(title=spec.get("title", "时间序列"), height=FIG_HEIGHT, width=FIG_WIDTH,
-                      template="plotly_white", legend=dict(orientation="h"),
-                      xaxis_title="时间", yaxis_title=spec.get("yaxis_title"),
-                      # 有单位时用千分位：`140k` 与「百万美元」叠在一起要读两次换算。
-                      yaxis_tickformat=spec.get("yaxis_tickformat"),
-                      margin=dict(l=left, r=30, t=50, b=50))
+    note = str(spec.get("note") or "")
+    layout = dict(title=(dict(text=spec.get("title", "时间序列"),
+                              subtitle=dict(text=note, font=dict(size=12, color="#4A5568")))
+                         if note else spec.get("title", "时间序列")),
+                  height=FIG_HEIGHT, width=FIG_WIDTH,
+                  template="plotly_white", legend=dict(orientation="h"),
+                  xaxis_title="时间", yaxis_title=spec.get("yaxis_title"),
+                  # 有单位时用千分位：`140k` 与「百万美元」叠在一起要读两次换算。
+                  yaxis_tickformat=spec.get("yaxis_tickformat"))
+    # 横轴时间格式按跨度选：plotly 默认给英文月份（`Jan 2024`），
+    # 与中文报告不一致；数字格式语言无关，短跨度到日、长跨度到月。
+    if isinstance(d.index, pd.DatetimeIndex) and len(d.index) > 1:
+        span_days = int((d.index.max() - d.index.min()).days)
+        layout["xaxis_tickformat"] = ("%m/%d" if span_days <= 120
+                                      else "%Y/%m" if span_days <= 1100 else "%Y")
+    if sec_i:
+        # 右轴不画网格线：两套网格交错会让人分不清读数属于哪个轴。
+        layout["yaxis2"] = dict(
+            title=dict(text=spec.get("secondary_title"),
+                       font=dict(color=SECONDARY_COLORS[0])),
+            overlaying="y", side="right", showgrid=False,
+            tickfont=dict(color=SECONDARY_COLORS[0]),
+            # 副轴默认按数据范围切出八九个带小数的刻度（1,043.3 hPa），
+            # 既密又给了不存在的精度；允许场景直接给刻度间隔。
+            dtick=spec.get("secondary_dtick"),
+            tickformat=spec.get("secondary_tickformat"),
+        )
+    layout["margin"] = dict(l=left, r=90 if sec_i else 30, t=70 if note else 50, b=50)
+    fig.update_layout(**layout)
     return fig
 
 
@@ -168,21 +217,25 @@ def _fig_bar(ctx: ScenarioContext, spec: dict) -> go.Figure:
     groupby = spec.get("groupby")
     cols = [c for c in spec.get("columns", []) if c in frame.columns]
     fig = go.Figure()
+    label_map = spec.get("label_map") or {}
     if groupby == "month" and isinstance(frame.index, pd.DatetimeIndex):
         key = frame.index.month
         labels = [f"{m}月" for m in range(1, 13)]
         for c in cols:
             means = pd.to_numeric(frame[c], errors="coerce").groupby(key).mean()
-            fig.add_trace(go.Bar(x=[f"{i}月" for i in means.index], y=means.values, name=c))
+            fig.add_trace(go.Bar(x=[f"{i}月" for i in means.index], y=means.values,
+                                 name=label_map.get(c, c)))
         fig.update_xaxes(categoryorder="array", categoryarray=labels)
     elif groupby and groupby in frame.columns:
         for c in cols:
             means = pd.to_numeric(frame[c], errors="coerce").groupby(frame[groupby]).mean()
-            fig.add_trace(go.Bar(x=[str(i) for i in means.index], y=means.values, name=c))
+            fig.add_trace(go.Bar(x=[str(i) for i in means.index], y=means.values,
+                                 name=label_map.get(c, c)))
     else:
         for c in cols:
             s = pd.to_numeric(frame[c], errors="coerce").dropna()
-            fig.add_trace(go.Bar(x=[c], y=[float(s.mean())], name=c))
+            fig.add_trace(go.Bar(x=[label_map.get(c, c)], y=[float(s.mean())],
+                                 name=label_map.get(c, c)))
     fig.update_layout(title=spec.get("title", "分组均值"), height=FIG_HEIGHT, width=FIG_WIDTH,
                       template="plotly_white", barmode="group", legend=dict(orientation="h"),
                       margin=dict(l=60, r=30, t=50, b=60))
@@ -227,35 +280,73 @@ def _fig_metric_bar(ctx: ScenarioContext, spec: dict) -> go.Figure:
 def _fig_box(ctx: ScenarioContext, spec: dict) -> go.Figure:
     frame = ctx.clean.frame
     cols = [c for c in spec.get("columns", []) if c in frame.columns]
+    label_map = spec.get("label_map") or {}
     fig = go.Figure()
     if isinstance(frame.index, pd.DatetimeIndex):
         key = frame.index.month
+        months = [f"{m}月" for m in range(1, 13)]
         for c in cols:
-            s = pd.to_numeric(frame[c], errors="coerce")
-            for mth in sorted(set(key)):
-                fig.add_trace(go.Box(y=s[key == mth], name=f"{c}-{mth}月", boxmean=True))
+            ser = pd.to_numeric(frame[c], errors="coerce")
+            # 四分位与须线自己算，不用 plotly 的默认实现：实测它把单个 −61 °C 的
+            # 极值当成须线端点画到 −60，纵轴被拉到 ±100，十二个箱体压成薄片。
+            # 按教科书定义取 1.5 IQR 内的最远观测，须线止于栅栏内，离群点不画
+            # （它们在「异常点与变化点」图里单独呈现）。
+            stats: dict[int, tuple[float, float, float, float, float, float]] = {}
+            for m in range(1, 13):
+                v = ser[key == m].dropna().to_numpy(dtype=float)
+                if v.size == 0:
+                    continue
+                q1, med, q3 = (float(x) for x in np.percentile(v, [25, 50, 75]))
+                iqr = q3 - q1
+                inside = v[(v >= q1 - 1.5 * iqr) & (v <= q3 + 1.5 * iqr)]
+                lo = float(inside.min()) if inside.size else q1
+                hi = float(inside.max()) if inside.size else q3
+                stats[m] = (q1, med, q3, lo, hi, float(v.mean()))
+            idx = sorted(stats)
+            fig.add_trace(go.Box(
+                x=[f"{m}月" for m in idx],
+                q1=[stats[m][0] for m in idx], median=[stats[m][1] for m in idx],
+                q3=[stats[m][2] for m in idx],
+                lowerfence=[stats[m][3] for m in idx], upperfence=[stats[m][4] for m in idx],
+                mean=[stats[m][5] for m in idx], boxmean=True,
+                name=label_map.get(c, c), offsetgroup=str(c),
+                showlegend=len(cols) > 1, boxpoints=False))
+        fig.update_xaxes(categoryorder="array", categoryarray=months)
     else:
         for c in cols:
-            fig.add_trace(go.Box(y=pd.to_numeric(frame[c], errors="coerce"), name=c, boxmean=True))
-    fig.update_layout(title=spec.get("title", "分布"), height=FIG_HEIGHT, width=FIG_WIDTH,
-                      template="plotly_white", showlegend=False, margin=dict(l=60, r=30, t=50, b=60))
+            fig.add_trace(go.Box(y=pd.to_numeric(frame[c], errors="coerce").dropna(),
+                                 name=label_map.get(c, c), boxmean=True,
+                                 showlegend=len(cols) > 1))
+    note = str(spec.get("note") or "")
+    fig.update_layout(title=(dict(text=spec.get("title", "分布"),
+                                  subtitle=dict(text=note, font=dict(size=12, color="#4A5568")))
+                             if note else spec.get("title", "分布")),
+                      height=FIG_HEIGHT, width=FIG_WIDTH, boxmode="group",
+                      template="plotly_white", legend=dict(orientation="h"),
+                      margin=dict(l=60, r=30, t=70 if note else 50, b=60))
     return fig
 
 
 def _fig_anomaly(ctx: ScenarioContext, spec: dict) -> go.Figure:
     frame = _downsample(ctx.clean.frame, int(spec.get("downsample", 4000)))
     cols = [c for c in spec.get("columns", []) if c in frame.columns]
+    label_map = spec.get("label_map") or {}
     fig = go.Figure()
     for c in cols:
-        fig.add_trace(go.Scatter(x=frame.index, y=pd.to_numeric(frame[c], errors="coerce"),
-                                 mode="lines", name=c, line=dict(width=1.1)))
+        y = pd.to_numeric(frame[c], errors="coerce")
+        # 与 `_fig_series` 同一个坑：实体列在别人的时点上是空值，整列会被断成孤立点。
+        if "@" in str(c):
+            y = y.dropna()
+        fig.add_trace(go.Scatter(x=(y.index if "@" in str(c) else frame.index), y=y,
+                                 mode="lines", name=label_map.get(c, c), line=dict(width=1.1)))
     for c in cols:
         pts = [a for a in ctx.anomalies if a.column == c]
         if pts:
             fig.add_trace(go.Scatter(
                 x=[pd.Timestamp(a.timestamp) if isinstance(frame.index, pd.DatetimeIndex) else a.index
                    for a in pts],
-                y=[a.value for a in pts], mode="markers", name=f"{c} 异常点",
+                y=[a.value for a in pts], mode="markers",
+                name=f"{label_map.get(c, c)} 异常点",
                 marker=dict(color="#c0392b", size=8, symbol="x")))
     for cp in ctx.change_points:
         if cp.column not in cols:
