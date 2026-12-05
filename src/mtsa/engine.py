@@ -124,9 +124,21 @@ def _sample_scale_warnings(clean, qrep, profile, plan) -> list[str]:
     """
     out: list[str] = []
     rows = len(clean.frame)
-    if rows < 5000:
+    # 多实体透视后 `rows` 是时间点并集；写成「样本量仅 162 行」会误导——
+    # 每家公司的实际观测数是另一回事（财报场景 162 个时间点 = 每家 81 个季度）。
+    per = 0
+    if getattr(plan, "group_column", None):
+        for col in clean.frame.columns:
+            try:
+                per = max(per, int(clean.frame[col].notna().sum()))
+            except (TypeError, ValueError):
+                continue
+    effective = per if per else rows
+    if effective < 5000:
+        detail = (f"每家实体约 {per} 期、共 {rows} 个时间点" if per and per != rows
+                  else f"{rows} 行")
         out.append(
-            f"样本量仅 {rows} 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；"
+            f"样本量偏小：{detail}（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；"
             "相关结论只能作探索性参考，不能当作稳定结论。"
         )
     ta = profile.time_axis
@@ -764,7 +776,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         if omitted:
             warnings.append(
                 "本次计划未包含以下分析项：" + "、".join(omitted)
-                + "。报告中对应小节为空，不能解读为「未发现问题」。"
+                + "。报告中对应小节标注为「未执行」，不能解读为「未发现问题」。"
             )
 
     # ---- 9c. 结论级异常收敛（A 档改进 1） ----

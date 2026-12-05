@@ -142,6 +142,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--pattern", default="test_*.py", help="文件匹配模式")
     ap.add_argument("--summary", default=str(LOG_DIR / "summary.json"))
     ap.add_argument("--dry", action="store_true", help="只列文件")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="并行文件数，默认 1（串行）。每个文件仍是独立 pytest 子进程，"
+                         "各自有 basetemp，互不覆盖；建议 4–6")
     args = ap.parse_args(argv)
 
     files = discover(args.pattern, args.only)
@@ -155,25 +158,50 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 0
 
     BASETEMP.mkdir(parents=True, exist_ok=True)   # pytest 只建叶子目录，父目录必须已存在
-    rows = []
-    for f in files:
-        row = run_file(f, args.timeout, LOG_DIR)
-        rows.append(row)
+    def report(row: dict[str, Any]) -> None:
         print("  %-28s %-7s %6.1fs  passed=%d failed=%d" % (
             row["file"], row["status"], row["duration_s"],
             row["passed"], row["failed"]))
 
+    started_at = time.perf_counter()
+    rows: list[dict[str, Any]] = []
+    if args.jobs and args.jobs > 1:
+        # 每个文件本来就是独立子进程，并行只是同时发出去；各自的 --basetemp 不冲突。
+        # 子进程里 BLAS/OMP 已限 1 线程，并行不会把 CPU 抢成超订。
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            futures = {pool.submit(run_file, f, args.timeout, LOG_DIR): f for f in files}
+            for fut in as_completed(futures):
+                row = fut.result()
+                rows.append(row)
+                report(row)
+        order = {f.name: i for i, f in enumerate(files)}
+        rows.sort(key=lambda r: order.get(r["file"], 0))
+    else:
+        for f in files:
+            row = run_file(f, args.timeout, LOG_DIR)
+            rows.append(row)
+            report(row)
+
+    wall = round(time.perf_counter() - started_at, 1)
     summary = summarize(rows)
     summary["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     summary["timeout_s"] = args.timeout
+    # 并行时「文件耗时合计」会大于真实墙钟：前者是各进程时长相加，后者才是等了多久。
+    # 两个都记，报告里引用墙钟，排查慢文件看合计。
+    summary["wall_duration_s"] = wall
+    summary["jobs"] = max(1, int(args.jobs or 1))
     Path(args.summary).parent.mkdir(parents=True, exist_ok=True)
     Path(args.summary).write_text(json.dumps({"summary": summary, "files": rows},
                                              ensure_ascii=False, indent=2), encoding="utf-8")
     print()
-    print("汇总：文件 %d（通过 %d / 失败 %d / 卡死 %d），测试通过 %d，失败 %d，错误 %d，耗时 %.1fs" % (
-        summary["files"], summary["passed_files"], summary["failed_files"],
-        summary["stalled_files"], summary["tests_passed"], summary["tests_failed"],
-        summary["errors"], summary["total_duration_s"]))
+    print("汇总：文件 %d（通过 %d / 失败 %d / 卡死 %d），测试通过 %d，失败 %d，错误 %d，"
+          "耗时 %.1fs（%d 进程；文件耗时合计 %.1fs）" % (
+              summary["files"], summary["passed_files"], summary["failed_files"],
+              summary["stalled_files"], summary["tests_passed"], summary["tests_failed"],
+              summary["errors"], summary["wall_duration_s"], summary["jobs"],
+              summary["total_duration_s"]))
     print("明细：", args.summary)
     return 0 if summary["ok"] else 1
 

@@ -127,6 +127,32 @@ def _md_table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(out)
 
 
+def _op_value(v):
+    """清洗操作里的长列表压成一行：`target_columns` 有 30 项，原样铺开没人读。"""
+    if isinstance(v, (list, tuple)):
+        head = ", ".join(str(x) for x in v[:3])
+        return f"[{head} 等 {len(v)} 项]" if len(v) > 3 else f"[{head}]"
+    text = str(v)
+    return text if len(text) <= 120 else text[:117] + "…"
+
+
+def _clean_rows_label(ctx: ScenarioContext, frame) -> str:
+    """多实体透视后 `len(frame)` 是时间点并集，不是行数——直接写「清洗后行数」
+    会让人以为丢了数据（486 → 162，而丢弃行数是 0）。"""
+    n = len(frame)
+    if not ctx.plan.group_column:
+        return str(n)
+    per = 0
+    for col in frame.columns:
+        try:
+            per = max(per, int(frame[col].notna().sum()))
+        except (TypeError, ValueError):
+            continue
+    if per and per != n:
+        return f"{n} 个时间点（每家实体约 {per} 期，时间轴取并集）"
+    return f"{n} 个时间点"
+
+
 def render_needs_section(answers: list, unmatched: list[str]) -> list[str]:
     """首屏「直接回答」：逐条列出问题里的需求项、状态与结论出处。
 
@@ -236,7 +262,7 @@ def render_report(
     info_rows = [["输入路径", dataset_info.get("input_path", "—")],
                  ["文件 SHA1", dataset_info.get("file_hash", "—")],
                  ["原始行数", str(dataset_info.get("row_count", "—"))],
-                 ["清洗后行数", str(len(frame))],
+                 ["清洗后行数", _clean_rows_label(ctx, frame)],
                  ["时间范围", f"{frame.index.min()} ~ {frame.index.max()}" if len(frame) else "—"],
                  ["目标列", "、".join(ctx.plan.target_columns)],
                  ["分组列", ctx.plan.group_column or "—"],
@@ -273,6 +299,16 @@ def render_report(
                      f"{LEVEL_SHIFT_MIN_POINTS} 的序列不做水平跳变/单位变化检测；"
                      f"传感器漂移、量程越界、跨列一致性不在检查项内。")
     lines.append("")
+
+    # 财务数据上的「水平跳变 / 疑似单位变化」多为真实增长，必须说明，
+    # 否则读者会把 NVDA 的 6 倍增长当成单位错误。
+    if ctx.plan.scene_id == "financial" and issues:
+        codes = {getattr(i, "code", "") for i in issues}
+        if codes & {"LEVEL_SHIFT", "POSSIBLE_UNIT_CHANGE"}:
+            lines.append("> 财务数据上的 `LEVEL_SHIFT` / `POSSIBLE_UNIT_CHANGE` 多为**真实增长**："
+                         "NVDA 2023–2024 年收入放大 6 倍，会被判成「疑似单位变化」。"
+                         "这些提示不参与比率计算，也不进入结论。")
+            lines.append("")
 
     # 3) 分析计划
     lines.append("## 3. 分析计划")
@@ -370,7 +406,8 @@ def render_report(
     if ops:
         lines.append(_md_table(["步骤", "操作", "影响"],
                                [[str(i + 1), o.get("op"),
-                                 ", ".join(f"{k}={v}" for k, v in o.items() if k != "op")]
+                                 ", ".join(f"{k}={_op_value(v)}" for k, v in o.items()
+                                           if k != "op")]
                                 for i, o in enumerate(ops)]))
     else:
         lines.append("未执行清洗操作（输入未触发任何清洗规则）；这不等于数据无问题，见第 2 节。")
@@ -382,28 +419,67 @@ def render_report(
     # 5) 量化指标
     lines.append("## 5. 量化指标表")
     lines.append("")
-    all_rows = list(ctx.metrics.rows) + list(ctx.extra.rows)
-    if all_rows:
-        rows = [[r.metric_id, r.name, r.column, r.group or "—", _fmt(r.value), r.unit or "—",
-                 r.window or "—", r.method] for r in all_rows]
-        lines.append(_md_table(["指标 ID", "名称", "列", "分组", "取值", "单位", "窗口", "方法"],
-                               rows[:MAX_TABLE_ROWS]))
-        lines.append("")
-        # 报告里只放得下前 N 行；完整表另存 CSV，列与 result.json 的行逐字段一致。
-        lines.append(f"> 共 {len(rows)} 行：`metrics.csv` {len(ctx.metrics.rows)} 行 + "
-                     f"`scenario_metrics.csv` {len(ctx.extra.rows)} 行，两份 CSV 的列与 "
+    generic = list(ctx.metrics.rows)
+    scenario = list(ctx.extra.rows)
+    if generic or scenario:
+        budget = MAX_TABLE_ROWS
+        header = ["指标 ID", "名称", "列", "分组", "取值", "单位", "窗口", "方法"]
+
+        def _rows(items):
+            return [[r.metric_id, r.name, r.column, r.group or "—", _fmt(r.value),
+                     r.unit or "—", r.window or "—", r.method] for r in items]
+
+        # **场景指标先列。** 财务比率、股票风险指标才是这份报告要回答的东西；
+        # 通用统计量是底稿。原来把通用量放前面，前 120 行全是均值/标准差，
+        # 比率一行都看不到。
+        if scenario:
+            lines.append("### 场景指标")
+            lines.append("")
+            shown = scenario[:budget]
+            lines.append(_md_table(header, _rows(shown)))
+            lines.append("")
+            if len(shown) < len(scenario):
+                lines.append(f"> 仅列出前 {len(shown)} 行；完整 {len(scenario)} 行见 "
+                             f"`scenario_metrics.csv`。")
+                lines.append("")
+            # 比率在数据里是小数（0.2760），报告里不换算会让人读成 0.28%。
+            # 只加说明、不改数值：规则与 CSV 都按小数比对，换算会破坏可比性。
+            if any(str(m.metric_id).startswith("fin.") for m in scenario):
+                lines.append("> 财务比率为小数（`0.2760` = 27.60%）；金额单位为百万美元。"
+                             "比率不做展示换算，以保证与 `scenario_metrics.csv` 一致。")
+                lines.append("")
+            budget -= len(shown)
+        # 只剩不到 30 行就不放通用指标了：只列某家公司前 11 行均值/标准差，
+        # 既不成体系，又会让人以为「通用指标只有这些」。
+        if generic and budget >= 30:
+            lines.append("### 通用指标")
+            lines.append("")
+            shown = generic[:budget]
+            lines.append(_md_table(header, _rows(shown)))
+            lines.append("")
+            if len(shown) < len(generic):
+                lines.append(f"> 仅列出前 {len(shown)} 行；完整 {len(generic)} 行见 `metrics.csv`。")
+                lines.append("")
+        elif generic:
+            lines.append(f"> 通用指标 {len(generic)} 行未在报告展开（场景指标已占满版面），"
+                         f"完整内容见 `metrics.csv`。")
+            lines.append("")
+        lines.append(f"> 共 {len(generic) + len(scenario)} 行：`metrics.csv` {len(generic)} 行 + "
+                     f"`scenario_metrics.csv` {len(scenario)} 行，两份 CSV 的列与 "
                      f"`result.json` 里的行逐字段一致，可直接用于复算。")
-        if len(rows) > MAX_TABLE_ROWS:
-            lines.append(f"> 本页只列出前 {MAX_TABLE_ROWS} 行。")
     else:
         lines.append("未产出指标（`compute_metrics` 未返回任何行：输入可能无可用数值列，"
                      "或全部列有效样本不足；这是异常状态，不代表指标取值为 0）。")
     lines.append("")
 
-    # 6) 频域
-    if ctx.spectrum:
-        lines.append("## 6. 频域分析")
+    # 6) 频域（始终输出，保证章节编号连续；未执行要写明）
+    lines.append("## 6. 频域分析")
+    lines.append("")
+    if not ctx.spectrum:
+        lines.append("未执行：本次计划未包含 `spectrum`（该场景不适用或未选），"
+                     "不能解读为「没有周期成分」。")
         lines.append("")
+    else:
         lines.append(_md_table(
             ["列", "采样率(Hz)", "主频(Hz)", "主周期", "低频占比", "中频占比", "高频占比", "方法"],
             [[s.column, _fmt(s.sampling_rate_hz), _fmt(s.dominant_freq), s.dominant_period or "—",
@@ -415,6 +491,9 @@ def render_report(
     # 7) 统计检验
     if ctx.tests:
         lines.append("## 7. 统计检验结果")
+        lines.append("")
+        lines.append(f"共 {len(ctx.tests)} 行检验；下表按列展开，"
+                     "同一列的多种检验相邻排列。")
         lines.append("")
         lines.append(_md_table(
             ["检验", "列", "统计量", "p 值", "临界值", "拒绝原假设", "结论", "假设前提"],

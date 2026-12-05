@@ -111,10 +111,11 @@ class FinancialAdapter(ScenarioAdapter):
             "symbol_column": symbol,
             "symbols": symbols,
             "multi_entity": len(symbols) > 1,
-            "anomaly_threshold": 4.0,
             "rolling_window": 4,
         }
-        # 季度数据不做频谱/季节；变化点保留但只作描述——40 个点的分辨率有限。
+        # 季度数据只做趋势与四项检验：频谱、季节、异常、变化点都不适用（见 not_supported）。
+        # `anomaly_threshold` 之类只服务于已关闭通道的参数不写进计划——
+        # 否则报告第 3 节会列出一个「指向未执行分析」的阈值。
         return AnalysisPlan(
             scene_id="financial",
             scene_confidence=0.0,
@@ -375,7 +376,7 @@ class FinancialAdapter(ScenarioAdapter):
                 [r.metric_id for r in growth] + [r.metric_id for r in rows("fin.revenue_ttm@")],
                 ["art_fig_fin_margin"],
                 "src/mtsa/scenarios/financial.py::extra_metrics",
-                "季度同比未剔除并购与汇率影响；合成数据不代表真实公司")
+                "季度同比未剔除并购与汇率影响；数据来源见第 1 节")
 
         cash = rows("fin.ocf_to_net_income@")
         if cash:
@@ -431,19 +432,26 @@ class FinancialAdapter(ScenarioAdapter):
             text = f"命中 {len(high)} 条高优先级判据：{body}。"
             if notes:
                 text += f"解读：{notes}。"
-            add("红旗", text,
-                [h.metric_id for h in high]
-                + [r.metric_id for r in rows("fin.receivables_yoy@")],
+            # 证据只挂命中的那几条判据的指标：把没命中的应收指标也列上，
+            # 读者会以为它们与这条结论有关。
+            add("红旗", text, [h.metric_id for h in high],
                 [], "src/mtsa/rules.py::FINANCIAL_RULES",
                 "判据是核查线索，不是造假认定；阈值未按行业校准",
                 data_refs=hit_refs(high))
 
+        # 每家公司的实际季度数：写死「40 期」在真实数据（81 期）上就是错的。
+        periods = 0
+        for col in ctx.plan.target_columns:
+            try:
+                periods = max(periods, int(ctx.clean.frame[col].notna().sum()))
+            except (KeyError, TypeError, ValueError):
+                continue
         add("数据口径",
-            "本场景为季度频率：频谱、季节分解、异常点与变化点均已关闭——"
-            "季度样本只有 40–81 个观测，这些方法给不出可用结果；"
+            f"本场景为季度频率（每家公司 {periods} 个季度）：频谱、季节分解、异常点与变化点"
+            "均已关闭——这个长度上这些方法给不出可用结果；"
             "利润表与现金流用 TTM，资产负债表用最近 4 季均值。",
             [], [], "src/mtsa/scenarios/financial.py::plan",
-            "季度样本 40 期，统计检验的样本量远小于日频数据")
+            f"每家 {periods} 期，统计检验的样本量远小于日频数据；TTM 口径详见第 5 节公式列")
         return conclusions, evidences
 
 

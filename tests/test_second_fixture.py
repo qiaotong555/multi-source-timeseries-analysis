@@ -63,5 +63,6 @@ def test_short_pipeline_reproducible_and_warns(tmp_path, monkeypatch):
     assert cmp["identical"] is True, cmp["diffs"]
     assert len(a["conclusions"]) >= 10
     joined = "\n".join(a["warnings"])
-    assert "样本量仅" in joined and "最大缺失率" in joined
+    # 断言语义（不足 5000）而不是具体措辞：这句话改过两次措辞，测试不该跟着抖
+    assert "不足 5000" in joined and "最大缺失率" in joined
     assert a["data"]["plan"]["plan_source"] == "rule"
