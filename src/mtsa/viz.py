@@ -105,11 +105,27 @@ def _fig_series(frame: pd.DataFrame, spec: dict) -> go.Figure:
     d = _downsample(frame, int(spec.get("downsample", 4000)))
     fig = go.Figure()
     for c in cols:
-        fig.add_trace(go.Scatter(x=d.index, y=pd.to_numeric(d[c], errors="coerce"),
-                                 mode="lines", name=c, line=dict(width=1.2)))
+        y = pd.to_numeric(d[c], errors="coerce")
+        # **实体列（列名含 `@`）只画真实观测点。** 多实体透视后各实体的时间轴是并集，
+        # `revenue@AAPL` 在别人申报的时点上是空值；`mode="lines"` 遇到 NaN 就断线，
+        # 而这类列每两点之间必有一个空值——结果是一条线都画不出来（实测整张图空白）。
+        # 这里按列取非空点，横轴仍用各自的真实日期，既有线也不伪造观测。
+        # 普通列保留 NaN 并 `connectgaps=False`，让真实缺失继续断线。
+        if "@" in str(c):
+            y = y.dropna()
+        # 图例写中文：`revenue@AAPL` 是内部列名，读者不该在图上见到数据库字段。
+        label = (spec.get("label_map") or {}).get(c, c)
+        fig.add_trace(go.Scatter(x=(y.index if "@" in str(c) else d.index), y=y,
+                                 mode="lines", name=label, line=dict(width=1.2),
+                                 connectgaps=False))
+    # 有纵轴标题时左边距要加大，否则旋转的中文标题会被画布裁掉。
+    left = 90 if spec.get("yaxis_title") else 60
     fig.update_layout(title=spec.get("title", "时间序列"), height=FIG_HEIGHT, width=FIG_WIDTH,
                       template="plotly_white", legend=dict(orientation="h"),
-                      xaxis_title="时间", margin=dict(l=60, r=30, t=50, b=50))
+                      xaxis_title="时间", yaxis_title=spec.get("yaxis_title"),
+                      # 有单位时用千分位：`140k` 与「百万美元」叠在一起要读两次换算。
+                      yaxis_tickformat=spec.get("yaxis_tickformat"),
+                      margin=dict(l=left, r=30, t=50, b=50))
     return fig
 
 
@@ -184,8 +200,26 @@ def _fig_metric_bar(ctx: ScenarioContext, spec: dict) -> go.Figure:
     fig = go.Figure(go.Bar(x=labels, y=values, marker_color="#1E4FA8",
                            text=[f"{v:.1%}" for v in values] if spec.get("percent", True) else None,
                            textposition="outside"))
-    fig.update_layout(title=spec.get("title", "场景指标"), height=FIG_HEIGHT, width=FIG_WIDTH,
-                      template="plotly_white", margin=dict(l=60, r=30, t=50, b=60),
+    # 副标题写清「哪个时点、怎么排序」：柱状图本身没有时间轴，
+    # 不写清楚读者会以为这是时间序列上的某个平均值。
+    note = str(spec.get("note") or "")
+    as_of = ""
+    try:
+        latest = f"{ctx.clean.frame.index.max():%Y-%m-%d}"
+        # 多实体时各家的「最新财报」不是同一天（9 月 vs 10 月财季），
+        # 写「截至 X」会让人以为六家都覆盖到那一天。
+        as_of = (f"各公司最新财季（最晚 {latest}）"
+                 if getattr(ctx.plan, "group_column", None) else f"截至 {latest}")
+    except (AttributeError, TypeError, ValueError):
+        as_of = ""
+    subtitle = "；".join(x for x in (as_of, "按数值降序", note) if x)
+    # plotly 的 subtitle 默认字号很小，1090 px 宽的画布上不可读；显式给字号与颜色。
+    fig.update_layout(title=dict(text=spec.get("title", "场景指标"),
+                                 subtitle=dict(text=subtitle or None,
+                                               font=dict(size=13, color="#4A5568"))
+                                 if subtitle else None),
+                      height=FIG_HEIGHT, width=FIG_WIDTH,
+                      template="plotly_white", margin=dict(l=60, r=30, t=70, b=60),
                       yaxis_tickformat=".0%" if spec.get("percent", True) else None)
     return fig
 

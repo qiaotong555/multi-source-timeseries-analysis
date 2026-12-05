@@ -301,19 +301,38 @@ class FinancialAdapter(ScenarioAdapter):
         specs: list[dict] = []
         multi = bool(p.get("multi_entity"))
         show = [s for s in ("AAPL", "NVDA", "MSFT") if s in symbols][:2] or symbols[:2]
+        # 金额单位必须写在轴上：表里是「百万美元」，图上不写会被读成美元或十亿美元。
+        unit = "百万美元"
+        # 图例用中文：报告面向读者，不该让 `net_income@AAPL` 出现在图上。
+        labels = {"revenue": "营业收入", "net_income": "净利润"}
+
+        def _labels(sym: str | None) -> dict:
+            out = {}
+            for base, text in labels.items():
+                if not p.get({"revenue": "revenue_column",
+                              "net_income": "net_income_column"}[base]):
+                    continue
+                out[f"{base}@{sym}" if sym else base] = text
+            return out
+
         if not multi:
             specs.append({"id": "fin_company", "kind": "series",
-                          "title": "营业收入与净利润（季度）",
-                          "columns": [c for c in (rev, ni) if c]})
+                          "title": "营业收入与净利润（季度）", "yaxis_title": unit,
+                          "yaxis_tickformat": ",.0f",
+                          "columns": [c for c in (rev, ni) if c], "label_map": _labels(None)})
         else:
             for sym in show:
                 specs.append({"id": f"fin_{sym.lower()}", "kind": "series",
                               "title": f"{sym}：营业收入与净利润（季度）",
-                              "columns": [c for c in (f"{rev}@{sym}", f"{ni}@{sym}") if rev and ni]})
+                              "yaxis_title": unit, "yaxis_tickformat": ",.0f",
+                              "columns": [c for c in (f"{rev}@{sym}", f"{ni}@{sym}") if rev and ni],
+                              "label_map": _labels(sym)})
         specs.append({"id": "fin_margin", "kind": "metric_bar",
                       "title": "净利率（TTM）", "metric_prefix": "fin.net_margin@"})
         specs.append({"id": "fin_roe", "kind": "metric_bar",
-                      "title": "ROE（TTM）", "metric_prefix": "fin.roe@"})
+                      "title": "ROE（TTM）", "metric_prefix": "fin.roe@",
+                      # ROE 超过 100% 不是算错：回购让净资产变小，分母小则比值大。
+                      "note": "ROE 超 100% 多因净资产被回购压低"})
         return specs
 
     # ---------------- 结论 ----------------
