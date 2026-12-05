@@ -127,6 +127,31 @@ def _md_table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(out)
 
 
+class _Sources:
+    """正文内联来源编号：同一目标只发一个 `S#`，多条结论文中复用。
+
+    为什么不逐句解析数字再匹配指标：派生值（差值、占比、倍数）在指标表里没有同名记录，
+    自动匹配会把它们标到错误的来源上。按「一条结论 = 一组来源」标注，是可核对的下界。
+    """
+
+    def __init__(self) -> None:
+        self._map: dict[tuple, str] = {}
+        self.rows: list[list[str]] = []
+
+    def add(self, kind: str, key: tuple, label: str) -> str:
+        if key in self._map:
+            return self._map[key]
+        sid = f"S{len(self.rows) + 1}"
+        self._map[key] = sid
+        self.rows.append([sid, kind, label])
+        return sid
+
+
+def _brief(ids: list[str], limit: int = 3) -> str:
+    head = "、".join(f"`{i}`" for i in ids[:limit])
+    return f"{head} 等 {len(ids)} 项" if len(ids) > limit else head
+
+
 def _op_value(v):
     """清洗操作里的长列表压成一行：`target_columns` 有 30 项，原样铺开没人读。"""
     if isinstance(v, (list, tuple)):
@@ -731,20 +756,63 @@ def render_report(
     # 判据清单放在结论之前：先看「查了哪些线、哪几条命中」，再看逐条结论。
     _append_rule_hits(lines, ctx)
     ev_map = {e.evidence_id: e for e in evidences}
+    sources = _Sources()
+    for c in conclusions:
+        for e in (ev_map[i] for i in c.evidence_ids if i in ev_map):
+            mids = sorted(set(e.metric_ids))
+            if mids:
+                sources.add("指标", ("m", tuple(mids)), _brief(mids))
+            aids = sorted(set(e.artifact_ids))
+            if aids:
+                sources.add("产物", ("a", tuple(aids)), _brief(aids))
+            refs = sorted(set(getattr(e, "data_refs", None) or []))
+            if refs:
+                sources.add("数据位置", ("d", tuple(refs)),
+                            "、".join(f"`{r}`" for r in refs))
+            if e.code_ref:
+                sources.add("计算位置", ("c", e.code_ref), f"`{e.code_ref}`")
+
     for c in conclusions:
         evs = [ev_map[i] for i in c.evidence_ids if i in ev_map]
         metric_ids = sorted({m for e in evs for m in e.metric_ids})
         art_ids = sorted({a for e in evs for a in e.artifact_ids})
-        # 带结论编号：首屏「直接回答」用 `con_003` 指向这里，没有编号就跳不过来。
-        lines.append(f"**[{c.category}]** `{c.conclusion_id}` {c.text}")
-        lines.append("")
-        lines.append(f"  - 证据指标：{', '.join(metric_ids) if metric_ids else '（无）'}")
-        lines.append(f"  - 证据产物：{', '.join(art_ids) if art_ids else '（无）'}")
         data_refs = sorted({r for e in evs for r in (getattr(e, "data_refs", None) or [])})
-        lines.append(f"  - 数据位置：{', '.join('`' + r + '`' for r in data_refs) if data_refs else '（无）'}")
-        lines.append(f"  - 计算位置：{', '.join(sorted({e.code_ref for e in evs})) or '（无）'}")
+        code_refs = sorted({e.code_ref for e in evs if e.code_ref})
+
+        marks, parts = [], []
+        if metric_ids:
+            sid = sources.add("指标", ("m", tuple(metric_ids)), _brief(metric_ids))
+            marks.append(f"[{sid}]")
+            parts.append(f"{sid} 指标（{len(metric_ids)} 项）")
+        if art_ids:
+            sid = sources.add("产物", ("a", tuple(art_ids)), _brief(art_ids))
+            marks.append(f"[{sid}]")
+            parts.append(f"{sid} 产物（{len(art_ids)} 项）")
+        if data_refs:
+            sid = sources.add("数据位置", ("d", tuple(data_refs)),
+                              "、".join(f"`{r}`" for r in data_refs))
+            marks.append(f"[{sid}]")
+            parts.append(f"{sid} 数据位置")
+        if code_refs:
+            sid = sources.add("计算位置", ("c", code_refs[0]), f"`{code_refs[0]}`")
+            parts.append(f"{sid} 计算位置")
+
+        # 带结论编号：首屏「直接回答」用 `con_003` 指向这里，没有编号就跳不过来。
+        suffix = "".join(marks)
+        lines.append(f"**[{c.category}]** `{c.conclusion_id}` {c.text}{suffix}")
+        lines.append("")
+        lines.append(f"  - 来源：{'、'.join(parts) if parts else '（无）'}")
         if c.limitations:
             lines.append(f"  - 限制：{c.limitations}")
+        lines.append("")
+
+    if sources.rows:
+        lines.append("### 来源表")
+        lines.append("")
+        lines.append(_md_table(["编号", "类型", "目标"], sources.rows))
+        lines.append("")
+        lines.append("> 正文里的 `[S#]` 指向这张表。同一来源在多条结论中复用同一编号；"
+                     "编号按首次出现的顺序分配，不随阅读顺序变化。")
         lines.append("")
 
     cov = evidence_coverage(conclusions, evidences)
