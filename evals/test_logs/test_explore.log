@@ -1,5 +1,5 @@
 # test_explore
-# status=PASS exit=0 duration=22.53s passed=7 failed=0 errors=0
+# status=PASS exit=0 duration=32.45s passed=7 failed=0 errors=0
 .......                                                                  [100%]
 ============================== warnings summary ===============================
 tests/test_explore.py::test_engine_only_adds_section_when_enabled
@@ -19,5 +19,5 @@ tests/test_explore.py::test_engine_default_schema_unchanged
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-7 passed, 10 warnings in 20.88s
+7 passed, 10 warnings in 29.72s
 
