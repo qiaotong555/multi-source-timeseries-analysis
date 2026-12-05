@@ -33,7 +33,11 @@ LOOKAHEAD_CORR_THRESHOLD = 0.80
 N_FOLDS = 5
 
 PRICE_HINT = re.compile(r"(open|high|low|close|volume|adj_close|adjust_factor|benchmark|开盘|收盘|成交量)", re.I)
-SIGNAL_HINT = re.compile(r"(signal|score|factor|信号|因子)", re.I)
+SIGNAL_HINT = re.compile(r"(signal|score|factor|momentum|mom\d|alpha|信号|因子|动量)", re.I)
+# 复权因子、拆股因子是价格派生列，不是策略信号；它们与次日收益天然高相关，
+# 送进泄漏检查会把干净的行情判成泄漏，也会让「查了哪个信号列」这句话不可信。
+NON_SIGNAL_COLS = {"adjust_factor", "adj_factor", "adj_close", "adjust", "split_factor",
+                   "dividend", "dividend_yield"}
 
 
 class LookaheadViolation(Exception):
@@ -65,6 +69,8 @@ def lookahead_candidates(frame: pd.DataFrame, price_col: str = "close") -> list[
     out: list[str] = []
     for col in frame.columns:
         if col == price_col or not pd.api.types.is_numeric_dtype(frame[col]):
+            continue
+        if str(col).strip().lower() in NON_SIGNAL_COLS:
             continue
         if not SIGNAL_HINT.search(str(col)):
             continue
@@ -307,14 +313,15 @@ class StockAdapter(ScenarioAdapter):
         close = ctx.plan.parameters.get("close_column")
 
         def add(category, text, metric_ids, artifact_ids, code_ref, caveat="",
-                data_refs=()):
+                data_refs=(), support="supported", support_reason=""):
             nid[0] += 1
             eid = f"ev_{nid[0]:03d}"
             evidences.append(Evidence(evidence_id=eid, claim=text, metric_ids=metric_ids,
                                       artifact_ids=artifact_ids, code_ref=code_ref,
                                       caveat=caveat, data_refs=list(data_refs)))
             conclusions.append(Conclusion(conclusion_id=f"con_{nid[0]:03d}", category=category,
-                                          text=text, evidence_ids=[eid], limitations=caveat))
+                                          text=text, evidence_ids=[eid], limitations=caveat,
+                                          support=support, support_reason=support_reason))
 
         def m(mid):
             return ctx.metric(mid)
@@ -332,12 +339,17 @@ class StockAdapter(ScenarioAdapter):
         folds = [r for r in ctx.extra.rows if r.metric_id.startswith("stk.bt.fold") and r.metric_id.endswith("_excess")]
         if folds:
             win = sum(1 for r in folds if (r.value or 0) > 0)
+            # 两段全赢说明不了稳定性：样本太小时「跑赢」可能只是一次幸运分割。
+            weak = len(folds) < 3
             add("回测",
                 f"Walk-forward 共 {len(folds)} 段，策略跑赢基准 {win} 段；"
-                f"各段超额：" + "、".join(f"{r.value:+.2%}" for r in folds) + "。",
+                f"各段超额：" + "、".join(f"{r.value:+.2%}" for r in folds) + "。"
+                + ("分段数不足 3，无法判断稳定性——证据不足。" if weak else ""),
                 [r.metric_id for r in folds], ["art_fig_stk_fold"],
                 "src/mtsa/scenarios/stock.py::extra_metrics",
-                "信号为 20 日动量的滚动 Z 值，参数未做敏感性扫描；分段边界为等分切割")
+                "信号为 20 日动量的滚动 Z 值，参数未做敏感性扫描；分段边界为等分切割",
+                support="abstain" if weak else "supported",
+                support_reason=(f"仅 {len(folds)} 段，少于判断稳定性所需的 3 段" if weak else ""))
 
         leak = check_lookahead(ctx.clean.frame, close or "close")
         if leak:
@@ -357,18 +369,21 @@ class StockAdapter(ScenarioAdapter):
             else:
                 # 一列都没进检查时说「未检出」是空话：要么列名不像信号列，要么重叠样本不足 30。
                 text = (f"未做未来数据泄漏检查：没有列名匹配 signal/factor/信号/因子 且与次日收益"
-                        f"重叠样本 ≥ 30 的列，本项无判定。")
+                        f"重叠样本 ≥ 30 的列，本项无判定——这属于证据不足，不是「未检出泄漏」。")
             add("数据校验", text,
                 [], [], "src/mtsa/scenarios/stock.py::check_lookahead",
                 "该检查只能识别显式泄漏，无法排除特征构造中的隐性泄漏；"
                 "未进入检查的列不受这条结论保护",
-                data_refs=["data.lookahead", "data.lookahead_threshold"])
+                data_refs=["data.lookahead", "data.lookahead_threshold"],
+                # 没检查不等于干净：这里必须标 abstain，否则报告会读成「查过、没问题」。
+                support="abstain" if not cands else "supported",
+                support_reason=("没有可检查的信号列" if not cands else ""))
 
         vp = m("stk.volprice.corr_vol_absret")
         if vp and vp.value is not None:
             add("量价关系",
                 f"成交量与绝对收益相关系数 {vp.value:.3f}，"
-                f"{'呈现' if abs(vp.value) > 0.2 else '未呈现'}显著的量价同步特征。",
+                f"{'呈现' if abs(vp.value) > 0.2 else '未呈现'}明显的量价同步特征。",
                 [vp.metric_id], ["art_fig_stk_corr"], "src/mtsa/scenarios/stock.py::extra_metrics",
                 "相关关系受样本区间影响，不构成交易依据")
 

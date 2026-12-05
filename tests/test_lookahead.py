@@ -28,16 +28,31 @@ def test_check_lookahead_flags_leaky_signal():
 
 def test_check_lookahead_passes_legit_signal():
     df = make_stock_frame(n=400, seed=78)
-    # 列名必须命中 signal/factor 才进入检查；用 momentum_20 时这条断言是空的。
+    # 列名必须命中 signal/factor/momentum 等才进入检查。
     df["signal_mom20"] = df["close"] / df["close"].shift(20) - 1.0
     assert lookahead_candidates(df, "close") == ["signal_mom20"]
     assert check_lookahead(df, "close") == []
 
 
+def test_momentum_column_is_checked_by_name():
+    """`momentum_20` 是真正的信号列，必须进检查——它此前因为关键词不全被漏掉。"""
+    df = make_stock_frame(n=400, seed=86)
+    df["momentum_20"] = df["close"] / df["close"].shift(20) - 1.0
+    assert lookahead_candidates(df, "close") == ["momentum_20"]
+
+
+def test_adjust_factor_is_not_a_signal_column():
+    """复权因子不是策略信号：把它送进泄漏检查会误报，也让「查了哪列」不可信。"""
+    df = make_stock_frame(n=400, seed=87)
+    df["adjust_factor"] = 1.0
+    df["signal_mom20"] = df["close"] / df["close"].shift(20) - 1.0
+    assert lookahead_candidates(df, "close") == ["signal_mom20"]
+
+
 def test_lookahead_candidates_excludes_unmatched_names():
     """名字不像信号列的不进检查——否则「未检出泄漏」是句空话。"""
     df = make_stock_frame(n=400, seed=83)
-    df["momentum_20"] = df["close"] / df["close"].shift(20) - 1.0
+    df["rolling_std_20"] = df["close"].rolling(20).std()
     assert lookahead_candidates(df, "close") == []
     assert lookahead_candidates(df, "no_such_price") == []
 
@@ -53,9 +68,12 @@ def test_lookahead_conclusion_admits_it_did_not_check(tmp_path):
         question="回测", seed=1, output_dir=str(out)), verbose=False)
     assert res.status == "succeeded"
     doc = json.loads((out / "result.json").read_text(encoding="utf-8"))
-    texts = " ".join(c["text"] for c in doc["conclusions"] if c["category"] == "数据校验")
+    rows = [c for c in doc["conclusions"] if c["category"] == "数据校验"]
+    texts = " ".join(c["text"] for c in rows)
     assert "未做未来数据泄漏检查" in texts
     assert "未检出未来数据泄漏" not in texts
+    # 没检查不等于干净：状态必须是证据不足。
+    assert rows[0]["support"] == "abstain"
 
 
 def test_engine_fails_on_leak_dataset(tmp_path):

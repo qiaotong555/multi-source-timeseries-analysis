@@ -844,11 +844,11 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         executed_tools = set(agent_info.get("tools_run") or [])
     # 判据在结论之前跑：结论要引用命中的规则编号，报告要列同一批命中。
     scene_rules = rules_mod.rules_for(plan.scene_id)
-    rule_hits = rules_mod.evaluate(plan.scene_id, extra.rows)
+    rule_hits, rule_skipped = rules_mod.evaluate_detailed(plan.scene_id, extra.rows)
     ctx = ScenarioContext(clean, plan, mtab, spectra, tests, anomalies, change_points, extra, qrep,
                           executed_tools=executed_tools, extremes=extremes,
                           forecast=forecast_res, conclusion_anomalies=conclusion_anomalies,
-                          rule_hits=rule_hits)
+                          rule_hits=rule_hits, rule_skipped=rule_skipped)
     specs = adapter.figure_specs(plan)
     artifacts, fig_warnings = [], []
     fig_repairs: list[dict] = []
@@ -990,6 +990,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
                       "evaluated": [r.rule_id for r in scene_rules],
                       "disabled": [r.rule_id for r in rules_mod.rules_for(
                           plan.scene_id, include_disabled=True) if not r.enabled],
+                      "skipped": rule_skipped,
                       "hits": len(rule_hits)},
             "rule_hits": [h.as_dict() for h in rule_hits]}
            if scene_rules else {}),

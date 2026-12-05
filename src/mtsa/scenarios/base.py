@@ -54,6 +54,7 @@ class ScenarioContext:
         forecast: Optional[dict] = None,
         conclusion_anomalies: Optional[list[AnomalyPoint]] = None,
         rule_hits: Optional[list] = None,
+        rule_skipped: Optional[list] = None,
     ):
         self.clean = clean
         self.plan = plan
@@ -76,6 +77,8 @@ class ScenarioContext:
         # 判据命中（`rules.evaluate` 的结果）。场景据此写结论，报告据此列清单，
         # 两边读同一份，避免「报告说命中、结论不提」。
         self.rule_hits = list(rule_hits or [])
+        # 未能评估的判据（指标缺失/期数不足）。与「没命中」分开，报告才能说实话。
+        self.rule_skipped = list(rule_skipped or [])
 
     def tool_ran(self, name: str) -> bool:
         """该工具本次是否**真的执行过**。

@@ -160,3 +160,31 @@ def test_misaligned_fiscal_calendars_keep_gaps(tmp_path):
     assert vals["fin.revenue_ttm@BBB"] == pytest.approx(220 + 225 + 230 + 235)
     # 同比：620 / (100+110+120+130) - 1
     assert vals["fin.revenue_yoy@AAA"] == pytest.approx(620 / 460 - 1)
+
+
+def test_short_history_marks_rules_as_not_evaluable(tmp_path):
+    """季度不足 8 期时，应收 TTM 判据算不出来——必须写「未能评估」，不是「未命中」。"""
+    df = pd.read_csv(FIX)
+    short = df.groupby("symbol").tail(6)
+    path = os.path.join(str(tmp_path), "fin_short.csv")
+    short.to_csv(path, index=False)
+
+    res = engine.run_analysis(AnalysisRequest(
+        request_id="req_fin_short", input_path=path, scene_id="financial",
+        question="分析盈利与现金质量", seed=20260927,
+        output_dir=os.path.join(str(tmp_path), "out")), verbose=False)
+    assert res.status == "succeeded", res.error
+
+    skipped = {s["rule_id"] for s in res.data["rules"]["skipped"]}
+    assert {"FIN-R001", "FIN-R007"} <= skipped
+
+    abstain = [c for c in res.conclusions if c.support == "abstain"]
+    assert abstain, "短历史数据应产出「证据不足」结论"
+    flag = next(c for c in abstain if c.category == "判据适用性")
+    assert "证据不足" in flag.text and "FIN-R001" in flag.text
+
+    # 报告里也要写明「未能评估」，否则读者会把它当成「查过、没命中」
+    report = next(a.path for a in res.artifacts if a.artifact_id == "art_report_md")
+    text = open(report, encoding="utf-8").read()
+    assert "条判据未能评估" in text
+    assert "[判据适用性·证据不足]" in text

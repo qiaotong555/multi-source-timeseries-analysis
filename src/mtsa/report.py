@@ -275,8 +275,15 @@ def _append_rule_hits(lines: list[str], ctx: ScenarioContext) -> None:
                 for h in hits]
         lines.append(_md_table(["规则", "级别", "对象", "命中值", "阈值", "判据"], rows))
         lines.append("")
-    lines.append(f"已执行 {len(active)} 条启用的判据，命中 {len(hits)} 条"
+    skipped = list(getattr(ctx, "rule_skipped", []) or [])
+    evaluated = len(active) - len(skipped)
+    lines.append(f"已执行 {evaluated} 条启用的判据，命中 {len(hits)} 条"
                  + (f"；另有 {off} 条显式关闭（原因见 `doc/判据注册表.md`）。" if off else "。"))
+    if skipped:
+        detail = "、".join(f"{s['rule_id']}（{s['metric']}）" for s in skipped)
+        lines.append("")
+        lines.append(f"> **{len(skipped)} 条判据未能评估**：{detail}——本次结果里没有可比的指标值，"
+                     "不等于未命中。")
     lines.append("")
     lines.append("> 判据只根据已落盘指标判断真假，不自己算数；阈值是经验线，未按行业校准，"
                  "命中只作核查线索。")

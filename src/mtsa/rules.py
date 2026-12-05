@@ -206,17 +206,25 @@ def get(rule_id: str) -> Rule:
     return _BY_ID[rule_id]
 
 
-def evaluate(scene: str,
-             metrics: Sequence[Any],
-             rules: Optional[Iterable[Rule]] = None) -> list[RuleHit]:
-    """跑一遍该场景启用的规则，返回命中列表（按级别、编号、实体排序）。"""
+def evaluate_detailed(scene: str,
+                      metrics: Sequence[Any],
+                      rules: Optional[Iterable[Rule]] = None
+                      ) -> tuple[list[RuleHit], list[dict[str, str]]]:
+    """返回（命中列表, 未能评估的规则）。
+
+    「未能评估」与「没命中」是两回事：前者是这条判据连指标都没有（实体季度不足、
+    字段缺失），后者是算出来没超过阈值。报告若把两者都写成「已执行」，读者会以为
+    这条线查过了——实际是没查成。
+    """
     if rules is None:
         rules = rules_for(scene)
     hits: list[RuleHit] = []
+    skipped: list[dict[str, str]] = []
     for rule in rules:
         if not rule.enabled or rule.scene != scene:
             continue
         probe = _OPS[rule.op]
+        matched = 0
         for row in metrics:
             mid = str(getattr(row, "metric_id", ""))
             if not _match(mid, rule.metric):
@@ -228,6 +236,7 @@ def evaluate(scene: str,
                 value = float(value)
             except (TypeError, ValueError):
                 continue
+            matched += 1
             if probe(value, rule.threshold):
                 # 实体优先取 group；没有 group 时退回指标名里 `@` 后面的部分，
                 # 否则报告表格的「对象」列会空着，读者不知道是哪个公司命中。
@@ -235,8 +244,19 @@ def evaluate(scene: str,
                 if not entity and "@" in mid:
                     entity = mid.rsplit("@", 1)[-1]
                 hits.append(RuleHit(rule=rule, metric_id=mid, entity=entity, value=value))
+        if matched == 0:
+            skipped.append({"rule_id": rule.rule_id, "name": rule.name,
+                            "metric": rule.metric,
+                            "reason": "本次结果里没有匹配该判据的指标（实体期数不足或字段缺失）"})
     hits.sort(key=lambda h: (_SEVERITY_RANK.get(h.severity, 9), h.rule_id, h.entity))
-    return hits
+    return hits, skipped
+
+
+def evaluate(scene: str,
+             metrics: Sequence[Any],
+             rules: Optional[Iterable[Rule]] = None) -> list[RuleHit]:
+    """只要命中列表的旧接口；需要知道「哪些判据没评估成」时用 `evaluate_detailed`。"""
+    return evaluate_detailed(scene, metrics, rules)[0]
 
 
 def _match(metric_id: str, pattern: str) -> bool:

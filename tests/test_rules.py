@@ -150,3 +150,25 @@ def test_doc_has_no_bare_angle_bracket():
         for lineno, line in enumerate(fh, 1):
             body = line.lstrip(">").strip()
             assert "<" not in body and ">" not in body, f"第 {lineno} 行有裸尖括号"
+
+
+def test_evaluate_detailed_reports_skipped_rules():
+    """指标缺失的判据要进 skipped，不能与「未命中」混为一谈。"""
+    from types import SimpleNamespace as NS
+
+    # 只给一条 OCF/净利指标：R001（应收）与 R007（收入同比）都没有可比值
+    metrics = [NS(metric_id="fin.ocf_to_net_income@A", value=0.95, group="A")]
+    hits, skipped = rules_mod.evaluate_detailed("financial", metrics)
+    ids = {s["rule_id"] for s in skipped}
+    assert "FIN-R001" in ids and "FIN-R007" in ids
+    assert all(s["reason"] for s in skipped)
+    assert hits == []            # 0.95 > 0.8，不命中
+
+
+def test_evaluate_detailed_skips_none_values():
+    """指标行存在但值为 None，同样不算「评估过」。"""
+    from types import SimpleNamespace as NS
+
+    metrics = [NS(metric_id="fin.ocf_to_net_income@A", value=None, group="A")]
+    _, skipped = rules_mod.evaluate_detailed("financial", metrics)
+    assert any(s["rule_id"] == "FIN-R002" for s in skipped)

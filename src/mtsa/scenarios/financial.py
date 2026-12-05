@@ -341,14 +341,16 @@ class FinancialAdapter(ScenarioAdapter):
         evidences: list[Evidence] = []
         nid = [0]
 
-        def add(category, text, metric_ids, artifact_ids, code_ref, caveat="", data_refs=()):
+        def add(category, text, metric_ids, artifact_ids, code_ref, caveat="", data_refs=(),
+                support="supported", support_reason=""):
             nid[0] += 1
             eid = f"ev_{nid[0]:03d}"
             evidences.append(Evidence(evidence_id=eid, claim=text, metric_ids=list(metric_ids),
                                       artifact_ids=list(artifact_ids), code_ref=code_ref,
                                       caveat=caveat, data_refs=list(data_refs)))
             conclusions.append(Conclusion(conclusion_id=f"con_{nid[0]:03d}", category=category,
-                                          text=text, evidence_ids=[eid], limitations=caveat))
+                                          text=text, evidence_ids=[eid], limitations=caveat,
+                                          support=support, support_reason=support_reason))
 
         # 判据命中由引擎在结论之前算好（`rules.evaluate`），这里只消费。
         hits = list(getattr(ctx, "rule_hits", []) or [])
@@ -465,6 +467,20 @@ class FinancialAdapter(ScenarioAdapter):
                 periods = max(periods, int(ctx.clean.frame[col].notna().sum()))
             except (KeyError, TypeError, ValueError):
                 continue
+        # 判据「未能评估」要单独说：它和「命中 0 条」在报告里长得一样，
+        # 但含义相反——一个是查过没超线，一个是根本没查成。
+        skipped = list(getattr(ctx, "rule_skipped", []) or [])
+        if skipped:
+            detail = "、".join(f"{s['rule_id']} {s['name']}" for s in skipped)
+            add("判据适用性",
+                f"{detail} 因缺少可比的指标值未能评估——证据不足，不能按「未命中」理解。"
+                "常见原因是季度数不足 8 期，应收 TTM 同比无法计算。",
+                [], [], "src/mtsa/rules.py::evaluate_detailed",
+                "指标缺失时判据不参与求值；见第 9 节判据表末尾的未评估说明",
+                data_refs=["data.rules.skipped"],
+                support="abstain",
+                support_reason=f"{len(skipped)} 条判据没有可用指标")
+
         add("数据口径",
             f"本场景为季度频率（每家公司 {periods} 个季度）：频谱、季节分解、异常点与变化点"
             "均已关闭——这个长度上这些方法给不出可用结果；"
