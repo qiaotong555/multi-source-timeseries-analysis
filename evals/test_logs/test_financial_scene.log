@@ -1,5 +1,5 @@
 # test_financial_scene
-# status=PASS exit=0 duration=14.83s passed=8 failed=0 errors=0
+# status=PASS exit=0 duration=14.43s passed=8 failed=0 errors=0
 ........                                                                 [100%]
 ============================== warnings summary ===============================
 tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
@@ -8,13 +8,13 @@ tests/test_financial_scene.py::test_misaligned_fiscal_calendars_keep_gaps
     parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
 
 tests/test_financial_scene.py: 25 warnings
-  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
-  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-8 passed, 28 warnings in 12.11s
+8 passed, 28 warnings in 11.69s
 

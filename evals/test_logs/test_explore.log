@@ -8,16 +8,16 @@ tests/test_explore.py::test_engine_only_adds_section_when_enabled
 tests/test_explore.py::test_engine_default_schema_unchanged
 tests/test_explore.py::test_engine_default_schema_unchanged
 tests/test_explore.py::test_engine_default_schema_unchanged
-  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 tests/test_explore.py::test_engine_only_adds_section_when_enabled
 tests/test_explore.py::test_engine_only_adds_section_when_enabled
 tests/test_explore.py::test_engine_default_schema_unchanged
 tests/test_explore.py::test_engine_default_schema_unchanged
-  <repo>\src\mtsa\stats_tests.py:141: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-7 passed, 10 warnings in 30.82s
+7 passed, 10 warnings in 30.44s
 
