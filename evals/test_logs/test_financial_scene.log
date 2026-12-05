@@ -1,5 +1,5 @@
 # test_financial_scene
-# status=PASS exit=0 duration=14.43s passed=8 failed=0 errors=0
+# status=PASS exit=0 duration=14.19s passed=8 failed=0 errors=0
 ........                                                                 [100%]
 ============================== warnings summary ===============================
 tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
@@ -16,5 +16,5 @@ tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-8 passed, 28 warnings in 11.69s
+8 passed, 28 warnings in 11.81s
 

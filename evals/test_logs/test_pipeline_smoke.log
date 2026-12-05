@@ -1,6 +1,6 @@
 # test_pipeline_smoke
-# status=PASS exit=0 duration=40.11s passed=12 failed=0 errors=0
-............                                                             [100%]
+# status=PASS exit=0 duration=40.38s passed=15 failed=0 errors=0
+...............                                                          [100%]
 ============================== warnings summary ===============================
 tests/test_pipeline_smoke.py: 12 warnings
   <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
@@ -14,5 +14,5 @@ tests/test_pipeline_smoke.py::test_weather_pipeline_succeeds
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-12 passed, 16 warnings in 37.39s
+15 passed, 16 warnings in 37.86s
 
