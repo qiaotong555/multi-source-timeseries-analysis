@@ -1,9 +1,10 @@
 # test_financial_scene
-# status=PASS exit=0 duration=14.19s passed=8 failed=0 errors=0
-........                                                                 [100%]
+# status=PASS exit=0 duration=20.5s passed=9 failed=0 errors=0
+.........                                                                [100%]
 ============================== warnings summary ===============================
 tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
 tests/test_financial_scene.py::test_misaligned_fiscal_calendars_keep_gaps
+tests/test_financial_scene.py::test_short_history_marks_rules_as_not_evaluable
   <repo>\src\mtsa\profiler.py:28: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
     parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
 
@@ -16,5 +17,5 @@ tests/test_financial_scene.py::test_plan_skips_spectrum_and_seasonal
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-8 passed, 28 warnings in 11.81s
+9 passed, 29 warnings in 17.46s
 
