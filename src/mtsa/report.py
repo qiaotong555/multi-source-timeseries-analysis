@@ -517,16 +517,45 @@ def render_report(
     if ctx.tests:
         lines.append("## 7. 统计检验结果")
         lines.append("")
-        lines.append(f"共 {len(ctx.tests)} 行检验；下表按列展开，"
-                     "同一列的多种检验相邻排列。")
+        tested = [t for t in ctx.tests if t.p_value is not None]
+        lines.append(f"共 {len(ctx.tests)} 行检验（其中 {len(tested)} 行有 p 值）；"
+                     "下表按列展开，同一列的多种检验相邻排列。")
         lines.append("")
         lines.append(_md_table(
-            ["检验", "列", "统计量", "p 值", "临界值", "拒绝原假设", "结论", "假设前提"],
-            [[t.name, t.column, _fmt(t.statistic), _fmt(t.p_value), _fmt(t.critical_value),
-              "是" if t.reject_null else ("否" if t.reject_null is False else "—"),
-              t.conclusion, t.assumptions] for t in ctx.tests],
+            ["检验", "列", "统计量", "p 值", "校正 p", "族大小", "校正后拒绝原假设",
+             "结论", "假设前提"],
+            [[t.name, t.column, _fmt(t.statistic), _fmt(t.p_value),
+              ("—（截断）" if t.p_censored else _fmt(t.p_adjusted)),
+              ("—" if t.p_censored else str(t.family_size or "—")),
+              "是" if t.significant else ("否" if t.significant is False else "—"),
+              t.conclusion,
+              t.assumptions] for t in ctx.tests],
         ))
         lines.append("")
+        # 校正口径必须写在表前或表后，否则「校正 p」这一列读者不知道族是什么。
+        fam_runs: dict[str, list] = {}
+        for t in tested:
+            if t.family:
+                fam_runs.setdefault(t.family, []).append(t)
+        if fam_runs:
+            # 「执行几项」与「校正几项」要分开写：KPSS 的截断 p 不进族，
+            # 只写校正数会让读者以为其中两条没跑。
+            desc = "、".join(
+                f"{name}（执行 {len(items)} 项，校正 {sum(1 for x in items if not x.p_censored)} 项）"
+                for name, items in sorted(fam_runs.items()))
+            abstained = sum(1 for t in tested if t.abstain_reason)
+            lines.append(f"> **多重检验校正**：Holm step-down，族 = 同一次运行里同一种检验、"
+                         f"跨目标列；本次各族为 {desc}。校正后仍显著才写入结论；"
+                         + (f"原始 p 显著、校正后不显著的 {abstained} 项已标为「证据不足」，"
+                            "不宣称发现。"
+                            if abstained else "本次没有出现「原始显著、校正后不显著」的情形。"))
+            censored = [t for t in tested if t.p_censored]
+            if censored:
+                names = "、".join(sorted({t.name for t in censored}))
+                lines.append(f"> {names} 的 p 值被检验分辨率截断（只输出 0.01–0.10），"
+                             f"是区间而非点值，**不参与 Holm 校正**，按统计量与临界值判定；"
+                             f"表中「校正 p」列为空正是这个原因。")
+            lines.append("")
 
     # 8) 异常与变化点
     lines.append("## 8. 异常点与变化点")
@@ -798,10 +827,16 @@ def render_report(
             parts.append(f"{sid} 计算位置")
 
         # 带结论编号：首屏「直接回答」用 `con_003` 指向这里，没有编号就跳不过来。
+        # 「证据不足」必须写在类别里：它和「未发现」是两回事，不能混在正文里让读者自己猜。
+        label = c.category + ("·证据不足" if c.support == "abstain" else "")
         suffix = "".join(marks)
-        lines.append(f"**[{c.category}]** `{c.conclusion_id}` {c.text}{suffix}")
+        lines.append(f"**[{label}]** `{c.conclusion_id}` {c.text}{suffix}")
         lines.append("")
         lines.append(f"  - 来源：{'、'.join(parts) if parts else '（无）'}")
+        if c.support == "abstain":
+            reason = c.support_reason or "校正后不显著"
+            lines.append(f"  - 判定：证据不足（{reason}）；这只表示「不能下结论」，"
+                         "不等于「没有效应」。")
         if c.limitations:
             lines.append(f"  - 限制：{c.limitations}")
         lines.append("")

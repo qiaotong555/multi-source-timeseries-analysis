@@ -276,6 +276,20 @@ class TestResultRow(MtsaModel):
     reject_null: Optional[bool] = None
     conclusion: str
     assumptions: str = ""
+    # 多重检验校正（改进 #63）。family 是同一次运行里同一类检验的标识，
+    # family_size 是这一族的总数；两者与 p_adjusted 一起写进报告，
+    # 读者能看出「这次一共比了几次、门槛被收紧到多少」。
+    family: str = ""
+    family_size: Optional[int] = None
+    p_adjusted: Optional[float] = None
+    # 校正后是否仍落在拒绝域。`None` 表示无法判定（p 缺失或检验跳过）。
+    significant: Optional[bool] = None
+    # 原始 p 显著、校正后不显著：结论只能写「证据不足」，不能宣称发现。
+    abstain_reason: str = ""
+    # p 值被检验分辨率截断（KPSS 只输出 0.01–0.10）。这类 p 是区间而不是点值，
+    # 乘族大小会得到假的高值，因此不参与 Holm，按统计量与临界值判定。
+    p_censored: bool = False
+    correction_note: str = ""
 
 
 class AnomalyPoint(MtsaModel):
@@ -332,6 +346,10 @@ class Conclusion(MtsaModel):
     text: str
     evidence_ids: list[str] = Field(default_factory=list)
     limitations: str = ""
+    # `supported`：证据足以支撑这句话；`abstain`：证据不足，明确不作判定。
+    # 与「结论为阴性」不同——abstain 是「不知道」，不是「没有」。
+    support: Literal["supported", "abstain"] = "supported"
+    support_reason: str = ""
 
 
 class EventRecord(MtsaModel):

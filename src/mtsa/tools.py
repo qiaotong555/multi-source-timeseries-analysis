@@ -190,12 +190,17 @@ class RunStatTestsTool(Tool):
         for r in rows:
             if r.test_id.startswith("adf:") and r.p_value is not None:
                 adf[r.column] = {"p_value": _round(r.p_value),
-                                 "reject_unit_root": bool(r.reject_null)}
+                                 "p_adjusted": _round(r.p_adjusted),
+                                 # 决策用校正后的判定；`reject_null` 是原始判定，只作对照。
+                                 "reject_unit_root": bool(r.significant
+                                                          if r.significant is not None else r.reject_null)}
         trend = {}
         for r in rows:
             if r.test_id.startswith("mann_kendall:") and r.p_value is not None:
                 trend[r.column] = {"p_value": _round(r.p_value),
-                                   "significant": bool(r.reject_null)}
+                                   "p_adjusted": _round(r.p_adjusted),
+                                   "significant": bool(r.significant
+                                                       if r.significant is not None else r.reject_null)}
         skipped = [r.column for r in rows if r.test_id.startswith("skip:")]
         return ToolResult(
             tool=self.name, outcome="ok",

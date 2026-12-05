@@ -88,6 +88,17 @@ def _same_source_wind_pair(pair: str) -> bool:
             or (_is_gust(bl) and ("wind" in al or "风速" in a)))
 
 
+def _family_size(ctx: ScenarioContext, col: str) -> int:
+    """趋势检验的族大小，优先读指标名里写的数，读不到就退化成目标列数。"""
+    m = ctx.metric(f"ts.trend.mann_kendall_p_holm:{col}")
+    if m and "族大小" in m.name:
+        try:
+            return int(m.name.split("族大小", 1)[1].split("）", 1)[0].strip())
+        except (ValueError, IndexError):
+            pass
+    return len(ctx.plan.target_columns)
+
+
 class WeatherAdapter(ScenarioAdapter):
     scene_id = "weather"
     name = "天气时序分析"
@@ -358,7 +369,7 @@ class WeatherAdapter(ScenarioAdapter):
         nid = [0]
 
         def add(category, text, metric_ids, artifact_ids, code_ref, caveat="",
-                data_refs=()):
+                data_refs=(), support="supported", support_reason=""):
             nid[0] += 1
             eid = f"ev_{nid[0]:03d}"
             cid = f"con_{nid[0]:03d}"
@@ -366,7 +377,8 @@ class WeatherAdapter(ScenarioAdapter):
                                       artifact_ids=artifact_ids, code_ref=code_ref,
                                       caveat=caveat, data_refs=list(data_refs)))
             conclusions.append(Conclusion(conclusion_id=cid, category=category, text=text,
-                                          evidence_ids=[eid], limitations=caveat))
+                                          evidence_ids=[eid], limitations=caveat,
+                                          support=support, support_reason=support_reason))
 
         frame = ctx.clean.frame
         conv = ctx.clean.unit_conversions
@@ -418,19 +430,35 @@ class WeatherAdapter(ScenarioAdapter):
 
         for col in ctx.plan.target_columns:
             mk = ctx.metric(f"ts.trend.mann_kendall_p:{col}")
+            mk_adj = ctx.metric(f"ts.trend.mann_kendall_p_holm:{col}")
             tau = ctx.metric(f"ts.trend.mann_kendall_tau:{col}")
             slope = ctx.metric(f"wx.trend.monthly_ols_slope:{col}")
             if mk and tau and mk.value is not None:
-                sig = mk.value < 0.05
                 extra = f"；月度均值 OLS 斜率 {slope.value:+.4f} 单位/月" if slope and slope.value is not None else ""
-                add("趋势",
-                    f"{col}：Mann-Kendall tau={tau.value:.4f}，p={mk.value:.4g}，"
-                    f"{'存在' if sig else '未发现'}显著单调趋势"
-                    f"{'，方向' + ('上升' if tau.value > 0 else '下降') if sig else ''}{extra}。",
-                    [r.metric_id for r in (tau, mk, slope) if r], ["art_fig_series"],
-                    "src/mtsa/metrics.py::compute_metrics",
-                    "Mann-Kendall 要求观测独立；未做季节调整时强季节周期会污染趋势检验，"
-                    "应以月度均值斜率与 STL 趋势项为准")
+                # 判定用 Holm 校正后的 p：5 列各判一次，未校正时「至少一列显著」的概率
+                # 远高于 5%。校正前后的分歧不写成「没有趋势」，而是「证据不足」。
+                adj_p = mk_adj.value if (mk_adj and mk_adj.value is not None) else mk.value
+                raw_sig = mk.value < 0.05
+                sig = adj_p < 0.05
+                ids = [r.metric_id for r in (tau, mk, mk_adj, slope) if r]
+                if raw_sig and not sig:
+                    add("趋势",
+                        f"{col}：Mann-Kendall tau={tau.value:.4f}，原始 p={mk.value:.4g} 显著，"
+                        f"但 {_family_size(ctx, col)} 条序列的 Holm 校正后 p={adj_p:.4g} "
+                        f"不显著——证据不足，暂不判定是否存在趋势{extra}。",
+                        ids, ["art_fig_series"], "src/mtsa/multiple_testing.py::holm",
+                        "多重比较：同一批序列上做的趋势检验次数越多，单次过线越可能是偶然；"
+                        "校正后不显著的列不宣称趋势",
+                        support="abstain",
+                        support_reason=f"原始 p={mk.value:.4g}，Holm 校正后 {adj_p:.4g}")
+                else:
+                    add("趋势",
+                        f"{col}：Mann-Kendall tau={tau.value:.4f}，p={adj_p:.4g}（Holm 校正），"
+                        f"{'存在' if sig else '未发现'}显著单调趋势"
+                        f"{'，方向' + ('上升' if tau.value > 0 else '下降') if sig else ''}{extra}。",
+                        ids, ["art_fig_series"], "src/mtsa/metrics.py::compute_metrics",
+                        "Mann-Kendall 要求观测独立；未做季节调整时强季节周期会污染趋势检验，"
+                        "应以月度均值斜率与 STL 趋势项为准")
 
             spec_idx = next((i for i, s in enumerate(ctx.spectrum) if s.column == col), None)
             spec = ctx.spectrum[spec_idx] if spec_idx is not None else None

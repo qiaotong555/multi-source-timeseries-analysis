@@ -26,6 +26,7 @@ from statsmodels.tools.sm_exceptions import InterpolationWarning
 from statsmodels.tsa.stattools import adfuller, kpss
 
 from .models import AnalysisPlan, CleanDataset, TestResultRow
+from .multiple_testing import holm, reject
 
 
 def ljungbox_fft(x: np.ndarray, lags: int) -> tuple[float, float]:
@@ -98,6 +99,46 @@ def chi_square_uniformity(x: np.ndarray, bins: int = 10) -> tuple[float, float, 
     return stat, p, bins - 1
 
 
+def apply_holm(rows: list[TestResultRow]) -> list[TestResultRow]:
+    """给检验结果补上多重比较校正（Holm）。
+
+    族 = 同一种检验、跨目标列。ADF 与 Jarque-Bera 回答的问题不同，混成一族会过度校正，
+    把真信号也压掉；但同一类检验在 N 列上各判一次，本身就是一个多重比较问题。
+
+    **截断的 p 不进族**：KPSS 只输出 0.01–0.10，落地在边界说明真实 p 在区间外，
+    它是区间而不是点值；乘族大小会得到假的高值（0.01×10=0.1），把「统计量远超临界值」
+    的强证据误判成「校正后不显著」。
+    """
+    families: dict[str, list[TestResultRow]] = {}
+    for r in rows:
+        if r.p_value is not None and ":" in r.test_id:
+            families.setdefault(r.test_id.split(":", 1)[0], []).append(r)
+    for fam, items in families.items():
+        exact = [r for r in items if not r.p_censored]
+        adjusted = holm([r.p_value for r in exact])
+        for r, adj in zip(exact, adjusted):
+            r.family = fam
+            r.family_size = len(exact)
+            r.p_adjusted = adj
+            r.significant = reject(adj)
+            if r.reject_null and r.significant is False:
+                # 原始 p 过线、校正后不过线：这不是「没有效应」，是「证据不足以宣称」。
+                r.abstain_reason = (f"原始 p={float(r.p_value):.4g} 显著，"
+                                    f"同族 {len(exact)} 项 Holm 校正后 p={float(adj):.4g}，"
+                                    f"不足 α=0.05")
+                # 原结论是按原始 p 写的（「存在显著单调趋势」），留着会与「证据不足」
+                # 自相矛盾。改成中性陈述，并把两个 p 都写出来。
+                r.conclusion = (f"校正后不足以判定：原始 p={float(r.p_value):.4g} 曾过线，"
+                                f"同族 {len(exact)} 项 Holm 校正后 p={float(adj):.4g}")
+        for r in items:
+            if r.p_censored:
+                r.family = fam
+                r.family_size = len(exact)
+                r.p_adjusted = r.p_value
+                r.significant = reject(r.p_value)
+    return rows
+
+
 def run_stat_tests(clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRow]:
     frame = clean.frame
     rows: list[TestResultRow] = []
@@ -140,6 +181,10 @@ def run_stat_tests(clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRo
                 try:
                     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
                     kpss_stat, kpss_p, kpss_crit = float(kpss_res[0]), float(kpss_res[1]), kpss_res[3]
+                    # KPSS 的 p 值只在 [0.01, 0.10] 内可解析，落在边界说明真实 p 在该区间外。
+                    # 这是区间而不是点值：拿 0.01 去乘族大小会得到 0.1，把「统计量远超
+                    # 临界值」的强证据误判成「校正后不显著」。故标记为截断、不参与校正。
+                    censored = bool(kpss_p <= 0.0100001 or kpss_p >= 0.0999999)
                     rows.append(TestResultRow(
                         test_id=f"kpss:{col}", name="KPSS 平稳性检验", column=col,
                         statistic=kpss_stat, p_value=kpss_p,
@@ -147,6 +192,10 @@ def run_stat_tests(clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRo
                         reject_null=bool(kpss_p < 0.05),
                         conclusion=("拒绝平稳原假设，序列非平稳" if kpss_p < 0.05 else "不能拒绝平稳原假设"),
                         assumptions="原假设为平稳；nlags=auto",
+                        p_censored=censored,
+                        correction_note=("p 值被检验分辨率截断在 0.01–0.10，"
+                                         "按统计量与临界值判定，不参与 Holm 校正"
+                                         if censored else ""),
                     ))
                 except (ValueError, InterpolationWarning):
                     rows.append(TestResultRow(
@@ -209,4 +258,5 @@ def run_stat_tests(clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRo
                 assumptions=f"分为 {dof + 1 if dof else 0} 个区间，每区间期望频数 >= 5",
             ))
 
+    apply_holm(rows)
     return rows

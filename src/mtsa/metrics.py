@@ -13,6 +13,7 @@ import pandas as pd
 from scipy import stats
 
 from .models import AnalysisPlan, CleanDataset, MetricRow, MetricTable
+from .multiple_testing import holm
 
 YEAR_SECONDS = 365.25 * 86400.0
 
@@ -165,6 +166,20 @@ def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
                     "lag_scan", f"argmax_lag |corr(a[t], b[t+lag])|, lag∈[-{max_lag},{max_lag}]")
                 add(f"ts.corr.best_lag_corr:{a}~{b}", f"最优滞后相关 {a} → {b}", f"{a}~{b}", c, None,
                     "lag_scan", "max_lag |corr(a[t], b[t+lag])|")
+
+    # ---- 趋势检验的多重比较校正 ----
+    # `ts.trend.mann_kendall_p` 是逐列各判一次；5 列就有 5 次比较，α=0.05 下
+    # 期望 0.25 个假阳性。结论层要引用的是校正后的 p，否则「气象要素普遍存在趋势」
+    # 这类话可能只由一次偶然过线撑着。
+    mk_rows = [r for r in list(rows) if r.metric_id.startswith("ts.trend.mann_kendall_p:")]
+    if len(mk_rows) > 1:
+        adjusted = holm([r.value for r in mk_rows])
+        for r, adj in zip(mk_rows, adjusted):
+            rows.append(MetricRow(
+                metric_id=f"ts.trend.mann_kendall_p_holm:{r.column}",
+                name=f"Mann-Kendall p 值（Holm 校正，族大小 {len(mk_rows)}）",
+                column=r.column, group=r.group, value=adj, unit=None,
+                method="holm", formula=f"holm(p, m={len(mk_rows)})"))
 
     return MetricTable(rows=rows, generated_by="mtsa.metrics.compute_metrics",
                        code_ref="src/mtsa/metrics.py::compute_metrics")

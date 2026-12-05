@@ -320,7 +320,11 @@ def _test_summary(rows: Sequence[Any]) -> str:
         fams.setdefault(fam, []).append(t)
     parts = []
     for fam, items in fams.items():
-        rejected = sum(1 for t in items if getattr(t, "reject_null", None))
+        # 优先读校正后的判定：原始 p 过线但 Holm 不成立的行，不能算「拒绝原假设」。
+        rejected = sum(1 for t in items
+                       if (getattr(t, "significant", None)
+                           if getattr(t, "significant", None) is not None
+                           else getattr(t, "reject_null", None)))
         label = _TEST_LABEL.get(fam, fam)
         null = _NULL_NAME.get(fam)
         piece = f"{label} {len(items)} 行、{rejected} 列拒绝原假设"

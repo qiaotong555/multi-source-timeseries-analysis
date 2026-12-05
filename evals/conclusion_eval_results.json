@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T22:37:42",
+  "generated_at": "2026-12-05T10:18:08",
   "source": "existing_results",
   "result_root": "artifacts\\t212_compare",
   "labels": {
@@ -22,25 +22,25 @@
           "not_run_truth_instances": 0,
           "point": {
             "tp": 234,
-            "fp": 247,
+            "fp": 221,
             "fn": 0,
-            "detected": 481,
+            "detected": 455,
             "truth": 234,
-            "precision": 0.4865,
+            "precision": 0.5143,
             "recall": 1.0,
-            "f1": 0.6546
+            "f1": 0.6793
           },
           "event": {
             "tp": 234,
-            "fp": 234,
+            "fp": 221,
             "fn": 0,
-            "detected": 468,
+            "detected": 455,
             "truth": 234,
-            "precision": 0.5,
+            "precision": 0.5143,
             "recall": 1.0,
-            "f1": 0.6667
+            "f1": 0.6793
           },
-          "mean_precision": 0.4865,
+          "mean_precision": 0.5143,
           "mean_recall": 1.0
         },
         "changepoint": {
@@ -118,31 +118,31 @@
         "runs": 13,
         "succeeded": 13,
         "anomaly": {
-          "scored_runs": 6,
-          "not_run_runs": 7,
+          "scored_runs": 7,
+          "not_run_runs": 6,
           "truth_per_run": 18,
-          "not_run_truth_instances": 126,
+          "not_run_truth_instances": 108,
           "point": {
-            "tp": 108,
-            "fp": 114,
+            "tp": 126,
+            "fp": 119,
             "fn": 0,
-            "detected": 222,
-            "truth": 108,
-            "precision": 0.4865,
+            "detected": 245,
+            "truth": 126,
+            "precision": 0.5143,
             "recall": 1.0,
-            "f1": 0.6546
+            "f1": 0.6793
           },
           "event": {
-            "tp": 108,
-            "fp": 108,
+            "tp": 126,
+            "fp": 119,
             "fn": 0,
-            "detected": 216,
-            "truth": 108,
-            "precision": 0.5,
+            "detected": 245,
+            "truth": 126,
+            "precision": 0.5143,
             "recall": 1.0,
-            "f1": 0.6667
+            "f1": 0.6793
           },
-          "mean_precision": 0.4865,
+          "mean_precision": 0.5143,
           "mean_recall": 1.0
         },
         "changepoint": {
@@ -221,13 +221,13 @@
       "pipeline": {
         "anomaly_point": {
           "tp": 18,
-          "fp": 121,
+          "fp": 118,
           "fn": 0,
-          "detected": 139,
+          "detected": 136,
           "truth": 18,
-          "precision": 0.1295,
+          "precision": 0.1324,
           "recall": 1.0,
-          "f1": 0.2293
+          "f1": 0.2338
         },
         "changepoint_point": {
           "tp": 2,
@@ -253,13 +253,13 @@
       "agent": {
         "anomaly_point": {
           "tp": 18,
-          "fp": 121,
+          "fp": 118,
           "fn": 0,
-          "detected": 139,
+          "detected": 136,
           "truth": 18,
-          "precision": 0.1295,
+          "precision": 0.1324,
           "recall": 1.0,
-          "f1": 0.2293
+          "f1": 0.2338
         },
         "changepoint_point": {
           "tp": 2,
@@ -286,13 +286,13 @@
     "agent_vs_pipeline": {
       "anomaly": {
         "pipeline_scored_runs": 13,
-        "agent_scored_runs": 6,
-        "agent_not_run_runs": 7,
+        "agent_scored_runs": 7,
+        "agent_not_run_runs": 6,
         "pipeline_tp_instances": 234,
-        "agent_tp_instances": 108,
-        "missed_instances_due_to_not_run": 126,
-        "pipeline_fp_instances": 247,
-        "agent_fp_instances": 114,
+        "agent_tp_instances": 126,
+        "missed_instances_due_to_not_run": 108,
+        "pipeline_fp_instances": 221,
+        "agent_fp_instances": 119,
         "distinct_truth": 18,
         "pipeline_distinct_hit": 18,
         "agent_distinct_hit": 18,
@@ -351,25 +351,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -403,7 +403,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -425,7 +425,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -440,7 +440,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -554,25 +554,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -606,7 +606,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -628,7 +628,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -643,7 +643,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -735,22 +735,43 @@
       ],
       "executed_tools": [
         "compute_metrics",
+        "detect_anomalies",
         "detect_change_points"
       ],
-      "conclusion_count": 35,
+      "conclusion_count": 41,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
         "季节性": 10,
         "相关性": 3,
         "滞后关系": 1,
-        "变化点": 1
+        "异常检测": 3,
+        "变化点": 1,
+        "极端值": 3
       },
       "anomaly": {
-        "state": "not_run",
-        "point": null,
-        "event": null,
-        "reason": "detect_anomalies 未执行，不能把未看当成没异常"
+        "state": "scored",
+        "point": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "event": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -784,7 +805,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -806,7 +827,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -821,7 +842,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -933,25 +954,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -985,7 +1006,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1007,7 +1028,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -1022,7 +1043,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -1138,25 +1159,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -1190,7 +1211,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1212,7 +1233,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -1227,7 +1248,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -1348,25 +1369,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -1400,7 +1421,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1422,7 +1443,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -1437,7 +1458,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -1573,7 +1594,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1595,7 +1616,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -1610,7 +1631,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -1724,25 +1745,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -1776,7 +1797,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1798,7 +1819,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -1813,7 +1834,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -1921,25 +1942,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "not_run",
@@ -1964,7 +1985,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -1986,7 +2007,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2001,7 +2022,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -2113,25 +2134,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -2165,7 +2186,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -2187,7 +2208,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2202,7 +2223,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -2311,25 +2332,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -2363,7 +2384,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -2385,7 +2406,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2400,7 +2421,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -2512,25 +2533,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -2564,7 +2585,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -2586,7 +2607,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2601,7 +2622,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -2731,7 +2752,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -2753,7 +2774,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2768,7 +2789,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -2880,25 +2901,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -2932,7 +2953,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -2954,7 +2975,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -2969,7 +2990,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -3074,25 +3095,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "not_run",
@@ -3117,7 +3138,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -3139,7 +3160,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -3154,7 +3175,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -3262,25 +3283,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -3314,7 +3335,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -3336,7 +3357,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -3351,7 +3372,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -3454,25 +3475,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "not_run",
@@ -3497,7 +3518,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -3519,7 +3540,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -3534,7 +3555,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -3642,25 +3663,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -3694,7 +3715,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -3716,7 +3737,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -3731,7 +3752,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -3861,7 +3882,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -3883,7 +3904,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -3898,7 +3919,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4010,25 +4031,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -4062,7 +4083,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4084,7 +4105,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -4099,7 +4120,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4232,7 +4253,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4254,7 +4275,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -4269,7 +4290,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4383,25 +4404,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -4435,7 +4456,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4457,7 +4478,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -4472,7 +4493,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4606,7 +4627,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4628,7 +4649,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -4643,7 +4664,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4776,7 +4797,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4798,7 +4819,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -4813,7 +4834,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -4925,25 +4946,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -4977,7 +4998,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -4999,7 +5020,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -5014,7 +5035,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
@@ -5128,25 +5149,25 @@
         "state": "scored",
         "point": {
           "tp": 18,
-          "fp": 19,
+          "fp": 17,
           "fn": 0,
-          "detected": 37,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.4865,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6546
+          "f1": 0.6793
         },
         "event": {
           "tp": 18,
-          "fp": 18,
+          "fp": 17,
           "fn": 0,
-          "detected": 36,
+          "detected": 35,
           "truth": 18,
-          "precision": 0.5,
+          "precision": 0.5143,
           "recall": 1.0,
-          "f1": 0.6667
+          "f1": 0.6793
         },
-        "detected_events": 36
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -5180,7 +5201,7 @@
             "correct": false,
             "actual_direction": "down",
             "expected_direction": "up",
-            "ols_slope": -0.1409,
+            "ols_slope": -0.1443,
             "significant": true,
             "reason": "方向与注入真值不一致"
           }
@@ -5202,7 +5223,7 @@
             "series": "temperature@STA_A",
             "state": "scored",
             "correct": true,
-            "amplitude": 23.567,
+            "amplitude": 23.562,
             "expected_amplitude": 24.0,
             "peak_month": 7,
             "expected_peak_month": 7,
@@ -5217,7 +5238,7 @@
             "series": "temperature@STA_B",
             "state": "scored",
             "correct": true,
-            "amplitude": 22.623,
+            "amplitude": 22.627,
             "expected_amplitude": 24.0,
             "peak_month": 6,
             "expected_peak_month": 6,
