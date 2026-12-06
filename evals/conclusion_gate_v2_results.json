@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-14T19:58:57",
+  "generated_at": "2026-12-06T10:01:46",
   "dataset": "fixtures/weather_eval_v2.csv",
   "dataset_sha1": "2ee8077e5ddc8f446a793e04729ad50dd85c1eac",
   "labels": "fixtures/labels_weather_eval_v2.csv",
@@ -56,87 +56,87 @@
           "truth_per_run": 100,
           "not_run_truth_instances": 0,
           "point": {
-            "tp": 336,
-            "fp": 0,
-            "fn": 64,
-            "detected": 336,
+            "tp": 248,
+            "fp": 4,
+            "fn": 152,
+            "detected": 252,
             "truth": 400,
-            "precision": 1.0,
-            "recall": 0.84,
-            "f1": 0.913
+            "precision": 0.9841,
+            "recall": 0.62,
+            "f1": 0.7607
           },
           "event": {
             "truth_per_run": 30,
             "scored_runs": 4,
             "not_run_runs": 0,
             "not_run_truth_instances": 0,
-            "tp": 116,
-            "fp": 0,
-            "fn": 4,
-            "precision": 1.0,
-            "recall": 0.9667,
-            "f1": 0.9831,
+            "tp": 112,
+            "fp": 12,
+            "fn": 8,
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "f1": 0.918,
             "per_run": [
               {
                 "case": "v2_full_1",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_2",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_3",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_4",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               }
             ]
           },
-          "mean_precision": 1.0,
-          "mean_recall": 0.84,
-          "event_recall_adjusted": 0.9667,
-          "event_f1_adjusted": 0.9831,
+          "mean_precision": 0.9841,
+          "mean_recall": 0.62,
+          "event_recall_adjusted": 0.9333,
+          "event_f1_adjusted": 0.918,
           "event_ci": {
             "precision": {
-              "k": 116,
-              "n": 116,
-              "value": 1.0,
-              "lo": 0.9679,
-              "hi": 1.0
+              "k": 112,
+              "n": 124,
+              "value": 0.9032,
+              "lo": 0.8384,
+              "hi": 0.9438
             },
             "recall": {
-              "k": 116,
+              "k": 112,
               "n": 120,
-              "value": 0.9667,
-              "lo": 0.9174,
-              "hi": 0.987
+              "value": 0.9333,
+              "lo": 0.8739,
+              "hi": 0.9658
             }
           }
         },
@@ -269,87 +269,87 @@
           "truth_per_run": 100,
           "not_run_truth_instances": 0,
           "point": {
-            "tp": 336,
-            "fp": 0,
-            "fn": 64,
-            "detected": 336,
+            "tp": 248,
+            "fp": 4,
+            "fn": 152,
+            "detected": 252,
             "truth": 400,
-            "precision": 1.0,
-            "recall": 0.84,
-            "f1": 0.913
+            "precision": 0.9841,
+            "recall": 0.62,
+            "f1": 0.7607
           },
           "event": {
             "truth_per_run": 30,
             "scored_runs": 4,
             "not_run_runs": 0,
             "not_run_truth_instances": 0,
-            "tp": 116,
-            "fp": 0,
-            "fn": 4,
-            "precision": 1.0,
-            "recall": 0.9667,
-            "f1": 0.9831,
+            "tp": 112,
+            "fp": 12,
+            "fn": 8,
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "f1": 0.918,
             "per_run": [
               {
                 "case": "v2_full_1",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_2",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_3",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               },
               {
                 "case": "v2_full_4",
-                "detected": 29,
-                "tp": 29,
-                "fp": 0,
-                "fn": 1,
-                "precision": 1.0,
-                "recall": 0.9667,
-                "f1": 0.9831
+                "detected": 31,
+                "tp": 28,
+                "fp": 3,
+                "fn": 2,
+                "precision": 0.9032,
+                "recall": 0.9333,
+                "f1": 0.918
               }
             ]
           },
-          "mean_precision": 1.0,
-          "mean_recall": 0.84,
-          "event_recall_adjusted": 0.9667,
-          "event_f1_adjusted": 0.9831,
+          "mean_precision": 0.9841,
+          "mean_recall": 0.62,
+          "event_recall_adjusted": 0.9333,
+          "event_f1_adjusted": 0.918,
           "event_ci": {
             "precision": {
-              "k": 116,
-              "n": 116,
-              "value": 1.0,
-              "lo": 0.9679,
-              "hi": 1.0
+              "k": 112,
+              "n": 124,
+              "value": 0.9032,
+              "lo": 0.8384,
+              "hi": 0.9438
             },
             "recall": {
-              "k": 116,
+              "k": 112,
               "n": 120,
-              "value": 0.9667,
-              "lo": 0.9174,
-              "hi": 0.987
+              "value": 0.9333,
+              "lo": 0.8739,
+              "hi": 0.9658
             }
           }
         },
@@ -545,11 +545,11 @@
         "pipeline_scored_runs": 4,
         "agent_scored_runs": 4,
         "agent_not_run_runs": 0,
-        "pipeline_tp_instances": 336,
-        "agent_tp_instances": 336,
+        "pipeline_tp_instances": 248,
+        "agent_tp_instances": 248,
         "missed_instances_due_to_not_run": 0,
-        "pipeline_fp_instances": 0,
-        "agent_fp_instances": 0,
+        "pipeline_fp_instances": 4,
+        "agent_fp_instances": 4,
         "distinct_truth": 100,
         "pipeline_distinct_hit": 0,
         "agent_distinct_hit": 0,
@@ -608,14 +608,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -630,13 +630,13 @@
       "missing_tools": null,
       "anomaly_event": {
         "case": "v2_full_1",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -649,14 +649,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -673,13 +673,13 @@
       ],
       "anomaly_event": {
         "case": "v2_full_1",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -692,14 +692,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -714,13 +714,13 @@
       "missing_tools": null,
       "anomaly_event": {
         "case": "v2_full_2",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -733,14 +733,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -755,13 +755,13 @@
       "missing_tools": [],
       "anomaly_event": {
         "case": "v2_full_2",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -774,14 +774,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -796,13 +796,13 @@
       "missing_tools": null,
       "anomaly_event": {
         "case": "v2_full_3",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -815,14 +815,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -839,13 +839,13 @@
       ],
       "anomaly_event": {
         "case": "v2_full_3",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -858,14 +858,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -880,13 +880,13 @@
       "missing_tools": null,
       "anomaly_event": {
         "case": "v2_full_4",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     },
     {
@@ -899,14 +899,14 @@
       "evidence_coverage": 1.0,
       "need_coverage": 1.0,
       "anomaly_point": {
-        "tp": 84,
-        "fp": 0,
-        "fn": 16,
-        "detected": 84,
+        "tp": 62,
+        "fp": 1,
+        "fn": 38,
+        "detected": 63,
         "truth": 100,
-        "precision": 1.0,
-        "recall": 0.84,
-        "f1": 0.913
+        "precision": 0.9841,
+        "recall": 0.62,
+        "f1": 0.7607
       },
       "changepoint_point": {
         "tp": 2,
@@ -923,13 +923,13 @@
       ],
       "anomaly_event": {
         "case": "v2_full_4",
-        "detected": 29,
-        "tp": 29,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.9667,
-        "f1": 0.9831
+        "detected": 31,
+        "tp": 28,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "f1": 0.918
       }
     }
   ],
@@ -937,14 +937,14 @@
     "checks": [
       {
         "name": "pipeline.anomaly_event_recall",
-        "value": 0.9667,
+        "value": 0.9333,
         "threshold": 0.8,
         "op": ">=",
         "ok": true
       },
       {
         "name": "pipeline.anomaly_event_f1",
-        "value": 0.9831,
+        "value": 0.918,
         "threshold": 0.4,
         "op": ">=",
         "ok": true
@@ -1007,14 +1007,14 @@
       },
       {
         "name": "agent.anomaly_event_recall",
-        "value": 0.9667,
+        "value": 0.9333,
         "threshold": 0.8,
         "op": ">=",
         "ok": true
       },
       {
         "name": "agent.anomaly_event_f1",
-        "value": 0.9831,
+        "value": 0.918,
         "threshold": 0.4,
         "op": ">=",
         "ok": true
@@ -1077,8 +1077,8 @@
       },
       {
         "name": "agent_non_inferior.anomaly_event_f1",
-        "value": 0.9831,
-        "threshold": 0.8831,
+        "value": 0.918,
+        "threshold": 0.8180000000000001,
         "op": ">=",
         "ok": true
       },

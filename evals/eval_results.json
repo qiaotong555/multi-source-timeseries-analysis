@@ -1128,7 +1128,7 @@
   "1e5行峰值内存": 849.1,
   "_llm_eval": {
     "available": true,
-    "generated_at": "2026-11-07T11:20:48",
+    "generated_at": "2026-12-05T23:50:54",
     "model": "deepseek-chat",
     "base_url": "https://api.deepseek.com/v1",
     "planner_version": "v1",
@@ -1140,7 +1140,7 @@
       "valid_rate": 1.0,
       "fallback_rate": 0.0,
       "mean_tool_recall": 1.0,
-      "plan_consistency": 0.9688,
+      "plan_consistency": 0.8438,
       "consistency_samples": 32,
       "checks": {
         "合法率>=0.9": true,
@@ -1276,7 +1276,8 @@
           "trend",
           "changepoint",
           "anomaly",
-          "corr"
+          "corr",
+          "extreme"
         ],
         "valid": true,
         "source": "llm",
@@ -1293,7 +1294,7 @@
     "available": true,
     "judged": true,
     "source": "real",
-    "generated_at": "2026-11-04T12:54:11",
+    "generated_at": "2026-12-05T23:33:33",
     "model": "deepseek-chat",
     "planner": "rule",
     "summary": {
@@ -1303,16 +1304,16 @@
       "n_runs": 13,
       "n_succeeded": 13,
       "success_rate": 1.0,
-      "avg_steps": 2.6923,
+      "avg_steps": 2.6154,
       "median_steps": 2,
       "max_steps_observed": 5,
       "terminate_distribution": {
-        "budget_exhausted": 10,
-        "model_finished": 3
+        "budget_exhausted": 8,
+        "model_finished": 5
       },
-      "mean_tool_coverage": 0.5385,
-      "mean_analysis_coverage": 0.6923,
-      "mean_rule_plan_coverage": 0.6923,
+      "mean_tool_coverage": 0.5231,
+      "mean_analysis_coverage": 0.6859,
+      "mean_rule_plan_coverage": 0.6859,
       "min_rule_plan_coverage": 0.5,
       "mean_need_coverage": 1.0,
       "all_needs_covered_rate": 1.0,
@@ -1321,15 +1322,15 @@
       "replay_pool_size": 13,
       "guard_violations_total": 0,
       "guard_violations_per_run": 0.0,
-      "rejects_total": 10,
+      "rejects_total": 8,
       "mean_tool_failure_rate": 0.0,
-      "mean_elapsed_ms": 8980.2,
-      "p90_elapsed_ms": 13300.0,
+      "mean_elapsed_ms": 8350.8,
+      "p90_elapsed_ms": 13099.0,
       "tokens_available_runs": 13,
-      "tokens_total": 56129,
-      "tokens_avg_per_run": 4317.6,
-      "tokens_prompt_total": 53880,
-      "tokens_completion_total": 2249,
+      "tokens_total": 51814,
+      "tokens_avg_per_run": 3985.7,
+      "tokens_prompt_total": 49521,
+      "tokens_completion_total": 2293,
       "checks": {
         "成功率>=0.9": true,
         "需求覆盖率>=0.8": true,
@@ -1353,37 +1354,37 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4223,
+        "elapsed_ms": 4655,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1271,
+          "max_call_tokens": 1270,
           "prompt_tokens": 3182,
-          "completion_tokens": 132,
-          "total_tokens": 3314,
-          "cached_tokens": 1920
+          "completion_tokens": 127,
+          "total_tokens": 3309,
+          "cached_tokens": 2048
         }
       },
       {
         "case": "wx_anomaly",
         "status": "succeeded",
         "steps": 4,
-        "terminate_reason": "budget_exhausted",
+        "terminate_reason": "model_finished",
         "tool_coverage": 0.8,
         "analysis_coverage": 0.9167,
         "rule_plan_coverage": 0.9167,
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 12652,
+        "elapsed_ms": 13099,
         "replay_ok": true,
         "tokens": {
           "calls": 5,
-          "max_call_tokens": 1473,
-          "prompt_tokens": 5743,
-          "completion_tokens": 210,
-          "total_tokens": 5953,
-          "cached_tokens": 2944
+          "max_call_tokens": 1193,
+          "prompt_tokens": 5392,
+          "completion_tokens": 256,
+          "total_tokens": 5648,
+          "cached_tokens": 3072
         }
       },
       {
@@ -1397,15 +1398,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 12128,
+        "elapsed_ms": 10301,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1439,
-          "prompt_tokens": 3356,
-          "completion_tokens": 135,
-          "total_tokens": 3491,
-          "cached_tokens": 1920
+          "max_call_tokens": 1093,
+          "prompt_tokens": 3005,
+          "completion_tokens": 134,
+          "total_tokens": 3139,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1419,15 +1420,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 15323,
+        "elapsed_ms": 11712,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1461,
-          "prompt_tokens": 4884,
-          "completion_tokens": 182,
-          "total_tokens": 5066,
-          "cached_tokens": 2688
+          "max_call_tokens": 1299,
+          "prompt_tokens": 4182,
+          "completion_tokens": 198,
+          "total_tokens": 4380,
+          "cached_tokens": 2816
         }
       },
       {
@@ -1441,37 +1442,37 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 11941,
+        "elapsed_ms": 11310,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1475,
-          "prompt_tokens": 4720,
-          "completion_tokens": 199,
-          "total_tokens": 4919,
-          "cached_tokens": 2688
+          "max_call_tokens": 1312,
+          "prompt_tokens": 4369,
+          "completion_tokens": 212,
+          "total_tokens": 4581,
+          "cached_tokens": 2944
         }
       },
       {
         "case": "wx_change",
         "status": "succeeded",
-        "steps": 3,
+        "steps": 2,
         "terminate_reason": "model_finished",
-        "tool_coverage": 0.6,
-        "analysis_coverage": 0.5833,
-        "rule_plan_coverage": 0.5833,
+        "tool_coverage": 0.4,
+        "analysis_coverage": 0.5,
+        "rule_plan_coverage": 0.5,
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 5454,
+        "elapsed_ms": 5213,
         "replay_ok": true,
         "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1234,
-          "prompt_tokens": 4274,
-          "completion_tokens": 202,
-          "total_tokens": 4476,
-          "cached_tokens": 2688
+          "calls": 3,
+          "max_call_tokens": 1252,
+          "prompt_tokens": 3152,
+          "completion_tokens": 162,
+          "total_tokens": 3314,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1485,15 +1486,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4185,
+        "elapsed_ms": 4228,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1158,
+          "max_call_tokens": 1165,
           "prompt_tokens": 3060,
-          "completion_tokens": 144,
-          "total_tokens": 3204,
-          "cached_tokens": 1920
+          "completion_tokens": 155,
+          "total_tokens": 3215,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1507,15 +1508,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 10858,
+        "elapsed_ms": 11105,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1473,
-          "prompt_tokens": 3390,
-          "completion_tokens": 152,
-          "total_tokens": 3542,
-          "cached_tokens": 1920
+          "max_call_tokens": 1118,
+          "prompt_tokens": 3039,
+          "completion_tokens": 151,
+          "total_tokens": 3190,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1529,15 +1530,15 @@
         "need_coverage": null,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4230,
+        "elapsed_ms": 3837,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1160,
+          "max_call_tokens": 1153,
           "prompt_tokens": 3069,
-          "completion_tokens": 162,
-          "total_tokens": 3231,
-          "cached_tokens": 1920
+          "completion_tokens": 149,
+          "total_tokens": 3218,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1551,37 +1552,37 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 13300,
+        "elapsed_ms": 13262,
         "replay_ok": true,
         "tokens": {
           "calls": 6,
-          "max_call_tokens": 1569,
-          "prompt_tokens": 7484,
-          "completion_tokens": 280,
-          "total_tokens": 7764,
-          "cached_tokens": 4480
+          "max_call_tokens": 1348,
+          "prompt_tokens": 6704,
+          "completion_tokens": 273,
+          "total_tokens": 6977,
+          "cached_tokens": 4608
         }
       },
       {
         "case": "wx_missing",
         "status": "succeeded",
         "steps": 3,
-        "terminate_reason": "budget_exhausted",
+        "terminate_reason": "model_finished",
         "tool_coverage": 0.6,
         "analysis_coverage": 0.5833,
         "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 6104,
+        "elapsed_ms": 4699,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1189,
+          "max_call_tokens": 1206,
           "prompt_tokens": 4293,
-          "completion_tokens": 184,
-          "total_tokens": 4477,
-          "cached_tokens": 2944
+          "completion_tokens": 200,
+          "total_tokens": 4493,
+          "cached_tokens": 3072
         }
       },
       {
@@ -1595,15 +1596,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 11669,
+        "elapsed_ms": 10889,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1441,
-          "prompt_tokens": 3362,
-          "completion_tokens": 132,
-          "total_tokens": 3494,
-          "cached_tokens": 1920
+          "max_call_tokens": 1097,
+          "prompt_tokens": 3011,
+          "completion_tokens": 142,
+          "total_tokens": 3153,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1617,30 +1618,30 @@
         "need_coverage": null,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4676,
+        "elapsed_ms": 4251,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1152,
+          "max_call_tokens": 1154,
           "prompt_tokens": 3063,
-          "completion_tokens": 135,
-          "total_tokens": 3198,
-          "cached_tokens": 1920
+          "completion_tokens": 134,
+          "total_tokens": 3197,
+          "cached_tokens": 2048
         }
       }
     ]
   },
   "Agent成功率": 1.0,
   "Agent需求覆盖率": 1.0,
-  "Agent规则计划覆盖率": 0.6923,
+  "Agent规则计划覆盖率": 0.6859,
   "Agent可重放率": 1.0,
   "Agent工具失败率": 0.0,
-  "Agent平均步数": 2.6923,
+  "Agent平均步数": 2.6154,
   "Agent越界拒绝总数": 0,
   "_conclusion_eval": {
     "available": true,
     "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-09-27-22-32-34\\multi_source_timeseries_analysis\\evals\\conclusion_eval_results.json",
-    "generated_at": "2026-12-05T10:18:08",
+    "generated_at": "2026-12-06T10:13:23",
     "result_root": "artifacts\\t212_compare",
     "source": "existing_results",
     "pipeline": {

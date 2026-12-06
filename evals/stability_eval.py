@@ -128,10 +128,17 @@ def summarize(rows: list[dict[str, Any]], scope: str) -> dict[str, Any]:
         })
     checks = []
     for c in cases:
-        ok_step = c["steps_range"] is not None and c["steps_range"] <= MAX_STEP_RANGE
+        # 判据只管 guided（见文件头第 1 条与 `doc/评估设计.md` 6.7）：
+        # guided 的下界是关键词约束，极差应当 ≤1；free 由模型自选范围，
+        # 跨批次本就会从 3 步摆到 5 步，那是被测对象，不是不合格——
+        # 所以 free 只报极差，不设通过线。此前这里对 free 也套了 ≤1，
+        # 与文档口径不一致，2026-12-05 修正。
+        ok_step = (c["steps_range"] is not None and c["steps_range"] <= MAX_STEP_RANGE) \
+            if scope == "guided" else True
         ok_need = c["need_coverage_min"] in (None, 1.0)
         ok_reason = "scope_unmet" not in c["terminate_reasons"]
         checks.append({"case": c["case"], "steps_range_ok": ok_step,
+                       "steps_range_judged": scope == "guided",
                        "need_coverage_ok": ok_need,
                        "scope_unmet_free": ok_reason,
                        "passed": bool(ok_step and ok_need and ok_reason

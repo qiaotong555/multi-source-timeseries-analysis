@@ -49,6 +49,8 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str]] = [
     ("evals/probe_eval_results.json", (SRC, "evals/probe_eval.py"), "探针"),
     ("evals/conclusion_eval_results.json", (SRC, "evals/conclusion_eval.py"), "结论评估"),
     ("evals/benchmark_results.json", (SRC, "evals/benchmark.py"), "规模与性能"),
+    ("evals/rule_results.json", ("src/mtsa/rules.py", "src/mtsa/scenarios/financial.py",
+                                "evals/rule_eval.py"), "判据命中（按规则 ID）"),
 ]
 
 

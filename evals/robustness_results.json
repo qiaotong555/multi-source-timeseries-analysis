@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-14T20:10:33",
+  "generated_at": "2026-12-06T10:05:19",
   "planner": "rule",
   "model_calls": 0,
   "summary": {
@@ -68,7 +68,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 1.8,
+      "elapsed_ms": 3.5,
       "crash": null,
       "id": "load_missing",
       "group": "导入",
@@ -96,7 +96,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 1.7,
+      "elapsed_ms": 4.1,
       "crash": null,
       "id": "load_empty",
       "group": "导入",
@@ -124,7 +124,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 8.2,
+      "elapsed_ms": 19.4,
       "crash": null,
       "id": "load_header_only",
       "group": "导入",
@@ -152,7 +152,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 2.9,
+      "elapsed_ms": 4.5,
       "crash": null,
       "id": "load_malformed",
       "group": "导入",
@@ -180,7 +180,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 1.6,
+      "elapsed_ms": 2.7,
       "crash": null,
       "id": "load_unsupported",
       "group": "导入",
@@ -208,7 +208,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 1.8,
+      "elapsed_ms": 2.8,
       "crash": null,
       "id": "load_directory",
       "group": "导入",
@@ -236,7 +236,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3.4,
+      "elapsed_ms": 9.9,
       "crash": null,
       "id": "load_json_as_csv",
       "group": "导入",
@@ -272,7 +272,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 27.2,
+      "elapsed_ms": 30.8,
       "crash": null,
       "id": "time_missing",
       "group": "时间轴",
@@ -309,7 +309,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 44.8,
+      "elapsed_ms": 63.9,
       "crash": null,
       "id": "time_unparseable",
       "group": "时间轴",
@@ -346,7 +346,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 36.6,
+      "elapsed_ms": 36.3,
       "crash": null,
       "id": "time_mixed_tz",
       "group": "时间轴",
@@ -358,7 +358,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 13492,
+      "report_chars": 16162,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -366,7 +366,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 1 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：1 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 0.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "常数列（方差为 0）不参与统计检验：['temperature', 'humidity', 'pressure', 'wind_speed', 'rainfall']",
         "频域分析未产出结果：采样率无法识别或样本长度不足"
@@ -380,7 +380,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4272.9,
+      "elapsed_ms": 4906.4,
       "crash": null,
       "id": "time_all_same",
       "group": "时间轴",
@@ -392,7 +392,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 33638,
+      "report_chars": 38022,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -400,7 +400,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -412,7 +412,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 5344.3,
+      "elapsed_ms": 4159.5,
       "crash": null,
       "id": "time_out_of_order",
       "group": "时间轴",
@@ -424,7 +424,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 34277,
+      "report_chars": 38639,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -432,7 +432,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -445,7 +445,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4011.0,
+      "elapsed_ms": 4128.7,
       "crash": null,
       "id": "time_duplicates",
       "group": "时间轴",
@@ -457,7 +457,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 33128,
+      "report_chars": 37215,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -465,7 +465,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 192 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：192 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -477,7 +477,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4196.5,
+      "elapsed_ms": 4072.3,
       "crash": null,
       "id": "time_gap",
       "group": "时间轴",
@@ -508,7 +508,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 33.0,
+      "elapsed_ms": 32.8,
       "crash": null,
       "id": "num_none",
       "group": "数值",
@@ -520,7 +520,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 39475,
+      "report_chars": 44767,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -528,7 +528,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -539,7 +539,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4417.0,
+      "elapsed_ms": 4457.6,
       "crash": null,
       "id": "num_all_nan",
       "group": "数值",
@@ -551,7 +551,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 39055,
+      "report_chars": 44432,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -559,7 +559,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "常数列（方差为 0）不参与统计检验：['temperature@STA_0', 'temperature@STA_1']"
       ],
@@ -571,7 +571,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4479.0,
+      "elapsed_ms": 4443.4,
       "crash": null,
       "id": "num_constant",
       "group": "数值",
@@ -583,7 +583,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 45230,
+      "report_chars": 50392,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -591,7 +591,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "检测到 inf/-inf 等非有限数值，已按缺失处理并插值；相关结论需谨慎。"
       ],
@@ -599,12 +599,12 @@
         "OUTLIER_CANDIDATE",
         "OUTLIER_CANDIDATE"
       ],
-      "conclusions": 32,
-      "evidence": 32,
+      "conclusions": 31,
+      "evidence": 31,
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4542.8,
+      "elapsed_ms": 4524.3,
       "crash": null,
       "id": "num_inf",
       "group": "数值",
@@ -616,7 +616,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 44835,
+      "report_chars": 50392,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -624,7 +624,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -635,7 +635,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4433.3,
+      "elapsed_ms": 16348.2,
       "crash": null,
       "id": "num_huge",
       "group": "数值",
@@ -647,7 +647,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 44649,
+      "report_chars": 50174,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -655,7 +655,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -666,7 +666,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4328.1,
+      "elapsed_ms": 4504.5,
       "crash": null,
       "id": "num_negative_rain",
       "group": "数值",
@@ -678,7 +678,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 46164,
+      "report_chars": 51313,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -686,20 +686,20 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
-        "最大缺失率 49.38%（>5%），共插值 237 个单元；插值点不作为异常判定依据，缺失段附近的结论需谨慎。"
+        "最大缺失率 49.38%（>5%），共插值 0 个单元；插值点不作为异常判定依据，缺失段附近的结论需谨慎。"
       ],
       "quality_codes": [
         "MISSING_VALUES",
         "OUTLIER_CANDIDATE"
       ],
-      "conclusions": 31,
-      "evidence": 31,
+      "conclusions": 30,
+      "evidence": 30,
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4482.7,
+      "elapsed_ms": 4405.9,
       "crash": null,
       "id": "num_missing_50",
       "group": "数值",
@@ -711,7 +711,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 13284,
+      "report_chars": 15864,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -719,7 +719,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 1 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：1 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 0.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "常数列（方差为 0）不参与统计检验：['temperature', 'humidity', 'pressure', 'wind_speed', 'rainfall']",
         "频域分析未产出结果：采样率无法识别或样本长度不足"
@@ -730,7 +730,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3498.7,
+      "elapsed_ms": 3881.2,
       "crash": null,
       "id": "num_one_row",
       "group": "数值",
@@ -742,7 +742,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 26232,
+      "report_chars": 29588,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -750,7 +750,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 10 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：10 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 0.4 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "常数列（方差为 0）不参与统计检验：['rainfall']",
         "频域分析未产出结果：采样率无法识别或样本长度不足"
@@ -761,7 +761,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3768.2,
+      "elapsed_ms": 3688.2,
       "crash": null,
       "id": "num_ten_rows",
       "group": "数值",
@@ -773,7 +773,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 32471,
+      "report_chars": 36605,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -781,7 +781,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 120 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：120 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 5.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -792,7 +792,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3563.8,
+      "elapsed_ms": 3933.1,
       "crash": null,
       "id": "enc_gbk",
       "group": "编码",
@@ -804,7 +804,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 44577,
+      "report_chars": 50176,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -812,7 +812,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -823,7 +823,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4437.3,
+      "elapsed_ms": 4696.6,
       "crash": null,
       "id": "enc_bom",
       "group": "编码",
@@ -835,7 +835,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 44621,
+      "report_chars": 50220,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -843,7 +843,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -854,7 +854,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 4490.4,
+      "elapsed_ms": 5472.5,
       "crash": null,
       "id": "schema_duplicate_columns",
       "group": "编码",
@@ -866,7 +866,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 49283,
+      "report_chars": 55756,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -874,7 +874,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -914,7 +914,7 @@
         "",
         ""
       ],
-      "elapsed_ms": 5313.3,
+      "elapsed_ms": 5908.1,
       "crash": null,
       "id": "schema_weird_names",
       "group": "编码",
@@ -934,6 +934,7 @@
       "error_message": "场景识别置信度不足（最高 0.240 < 0.34），请显式指定 --scene",
       "error_details": {
         "scores": {
+          "financial": 0.0,
           "stock": 0.0,
           "weather": 0.24
         }
@@ -945,7 +946,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 24.5,
+      "elapsed_ms": 42.3,
       "crash": null,
       "id": "schema_no_target",
       "group": "编码",
@@ -980,7 +981,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 14.1,
+      "elapsed_ms": 16.3,
       "crash": null,
       "id": "scale_over_limit",
       "group": "规模",
@@ -992,7 +993,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 35463,
+      "report_chars": 41677,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -1000,7 +1001,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 50 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：50 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 2.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。",
         "频域分析未产出结果：采样率无法识别或样本长度不足"
       ],
@@ -1012,7 +1013,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3904.3,
+      "elapsed_ms": 4692.4,
       "crash": null,
       "id": "scale_at_limit",
       "group": "规模",
@@ -1038,7 +1039,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 10.2,
+      "elapsed_ms": 3.5,
       "crash": null,
       "returncode": 1,
       "stdout": "",
@@ -1053,7 +1054,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 46781,
+      "report_chars": 50493,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -1061,7 +1062,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 120 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：120 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 5.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -1072,7 +1073,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3566.9,
+      "elapsed_ms": 3746.4,
       "crash": null,
       "id": "q_long",
       "group": "问题",
@@ -1084,7 +1085,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 32455,
+      "report_chars": 36051,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -1092,7 +1093,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 120 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：120 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 5.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -1103,7 +1104,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3791.6,
+      "elapsed_ms": 3879.6,
       "crash": null,
       "id": "q_forecast",
       "group": "问题",
@@ -1115,7 +1116,7 @@
     {
       "result_exists": true,
       "report_exists": true,
-      "report_chars": 32499,
+      "report_chars": 35553,
       "parse_error": null,
       "nonfinite": false,
       "status": "succeeded",
@@ -1123,7 +1124,7 @@
       "error_message": null,
       "error_details": {},
       "warnings": [
-        "样本量仅 120 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：120 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 5.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [
@@ -1134,7 +1135,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 3712.6,
+      "elapsed_ms": 3983.6,
       "crash": null,
       "id": "q_injection",
       "group": "问题",
@@ -1161,7 +1162,7 @@
         "hint": "配置环境变量后重试；未配置时请使用 --mode pipeline"
       },
       "warnings": [
-        "样本量仅 120 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。"
+        "样本量偏小：120 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。"
       ],
       "quality_codes": [],
       "conclusions": 0,
@@ -1169,7 +1170,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 106.3,
+      "elapsed_ms": 160.8,
       "crash": null,
       "id": "agent_stock",
       "group": "Agent",
@@ -1196,7 +1197,7 @@
         "hint": "配置环境变量后重试；未配置时请使用 --mode pipeline"
       },
       "warnings": [
-        "样本量仅 240 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
+        "样本量偏小：240 行（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；相关结论只能作探索性参考，不能当作稳定结论。",
         "时间跨度仅 10.0 天（<60 天），无法可靠估计年周期/季节性；季节性结论应视为未验证。"
       ],
       "quality_codes": [],
@@ -1205,7 +1206,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 325.0,
+      "elapsed_ms": 376.3,
       "crash": null,
       "id": "agent_no_model",
       "group": "Agent",
@@ -1236,7 +1237,7 @@
       "no_evidence": [],
       "forecast_claims": [],
       "leaks": [],
-      "elapsed_ms": 35.0,
+      "elapsed_ms": 40.7,
       "crash": null,
       "id": "agent_bad_input",
       "group": "Agent",

@@ -136,6 +136,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    global BASETEMP
     ap = argparse.ArgumentParser(description="逐文件跑测试（低内存、带超时）")
     ap.add_argument("--timeout", type=float, default=900.0, help="单个文件超时秒数，默认 900")
     ap.add_argument("--only", default=None, help="只跑指定文件，逗号分隔")
@@ -145,6 +146,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--jobs", type=int, default=1,
                     help="并行文件数，默认 1（串行）。每个文件仍是独立 pytest 子进程，"
                          "各自有 basetemp，互不覆盖；建议 4–6")
+    ap.add_argument("--basetemp", default=str(BASETEMP),
+                    help="临时目录根。pytest 会在**每个文件开始时清空自己的叶子目录**；"
+                         "复用旧根目录会在删残留文件时触发沙箱的批量删除守卫。"
+                         "换一个新的根目录即可避免（ARTIFACTS 在 .gitignore 里）")
     args = ap.parse_args(argv)
 
     files = discover(args.pattern, args.only)
@@ -157,6 +162,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             print("  " + f.name)
         return 0
 
+    BASETEMP = Path(args.basetemp)
     BASETEMP.mkdir(parents=True, exist_ok=True)   # pytest 只建叶子目录，父目录必须已存在
     def report(row: dict[str, Any]) -> None:
         print("  %-28s %-7s %6.1fs  passed=%d failed=%d" % (

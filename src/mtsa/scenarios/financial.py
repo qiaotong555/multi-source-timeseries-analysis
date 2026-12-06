@@ -50,6 +50,25 @@ ALIASES: dict[str, tuple[str, ...]] = {
 
 REQUIRED = ("revenue", "net_income")
 
+# 比率的优劣方向（W4）。只给会计惯例上方向明确的比率：权益乘数（杠杆高低取决于
+# 行业与周期）、资本开支强度（投入不等于好坏）、各类增速（增速不是优劣本身）
+# 一律不给方向——把中性指标写成「改善/恶化」比不写更糟。
+# 杜邦 ROE 与 ROE 恒等（net_margin × turnover × multiplier = NI/equity），
+# 只作为分解校验字段保留，不重复给方向，否则报告里同一件事会出现两行。
+RATIO_DIRECTION: dict[str, str] = {
+    "fin.gross_margin": "higher_better",
+    "fin.operating_margin": "higher_better",
+    "fin.net_margin": "higher_better",
+    "fin.roe": "higher_better",
+    "fin.roa": "higher_better",
+    "fin.asset_turnover": "higher_better",
+    "fin.ocf_to_net_income": "higher_better",
+    "fin.current_ratio": "higher_better",
+    "fin.debt_to_assets": "lower_better",
+    "fin.accrual_ratio": "lower_better",
+}
+
+
 
 def _lower_map(frame: pd.DataFrame) -> dict[str, str]:
     return {str(c).lower().replace(" ", "_"): str(c) for c in frame.columns}
@@ -137,14 +156,29 @@ class FinancialAdapter(ScenarioAdapter):
         p = plan.parameters
         rows: list[MetricRow] = []
 
-        def add(mid, name, col, value, unit, method, formula, window="TTM", group=None):
+        def add(mid, name, col, value, unit, method, formula, window="TTM", group=None,
+                baseline=None):
             if value is None or (isinstance(value, float) and not math.isfinite(value)):
                 value = None
             else:
                 value = float(value)
+            if baseline is not None and not math.isfinite(float(baseline)):
+                baseline = None
+            # 方向由指标 ID 决定，不靠调用方逐个传：同一比率在任何调用点都该是同一方向。
+            direction = RATIO_DIRECTION.get(mid.split("@", 1)[0])
+            delta = None
+            beats = None
+            if value is not None and baseline is not None and direction:
+                baseline = float(baseline)
+                delta = value - baseline
+                beats = delta > 0 if direction == "higher_better" else delta < 0
             rows.append(MetricRow(metric_id=mid, name=name, column=str(col or ""),
                                   group=group, value=value, unit=unit, window=window,
-                                  method=method, formula=formula))
+                                  method=method, formula=formula,
+                                  baseline=baseline if value is not None else None,
+                                  baseline_note=("上年同期" if (value is not None and baseline is not None) else None),
+                                  direction=direction,
+                                  beats_baseline=beats, baseline_delta=delta))
 
         def per_symbol(base_key: str) -> dict[str, str]:
             base = p.get(base_key)
@@ -185,109 +219,157 @@ class FinancialAdapter(ScenarioAdapter):
             if len(df) < 5:
                 continue
 
-            def ttm(col: str) -> float | None:
-                if col not in df:
-                    return None
-                s = df[col].dropna()
-                return float(s.tail(4).sum()) if len(s) >= 4 else None
+            def _ratios(d: pd.DataFrame) -> dict[str, float | None]:
+                """一套公式算全部比率。传完整 df 得本期，传 `df.iloc[:-4]` 得上年同期。
 
-            def avg(col: str) -> float | None:
-                if col not in df:
-                    return None
-                s = df[col].dropna()
-                return float(s.tail(4).mean()) if len(s) >= 4 else None
+                同比基准必须**重算公式**，不能拿「本期的值减 4 季前的某个分量」——
+                TTM 是滚动窗口，只挪一个分量得到的不是同一口径。
+                """
+                def ttm(col: str) -> float | None:
+                    if col not in d:
+                        return None
+                    s = d[col].dropna()
+                    return float(s.tail(4).sum()) if len(s) >= 4 else None
 
-            def latest(col: str) -> float | None:
-                if col not in df:
-                    return None
-                s = df[col].dropna()
-                return float(s.iloc[-1]) if len(s) else None
+                def avg(col: str) -> float | None:
+                    if col not in d:
+                        return None
+                    s = d[col].dropna()
+                    return float(s.tail(4).mean()) if len(s) >= 4 else None
 
-            def yoy(col: str) -> float | None:
-                if col not in df:
-                    return None
-                s = df[col].dropna()
-                if len(s) < 8:
-                    return None
-                now, before = s.tail(4).sum(), s.tail(8).head(4).sum()
-                return float(now / before - 1.0) if before else None
+                def latest(col: str) -> float | None:
+                    if col not in d:
+                        return None
+                    s = d[col].dropna()
+                    return float(s.iloc[-1]) if len(s) else None
 
-            rev, ni, ocf = ttm("revenue"), ttm("net_income"), ttm("operating_cash_flow")
-            assets, equity = avg("total_assets"), avg("total_equity")
-            gross, op = ttm("gross_profit"), ttm("operating_income")
-            ca, cl = latest("current_assets"), latest("current_liabilities")
-            recv_now, recv_prev = latest("receivables"), None
-            recv_ttm_now = recv_ttm_prev = None
-            if "receivables" in df:
-                s = df["receivables"].dropna()
-                recv_prev = float(s.iloc[-5]) if len(s) >= 5 else None
-                # TTM 均值口径：单季末的应收受账期与季节性影响，可比性差。
-                # 用「最近 4 季均值 / 前 4 季均值」衡量应收的常态水平变化。
-                if len(s) >= 8:
-                    recv_ttm_now = float(s.tail(4).mean())
-                    recv_ttm_prev = float(s.tail(8).head(4).mean())
+                def yoy(col: str) -> float | None:
+                    if col not in d:
+                        return None
+                    s = d[col].dropna()
+                    if len(s) < 8:
+                        return None
+                    now, before = s.tail(4).sum(), s.tail(8).head(4).sum()
+                    return float(now / before - 1.0) if before else None
 
-            def ratio(num, den):
-                return num / den if num is not None and den not in (None, 0) else None
+                rev = ttm("revenue")
+                ni = ttm("net_income")
+                ocf = ttm("operating_cash_flow")
+                assets, equity = avg("total_assets"), avg("total_equity")
+                gross, op = ttm("gross_profit"), ttm("operating_income")
+                ca, cl = latest("current_assets"), latest("current_liabilities")
+                recv_now, recv_prev = latest("receivables"), None
+                recv_ttm_now = recv_ttm_prev = None
+                if "receivables" in d:
+                    s = d["receivables"].dropna()
+                    recv_prev = float(s.iloc[-5]) if len(s) >= 5 else None
+                    # TTM 均值口径：单季末的应收受账期与季节性影响，可比性差。
+                    # 用「最近 4 季均值 / 前 4 季均值」衡量应收的常态水平变化。
+                    if len(s) >= 8:
+                        recv_ttm_now = float(s.tail(4).mean())
+                        recv_ttm_prev = float(s.tail(8).head(4).mean())
 
-            net_margin = ratio(ni, rev)
-            gross_margin = ratio(gross, rev)
-            op_margin = ratio(op, rev)
-            asset_turnover = ratio(rev, assets)
-            equity_mult = ratio(assets, equity)
-            roe = ratio(ni, equity)
-            roa = ratio(ni, assets)
-            current_ratio = ratio(ca, cl)
-            debt_ratio = ratio(latest("total_liabilities"), latest("total_assets"))
-            ocf_ni = ratio(ocf, ni)
-            accrual = ratio((ni - ocf) if (ni is not None and ocf is not None) else None, assets)
-            rev_yoy = yoy("revenue")
-            recv_yoy = (recv_now / recv_prev - 1.0) if (recv_now and recv_prev) else None
-            recv_ttm_yoy = (recv_ttm_now / recv_ttm_prev - 1.0) \
-                if (recv_ttm_now is not None and recv_ttm_prev) else None
-            capex_ratio = ratio(ttm("capex"), rev)
+                def ratio(num, den):
+                    return num / den if num is not None and den not in (None, 0) else None
 
-            add(f"fin.revenue_ttm@{sym}", "营业收入（TTM）", rev_col, rev, "百万美元",
-                "sum_last_4q", "sum(revenue, last 4 quarters)", group=sym)
-            add(f"fin.revenue_yoy@{sym}", "营业收入同比", rev_col, rev_yoy, None,
-                "ttm_yoy", "TTM_revenue / TTM_revenue(t-4) - 1", group=sym)
-            add(f"fin.gross_margin@{sym}", "毛利率", rev_col, gross_margin, None,
-                "ttm_ratio", "TTM_gross_profit / TTM_revenue", group=sym)
-            add(f"fin.operating_margin@{sym}", "营业利润率", rev_col, op_margin, None,
-                "ttm_ratio", "TTM_operating_income / TTM_revenue", group=sym)
-            add(f"fin.net_margin@{sym}", "净利率", rev_col, net_margin, None,
-                "ttm_ratio", "TTM_net_income / TTM_revenue", group=sym)
-            add(f"fin.roe@{sym}", "净资产收益率 ROE", rev_col, roe, None,
-                "ttm_ratio", "TTM_net_income / mean(equity, last 4q)", group=sym)
-            add(f"fin.roa@{sym}", "总资产收益率 ROA", rev_col, roa, None,
-                "ttm_ratio", "TTM_net_income / mean(assets, last 4q)", group=sym)
-            add(f"fin.asset_turnover@{sym}", "总资产周转率", rev_col, asset_turnover, None,
-                "ttm_ratio", "TTM_revenue / mean(assets, last 4q)", group=sym)
-            add(f"fin.equity_multiplier@{sym}", "权益乘数", rev_col, equity_mult, None,
-                "ratio", "mean(assets) / mean(equity)", group=sym)
-            add(f"fin.dupont_roe@{sym}", "杜邦分解 ROE", rev_col,
-                (net_margin * asset_turnover * equity_mult
-                 if None not in (net_margin, asset_turnover, equity_mult) else None),
-                None, "dupont", "net_margin * asset_turnover * equity_multiplier", group=sym)
-            add(f"fin.current_ratio@{sym}", "流动比率", rev_col, current_ratio, None,
-                "ratio", "current_assets / current_liabilities", window="latest", group=sym)
-            add(f"fin.debt_to_assets@{sym}", "资产负债率", rev_col, debt_ratio, None,
-                "ratio", "total_liabilities / total_assets", window="latest", group=sym)
-            add(f"fin.ocf_to_net_income@{sym}", "经营现金流/净利润", rev_col, ocf_ni, None,
-                "ttm_ratio", "TTM_OCF / TTM_net_income", group=sym)
-            add(f"fin.accrual_ratio@{sym}", "应计比率", rev_col, accrual, None,
-                "ttm_ratio", "(TTM_net_income - TTM_OCF) / mean(assets)", group=sym)
-            add(f"fin.receivables_yoy@{sym}", "应收账款同比（单季）", rev_col, recv_yoy, None,
-                "yoy", "receivables / receivables(t-4) - 1", window="latest", group=sym)
-            add(f"fin.receivables_ttm_yoy@{sym}", "应收账款 TTM 同比", rev_col, recv_ttm_yoy, None,
+                net_margin = ratio(ni, rev)
+                gross_margin = ratio(gross, rev)
+                op_margin = ratio(op, rev)
+                asset_turnover = ratio(rev, assets)
+                equity_mult = ratio(assets, equity)
+                roe = ratio(ni, equity)
+                roa = ratio(ni, assets)
+                current_ratio = ratio(ca, cl)
+                debt_ratio = ratio(latest("total_liabilities"), latest("total_assets"))
+                ocf_ni = ratio(ocf, ni)
+                accrual = ratio((ni - ocf) if (ni is not None and ocf is not None) else None,
+                                assets)
+                rev_yoy = yoy("revenue")
+                recv_yoy = (recv_now / recv_prev - 1.0) if (recv_now and recv_prev) else None
+                recv_ttm_yoy = (recv_ttm_now / recv_ttm_prev - 1.0) \
+                    if (recv_ttm_now is not None and recv_ttm_prev) else None
+                capex_ratio = ratio(ttm("capex"), rev)
+                return {
+                    "revenue_ttm": rev, "revenue_yoy": rev_yoy,
+                    "gross_margin": gross_margin, "operating_margin": op_margin,
+                    "net_margin": net_margin, "roe": roe, "roa": roa,
+                    "asset_turnover": asset_turnover, "equity_multiplier": equity_mult,
+                    "dupont_roe": (net_margin * asset_turnover * equity_mult
+                                   if None not in (net_margin, asset_turnover, equity_mult)
+                                   else None),
+                    "current_ratio": current_ratio, "debt_to_assets": debt_ratio,
+                    "ocf_to_net_income": ocf_ni, "accrual_ratio": accrual,
+                    "receivables_yoy": recv_yoy, "receivables_ttm_yoy": recv_ttm_yoy,
+                    "receivables_gap": (recv_ttm_yoy - rev_yoy
+                                        if (recv_ttm_yoy is not None and rev_yoy is not None)
+                                        else None),
+                    "capex_to_revenue": capex_ratio,
+                }
+
+            cur = _ratios(df)
+            # 上年同期：至少要有 8 个季度，才能算出「截至 t−4 季」的 4 季 TTM。
+            # 历史不足时不给基准，也不给 beats——不用上期值或 0 顶替。
+            prev = _ratios(df.iloc[:-4]) if len(df) >= 8 else {}
+
+            add(f"fin.revenue_ttm@{sym}", "营业收入（TTM）", rev_col, cur["revenue_ttm"], "百万美元",
+                "sum_last_4q", "sum(revenue, last 4 quarters)", group=sym,
+                baseline=prev.get("revenue_ttm"))
+            add(f"fin.revenue_yoy@{sym}", "营业收入同比", rev_col, cur["revenue_yoy"], None,
+                "ttm_yoy", "TTM_revenue / TTM_revenue(t-4) - 1", group=sym,
+                baseline=prev.get("revenue_yoy"))
+            add(f"fin.gross_margin@{sym}", "毛利率", rev_col, cur["gross_margin"], None,
+                "ttm_ratio", "TTM_gross_profit / TTM_revenue", group=sym,
+                baseline=prev.get("gross_margin"))
+            add(f"fin.operating_margin@{sym}", "营业利润率", rev_col, cur["operating_margin"], None,
+                "ttm_ratio", "TTM_operating_income / TTM_revenue", group=sym,
+                baseline=prev.get("operating_margin"))
+            add(f"fin.net_margin@{sym}", "净利率", rev_col, cur["net_margin"], None,
+                "ttm_ratio", "TTM_net_income / TTM_revenue", group=sym,
+                baseline=prev.get("net_margin"))
+            add(f"fin.roe@{sym}", "净资产收益率 ROE", rev_col, cur["roe"], None,
+                "ttm_ratio", "TTM_net_income / mean(equity, last 4q)", group=sym,
+                baseline=prev.get("roe"))
+            add(f"fin.roa@{sym}", "总资产收益率 ROA", rev_col, cur["roa"], None,
+                "ttm_ratio", "TTM_net_income / mean(assets, last 4q)", group=sym,
+                baseline=prev.get("roa"))
+            add(f"fin.asset_turnover@{sym}", "总资产周转率", rev_col, cur["asset_turnover"], None,
+                "ttm_ratio", "TTM_revenue / mean(assets, last 4q)", group=sym,
+                baseline=prev.get("asset_turnover"))
+            add(f"fin.equity_multiplier@{sym}", "权益乘数", rev_col, cur["equity_multiplier"], None,
+                "ratio", "mean(assets) / mean(equity)", group=sym,
+                baseline=prev.get("equity_multiplier"))
+            add(f"fin.dupont_roe@{sym}", "杜邦分解 ROE", rev_col, cur["dupont_roe"],
+                None, "dupont", "net_margin * asset_turnover * equity_multiplier", group=sym,
+                baseline=prev.get("dupont_roe"))
+            add(f"fin.current_ratio@{sym}", "流动比率", rev_col, cur["current_ratio"], None,
+                "ratio", "current_assets / current_liabilities", window="latest", group=sym,
+                baseline=prev.get("current_ratio"))
+            add(f"fin.debt_to_assets@{sym}", "资产负债率", rev_col, cur["debt_to_assets"], None,
+                "ratio", "total_liabilities / total_assets", window="latest", group=sym,
+                baseline=prev.get("debt_to_assets"))
+            add(f"fin.ocf_to_net_income@{sym}", "经营现金流/净利润", rev_col,
+                cur["ocf_to_net_income"], None,
+                "ttm_ratio", "TTM_OCF / TTM_net_income", group=sym,
+                baseline=prev.get("ocf_to_net_income"))
+            add(f"fin.accrual_ratio@{sym}", "应计比率", rev_col, cur["accrual_ratio"], None,
+                "ttm_ratio", "(TTM_net_income - TTM_OCF) / mean(assets)", group=sym,
+                baseline=prev.get("accrual_ratio"))
+            add(f"fin.receivables_yoy@{sym}", "应收账款同比（单季）", rev_col,
+                cur["receivables_yoy"], None,
+                "yoy", "receivables / receivables(t-4) - 1", window="latest", group=sym,
+                baseline=prev.get("receivables_yoy"))
+            add(f"fin.receivables_ttm_yoy@{sym}", "应收账款 TTM 同比", rev_col,
+                cur["receivables_ttm_yoy"], None,
                 "ttm_yoy", "mean(receivables, last 4q) / mean(receivables, t-7..t-4) - 1",
-                group=sym)
+                group=sym, baseline=prev.get("receivables_ttm_yoy"))
             add(f"fin.receivables_gap@{sym}", "应收 TTM 增速减收入增速", rev_col,
-                (recv_ttm_yoy - rev_yoy)
-                if (recv_ttm_yoy is not None and rev_yoy is not None) else None,
-                None, "difference", "receivables_ttm_yoy - revenue_yoy", group=sym)
-            add(f"fin.capex_to_revenue@{sym}", "资本开支/收入", rev_col, capex_ratio, None,
-                "ttm_ratio", "TTM_capex / TTM_revenue", group=sym)
+                cur["receivables_gap"], None, "difference",
+                "receivables_ttm_yoy - revenue_yoy", group=sym,
+                baseline=prev.get("receivables_gap"))
+            add(f"fin.capex_to_revenue@{sym}", "资本开支/收入", rev_col,
+                cur["capex_to_revenue"], None,
+                "ttm_ratio", "TTM_capex / TTM_revenue", group=sym,
+                baseline=prev.get("capex_to_revenue"))
         return MetricTable(rows=rows, generated_by="mtsa.scenarios.financial.extra_metrics",
                            code_ref="src/mtsa/scenarios/financial.py::FinancialAdapter.extra_metrics")
 
@@ -443,6 +525,32 @@ class FinancialAdapter(ScenarioAdapter):
                 "src/mtsa/rules.py::FINANCIAL_RULES",
                 "比率按最新季度资产负债表计算，未做表外负债调整",
                 data_refs=hit_refs(debt_hits))
+
+        # 同比（W4）：只统计有优劣方向、且算得出上年同期基准的比率。
+        # 不给方向的比率（权益乘数、资本开支强度、增速类）不参与「改善/恶化」，
+        # 否则等于替读者做了行业判断。
+        base_rows = [r for r in ctx.extra.rows
+                     if getattr(r, "direction", None) and getattr(r, "baseline", None) is not None
+                     and r.value is not None]
+        if base_rows:
+            improved = [r for r in base_rows if r.beats_baseline]
+            worsened = [r for r in base_rows if r.beats_baseline is False]
+            per: dict[str, list[bool]] = {}
+            for r in base_rows:
+                per.setdefault(r.group or "", []).append(bool(r.beats_baseline))
+            worst_co = max(per, key=lambda g: sum(1 for ok in per[g] if not ok)) if per else ""
+            best_co = max(per, key=lambda g: sum(1 for ok in per[g] if ok)) if per else ""
+            text = (f"与上年同期相比，{len(base_rows)} 项「公司×比率」组合中 "
+                    f"{len(improved)} 项改善、{len(worsened)} 项恶化")
+            if multi and per:
+                text += (f"；恶化最多的是 {worst_co}（{sum(1 for ok in per[worst_co] if not ok)}"
+                         f"/{len(per[worst_co])} 项），改善最多的是 {best_co}"
+                         f"（{sum(1 for ok in per[best_co] if ok)}/{len(per[best_co])} 项）")
+            text += "。"
+            add("同比", text, [r.metric_id for r in base_rows], [],
+                "src/mtsa/scenarios/financial.py::extra_metrics",
+                "基准为上年同期重算值，不是行业中位数；改善/恶化只表示方向，不表示幅度显著",
+                data_refs=[])
 
         # 红旗 = 所有高优先级判据的命中，不再单独写死「应收」一条。
         high = [h for h in hits if h.severity == "high"]

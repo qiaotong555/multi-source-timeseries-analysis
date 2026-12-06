@@ -243,6 +243,14 @@ class MetricRow(MtsaModel):
     window: Optional[str] = None
     method: str
     formula: str
+    # 同比基准（W4）。只有财务比率填这组字段，其余场景保持 None。
+    # 基准是**同一公式用截至 t−4 季的数据重算**，不是行业中位数——
+    # 本项目没有同业数据，写成「行业对比」是假话。
+    baseline: Optional[float] = None
+    baseline_note: Optional[str] = None
+    direction: Optional[str] = None          # higher_better / lower_better
+    beats_baseline: Optional[bool] = None    # 仅表示方向，不表示幅度显著
+    baseline_delta: Optional[float] = None   # value − baseline，单位与 value 相同
 
 
 class MetricTable(MtsaModel):

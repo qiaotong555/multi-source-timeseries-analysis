@@ -290,6 +290,52 @@ def _append_rule_hits(lines: list[str], ctx: ScenarioContext) -> None:
     lines.append("")
 
 
+def _append_ratio_baseline(lines: list[str], scenario) -> None:
+    """比率同比表（W4）：指标为行、公司为列，只列有优劣方向的比率。
+
+    单元格写「改善 +0.0121」而不是只写数字：资产负债率与应计比率是低者优，
+    只给正负号会被读反。基准与 `scenario_metrics` 行里的 `baseline` 同源，
+    不在这里重算。
+    """
+    rows = [r for r in scenario if getattr(r, "direction", None)
+            and getattr(r, "baseline", None) is not None]
+    if not rows:
+        return
+    # 指标顺序按 `scenario_metrics` 的原始顺序，读起来与上一张表一致。
+    order: list[str] = []
+    for r in rows:
+        base = r.metric_id.split("@", 1)[0]
+        if base not in order:
+            order.append(base)
+    entities: list[str] = []
+    for r in rows:
+        if (r.group or "") not in entities:
+            entities.append(r.group or "—")
+    cell: dict[tuple[str, str], str] = {}
+    for r in rows:
+        base = r.metric_id.split("@", 1)[0]
+        verdict = "改善" if r.beats_baseline else "恶化"
+        delta = r.baseline_delta
+        cell[(base, r.group or "—")] = f"{verdict} {delta:+.4f}" if delta is not None else verdict
+    name_of = {r.metric_id.split("@", 1)[0]: r.name for r in rows}
+    body = [[f"{name_of[b]}（{b}）"] + [cell.get((b, e), "—") for e in entities]
+            for b in order]
+    lines.append("### 比率同比（基准＝上年同期）")
+    lines.append("")
+    lines.append(_md_table(["指标"] + entities, body))
+    lines.append("")
+    improved = sum(1 for r in rows if r.beats_baseline)
+    lines.append(f"有方向的 {len(rows)} 项比率中，{improved} 项较上年同期改善、"
+                 f"{len(rows) - improved} 项恶化。")
+    lines.append("")
+    lines.append("> 基准是**同一公式用截至上年同期的数据重算**，不是行业中位数——"
+                 "本项目没有同业数据。改善/恶化只表示方向（利润率、ROE、周转、现金覆盖"
+                 "高者优；资产负债率、应计比率低者优），**不表示幅度显著**；"
+                 "未给方向的比率（权益乘数、资本开支强度、增速类）不参与判定，"
+                 "其基准值见 `scenario_metrics.csv` 的 `baseline` 列。")
+    lines.append("")
+
+
 def render_report(
     ctx: ScenarioContext,
     artifacts: list[Artifact],
@@ -515,6 +561,7 @@ def render_report(
                 lines.append("> 财务比率为小数（`0.2760` = 27.60%）；金额单位为百万美元。"
                              "比率不做展示换算，以保证与 `scenario_metrics.csv` 一致。")
                 lines.append("")
+                _append_ratio_baseline(lines, scenario)
             budget -= len(shown)
         # 只剩不到 30 行就不放通用指标了：只列某家公司前 11 行均值/标准差，
         # 既不成体系，又会让人以为「通用指标只有这些」。
@@ -984,7 +1031,11 @@ def write_clean_csv(ctx: ScenarioContext, outdir: str) -> Artifact:
 
 
 METRIC_CSV_FIELDS = ["metric_id", "name", "column", "group", "value", "unit",
-                      "window", "method", "formula"]
+                      "window", "method", "formula",
+                      # W4：同比基准五个字段。追加在末尾，旧列顺序不变；
+                      # 非财务场景这几列为空。
+                      "baseline", "baseline_note", "direction", "beats_baseline",
+                      "baseline_delta"]
 
 
 def _write_metric_table(rows, outdir: str, filename: str, artifact_id: str,

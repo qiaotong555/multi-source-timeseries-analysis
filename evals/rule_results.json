@@ -1,0 +1,499 @@
+{
+  "generated_at": "2026-12-05T22:35:04",
+  "registry_version": "1.0",
+  "datasets": [
+    {
+      "name": "av",
+      "file": "financial_av_v1.csv",
+      "entities": 6,
+      "metric_rows": 108,
+      "hits": 4,
+      "skipped": []
+    },
+    {
+      "name": "synthetic",
+      "file": "financial_us_v1.csv",
+      "entities": 6,
+      "metric_rows": 108,
+      "hits": 4,
+      "skipped": []
+    }
+  ],
+  "totals": {
+    "rules_enabled": 8,
+    "rules_disabled": 4,
+    "hits": 8,
+    "hit_rules": 5
+  },
+  "rules": [
+    {
+      "rule_id": "FIN-R001",
+      "name": "应收 TTM 增速显著高于收入增速",
+      "severity": "high",
+      "category": "红旗",
+      "version": "1.1",
+      "fingerprint": "7caf39c06f93",
+      "op": "gt",
+      "threshold": 0.2,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 1,
+      "hit_entities": [
+        "WMT"
+      ],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "WMT"
+          ]
+        }
+      },
+      "closest_miss": {
+        "dataset": "av",
+        "entity": "NVDA",
+        "value": 0.1651336459397139,
+        "threshold": 0.2,
+        "distance": 0.0348663540602861,
+        "side": "低于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R002",
+      "name": "经营现金流对净利润的覆盖偏弱",
+      "severity": "high",
+      "category": "红旗",
+      "version": "1.0",
+      "fingerprint": "2af69a5886b6",
+      "op": "lt",
+      "threshold": 0.8,
+      "unit": "ratio",
+      "evaluated": 12,
+      "hit": 2,
+      "hit_entities": [
+        "NVDA",
+        "XOM"
+      ],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "NVDA"
+          ]
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "XOM"
+          ]
+        }
+      },
+      "closest_miss": {
+        "dataset": "synthetic",
+        "entity": "NVDA",
+        "value": 1.010594441695922,
+        "threshold": 0.8,
+        "distance": 0.210594441695922,
+        "side": "高于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R003",
+      "name": "净利润为负",
+      "severity": "high",
+      "category": "红旗",
+      "version": "1.0",
+      "fingerprint": "a035d6733cb7",
+      "op": "lt",
+      "threshold": 0.0,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 0,
+      "hit_entities": [],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        }
+      },
+      "closest_miss": {
+        "dataset": "synthetic",
+        "entity": "WMT",
+        "value": 0.02582830712210116,
+        "threshold": 0.0,
+        "distance": 0.02582830712210116,
+        "side": "高于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R004",
+      "name": "资产负债率偏高",
+      "severity": "medium",
+      "category": "偿债能力",
+      "version": "1.0",
+      "fingerprint": "ba0347cad356",
+      "op": "gt",
+      "threshold": 0.8,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 0,
+      "hit_entities": [],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        }
+      },
+      "closest_miss": {
+        "dataset": "av",
+        "entity": "AAPL",
+        "value": 0.7229179232130675,
+        "threshold": 0.8,
+        "distance": 0.07708207678693257,
+        "side": "低于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R005",
+      "name": "流动比率低于 1",
+      "severity": "medium",
+      "category": "偿债能力",
+      "version": "1.0",
+      "fingerprint": "3d8764d3dad0",
+      "op": "lt",
+      "threshold": 1.0,
+      "unit": "ratio",
+      "evaluated": 12,
+      "hit": 2,
+      "hit_entities": [
+        "WMT"
+      ],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "WMT"
+          ]
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "WMT"
+          ]
+        }
+      },
+      "closest_miss": {
+        "dataset": "synthetic",
+        "entity": "KO",
+        "value": 1.0,
+        "threshold": 1.0,
+        "distance": 0.0,
+        "side": "高于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R006",
+      "name": "应计比率偏高",
+      "severity": "medium",
+      "category": "盈利质量",
+      "version": "1.0",
+      "fingerprint": "c4cfc931a7ce",
+      "op": "gt",
+      "threshold": 0.1,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 2,
+      "hit_entities": [
+        "NVDA",
+        "XOM"
+      ],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "NVDA"
+          ]
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "XOM"
+          ]
+        }
+      },
+      "closest_miss": {
+        "dataset": "synthetic",
+        "entity": "NVDA",
+        "value": -0.007019179757296223,
+        "threshold": 0.1,
+        "distance": 0.10701917975729623,
+        "side": "低于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R007",
+      "name": "营业收入显著收缩",
+      "severity": "medium",
+      "category": "成长性",
+      "version": "1.0",
+      "fingerprint": "78001238827b",
+      "op": "lt",
+      "threshold": -0.1,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 0,
+      "hit_entities": [],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        }
+      },
+      "closest_miss": {
+        "dataset": "synthetic",
+        "entity": "XOM",
+        "value": 0.011025578203098574,
+        "threshold": -0.1,
+        "distance": 0.11102557820309858,
+        "side": "高于阈值"
+      }
+    },
+    {
+      "rule_id": "FIN-R008",
+      "name": "资本开支强度高",
+      "severity": "info",
+      "category": "提示",
+      "version": "1.0",
+      "fingerprint": "b7603544bc54",
+      "op": "gt",
+      "threshold": 0.15,
+      "unit": "pct",
+      "evaluated": 12,
+      "hit": 1,
+      "hit_entities": [
+        "MSFT"
+      ],
+      "by_dataset": {
+        "av": {
+          "evaluated": 6,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "MSFT"
+          ]
+        },
+        "synthetic": {
+          "evaluated": 6,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        }
+      },
+      "closest_miss": {
+        "dataset": "av",
+        "entity": "XOM",
+        "value": 0.07115590677739084,
+        "threshold": 0.15,
+        "distance": 0.07884409322260916,
+        "side": "低于阈值"
+      }
+    }
+  ],
+  "zero_hit_rules": [
+    "FIN-R003",
+    "FIN-R004",
+    "FIN-R007"
+  ],
+  "disabled": [
+    {
+      "rule_id": "FIN-X001",
+      "name": "存货周转天数上升",
+      "reason": "需要连续 8 季的营业成本与平均存货，且行业差异极大；本场景未做行业分组，阈值无法设定"
+    },
+    {
+      "rule_id": "FIN-X002",
+      "name": "应收账款周转天数超过 90 天",
+      "reason": "与 X001 同因：行业账期差异大；且应收含票据与关联方时口径不一"
+    },
+    {
+      "rule_id": "FIN-X003",
+      "name": "审计意见为非标",
+      "reason": "Alpha Vantage 的三张表不含审计意见字段；接 XBRL 原文前无法判定"
+    },
+    {
+      "rule_id": "FIN-X004",
+      "name": "商誉占净资产比例过高",
+      "reason": "数据源不单独提供商誉；合成夹具也没有该字段"
+    }
+  ],
+  "checks": {
+    "R1 每条规则都有可评估的指标": true,
+    "R2 没有规则被跳过": true,
+    "R3 合成数据的注入红旗命中": true,
+    "R4 命中可由落盘指标二次复算": true,
+    "R5 逐规则命中数之和等于总命中数": true
+  },
+  "problems": {
+    "missing_metric": [],
+    "skipped": [],
+    "required_hit_missing": [],
+    "recompute": []
+  },
+  "passed": true
+}

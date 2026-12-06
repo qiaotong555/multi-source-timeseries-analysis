@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-07T11:20:48",
+  "generated_at": "2026-12-05T23:50:54",
   "model": "deepseek-chat",
   "base_url": "https://api.deepseek.com/v1",
   "planner_version": "v1",
@@ -26,7 +26,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.73,
+      "elapsed_s": 0.68,
       "repeat_selected": [
         [
           "trend",
@@ -109,7 +109,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.21,
+      "elapsed_s": 0.77,
       "repeat_selected": [
         [
           "anomaly",
@@ -184,7 +184,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.86
+      "elapsed_s": 1.24
     },
     {
       "id": "wx_stationary",
@@ -203,7 +203,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.37
+      "elapsed_s": 1.46
     },
     {
       "id": "st_trend",
@@ -224,31 +224,19 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.07,
+      "elapsed_s": 1.15,
       "repeat_selected": [
         [
           "trend",
           "extreme",
           "changepoint",
-          "anomaly"
+          "autocorr"
         ],
         [
           "trend",
           "extreme",
           "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
+          "autocorr"
         ],
         [
           "trend",
@@ -273,6 +261,18 @@
           "extreme",
           "changepoint",
           "autocorr"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "autocorr"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "autocorr"
         ]
       ],
       "repeat_source": [
@@ -286,13 +286,13 @@
         "llm"
       ],
       "consistent_runs": [
+        false,
+        false,
         true,
         true,
         true,
-        true,
-        true,
-        true,
-        true,
+        false,
+        false,
         false
       ],
       "consistent": false
@@ -315,7 +315,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.09,
+      "elapsed_s": 1.4,
       "repeat_selected": [
         [
           "anomaly",
@@ -390,7 +390,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.26
+      "elapsed_s": 0.6
     },
     {
       "id": "wx_open",
@@ -409,7 +409,7 @@
       "error": null,
       "tool_recall": null,
       "missing": [],
-      "elapsed_s": 0.91
+      "elapsed_s": 0.97
     },
     {
       "id": "st_open",
@@ -421,14 +421,15 @@
         "trend",
         "changepoint",
         "anomaly",
-        "corr"
+        "corr",
+        "extreme"
       ],
       "source": "llm",
       "valid": true,
       "error": null,
       "tool_recall": null,
       "missing": [],
-      "elapsed_s": 1.27
+      "elapsed_s": 1.17
     }
   ],
   "summary": {
@@ -438,7 +439,7 @@
     "valid_rate": 1.0,
     "fallback_rate": 0.0,
     "mean_tool_recall": 1.0,
-    "plan_consistency": 0.9688,
+    "plan_consistency": 0.8438,
     "consistency_samples": 32,
     "checks": {
       "合法率>=0.9": true,
