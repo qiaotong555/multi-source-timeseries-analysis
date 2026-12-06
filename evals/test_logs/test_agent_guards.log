@@ -1,5 +1,5 @@
 # test_agent_guards
-# status=PASS exit=0 duration=6.13s passed=9 failed=0 errors=0
+# status=PASS exit=0 duration=3.56s passed=9 failed=0 errors=0
 .........                                                                [100%]
-9 passed in 3.56s
+9 passed in 1.52s
 

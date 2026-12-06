@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-05T22:35:04",
+  "generated_at": "2026-12-06T10:37:38",
   "registry_version": "1.0",
   "datasets": [
     {
       "name": "av",
       "file": "financial_av_v1.csv",
       "entities": 6,
-      "metric_rows": 108,
+      "metric_rows": 162,
       "hits": 4,
       "skipped": []
     },
@@ -14,7 +14,7 @@
       "name": "synthetic",
       "file": "financial_us_v1.csv",
       "entities": 6,
-      "metric_rows": 108,
+      "metric_rows": 162,
       "hits": 4,
       "skipped": []
     }

@@ -336,6 +336,64 @@ def _append_ratio_baseline(lines: list[str], scenario) -> None:
     lines.append("")
 
 
+def _append_attribution(lines: list[str], scenario) -> None:
+    """ROE 与净利润的变化归因（W5）。只读已落盘指标，不在报告里重算效应。
+
+    两张表分开是因为单位不同：ROE 的效应是小数，净利润的效应是百万美元。
+    残差列单独给出，读者不必相信「合计等于变化」，可以自己看它是不是 0。
+    """
+    def by_suffix(prefix):
+        return {r.group: r for r in scenario
+                if str(r.metric_id).startswith(prefix) and r.value is not None}
+
+    roe_delta = by_suffix("fin.roe_delta@")
+    roe = {k: by_suffix(f"fin.roe_attr_{k}@") for k in ("margin", "turnover", "leverage")}
+    roe_res = by_suffix("fin.roe_attr_residual@")
+    ni_delta = by_suffix("fin.ni_delta@")
+    ni = {k: by_suffix(f"fin.ni_attr_{k}@") for k in ("revenue", "margin")}
+    ni_res = by_suffix("fin.ni_attr_residual@")
+    if not roe_delta and not ni_delta:
+        return
+
+    labels = {"margin": "净利率", "turnover": "周转", "leverage": "杠杆"}
+    lines.append("### 变化归因（同比）")
+    lines.append("")
+
+    roe_ents = [g for g in roe_delta if all(g in roe[k] for k in labels)]
+    if roe_ents:
+        body = []
+        for g in roe_ents:
+            eff = {k: roe[k][g].value for k in labels}
+            dom = max(eff, key=lambda k: abs(eff[k]))
+            body.append([g or "—", f"{roe_delta[g].value:+.4f}",
+                         f"{eff['margin']:+.4f}", f"{eff['turnover']:+.4f}",
+                         f"{eff['leverage']:+.4f}",
+                         f"{roe_res[g].value:.1e}" if g in roe_res else "—",
+                         labels[dom]])
+        lines.append(_md_table(["公司", "ROE 变化", "净利率效应", "周转效应",
+                                "杠杆效应", "残差", "主导项"], body))
+        lines.append("")
+
+    ni_ents = [g for g in ni_delta if all(g in ni[k] for k in ("revenue", "margin"))]
+    if ni_ents:
+        body = []
+        for g in ni_ents:
+            body.append([g or "—", f"{ni_delta[g].value:+,.0f}",
+                         f"{ni['revenue'][g].value:+,.0f}",
+                         f"{ni['margin'][g].value:+,.0f}",
+                         f"{ni_res[g].value:.1e}" if g in ni_res else "—"])
+        lines.append(_md_table(["公司", "净利润变化", "收入效应", "净利率效应",
+                                "残差"], body))
+        lines.append("")
+
+    if roe_ents or ni_ents:
+        lines.append("> 归因是**恒等分解，不是因果**：它回答「变化由哪几项算术上组成」，"
+                     "不回答「为什么」。顺序固定为 ROE 的「净利率→周转→杠杆」与净利润的"
+                     "「收入→净利率」；换顺序各项数值会变、合计不变。残差为 0 说明分解没有漏项。"
+                     "ROE 效应为小数，净利润效应单位为百万美元；净资产为负时杠杆效应无经济含义。")
+        lines.append("")
+
+
 def render_report(
     ctx: ScenarioContext,
     artifacts: list[Artifact],
@@ -562,6 +620,7 @@ def render_report(
                              "比率不做展示换算，以保证与 `scenario_metrics.csv` 一致。")
                 lines.append("")
                 _append_ratio_baseline(lines, scenario)
+                _append_attribution(lines, scenario)
             budget -= len(shown)
         # 只剩不到 30 行就不放通用指标了：只列某家公司前 11 行均值/标准差，
         # 既不成体系，又会让人以为「通用指标只有这些」。

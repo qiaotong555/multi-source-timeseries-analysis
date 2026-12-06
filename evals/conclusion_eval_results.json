@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T10:13:23",
+  "generated_at": "2026-12-06T10:51:58",
   "source": "existing_results",
   "result_root": "artifacts\\t212_compare",
   "labels": {
@@ -735,22 +735,43 @@
       ],
       "executed_tools": [
         "compute_metrics",
+        "detect_anomalies",
         "detect_change_points"
       ],
-      "conclusion_count": 35,
+      "conclusion_count": 41,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
         "季节性": 10,
         "相关性": 3,
         "滞后关系": 1,
-        "变化点": 1
+        "异常检测": 3,
+        "变化点": 1,
+        "极端值": 3
       },
       "anomaly": {
-        "state": "not_run",
-        "point": null,
-        "event": null,
-        "reason": "detect_anomalies 未执行，不能把未看当成没异常"
+        "state": "scored",
+        "point": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "event": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "detected_events": 35
       },
       "changepoint": {
         "state": "scored",
@@ -2692,42 +2713,21 @@
       ],
       "executed_tools": [
         "compute_metrics",
-        "run_stat_tests",
-        "detect_anomalies"
+        "run_stat_tests"
       ],
-      "conclusion_count": 40,
+      "conclusion_count": 34,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
         "季节性": 10,
         "相关性": 3,
-        "滞后关系": 1,
-        "异常检测": 3,
-        "极端值": 3
+        "滞后关系": 1
       },
       "anomaly": {
-        "state": "scored",
-        "point": {
-          "tp": 18,
-          "fp": 17,
-          "fn": 0,
-          "detected": 35,
-          "truth": 18,
-          "precision": 0.5143,
-          "recall": 1.0,
-          "f1": 0.6793
-        },
-        "event": {
-          "tp": 18,
-          "fp": 17,
-          "fn": 0,
-          "detected": 35,
-          "truth": 18,
-          "precision": 0.5143,
-          "recall": 1.0,
-          "f1": 0.6793
-        },
-        "detected_events": 35
+        "state": "not_run",
+        "point": null,
+        "event": null,
+        "reason": "detect_anomalies 未执行，不能把未看当成没异常"
       },
       "changepoint": {
         "state": "not_run",
@@ -4212,12 +4212,14 @@
       ],
       "executed_tools": [
         "compute_metrics",
+        "analyze_spectrum",
         "run_stat_tests"
       ],
-      "conclusion_count": 34,
+      "conclusion_count": 44,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
+        "周期": 10,
         "季节性": 10,
         "相关性": 3,
         "滞后关系": 1

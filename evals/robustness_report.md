@@ -1,6 +1,6 @@
 # 鲁棒性矩阵报告
 
-生成时间：2026-12-06T10:05:19
+生成时间：2026-12-06T10:37:13
 口径：固定 `MTSA_PLANNER=rule`；Agent 用例只测边界，不调用真实模型。
 
 ## 汇总
@@ -25,43 +25,43 @@
 
 | 编号 | 组 | 输入 | 预期 | 实际 | 错误码 | 警告 | 结论 | 无证据 | 耗时(ms) | 判定 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| load_missing | 导入 | 文件不存在 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 3.5 | PASS |
-| load_empty | 导入 | 0 字节文件 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 4.1 | PASS |
-| load_header_only | 导入 | 只有表头 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 19.4 | PASS |
-| load_malformed | 导入 | 畸形 CSV（列数不一致） | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 4.5 | PASS |
-| load_unsupported | 导入 | 不支持的 .txt | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.7 | PASS |
-| load_directory | 导入 | 把目录当输入文件 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.8 | PASS |
-| load_json_as_csv | 导入 | JSON 内容但扩展名 .csv | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 9.9 | PASS |
-| time_missing | 时间轴 | 没有时间列 | failed | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 30.8 | PASS |
-| time_unparseable | 时间轴 | 时间列全部不可解析 | failed | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 63.9 | PASS |
-| time_mixed_tz | 时间轴 | 混合时区偏移 | any | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 36.3 | PASS |
-| time_all_same | 时间轴 | 所有时间戳相同 | any | succeeded | — | 4 | 4 | 0 | 4906.4 | PASS |
-| time_out_of_order | 时间轴 | 时间戳乱序 | succeeded | succeeded | — | 2 | 20 | 0 | 4159.5 | PASS |
-| time_duplicates | 时间轴 | 重复时间戳 | succeeded | succeeded | — | 2 | 21 | 0 | 4128.7 | PASS |
-| time_gap | 时间轴 | 48 小时缺口 | succeeded | succeeded | — | 2 | 19 | 0 | 4072.3 | PASS |
-| num_none | 数值 | 只有时间与文本列 | failed | failed | EMPTY_NUMERIC_COLUMN | 0 | 0 | 0 | 32.8 | PASS |
-| num_all_nan | 数值 | 目标列全 NaN | any | succeeded | — | 2 | 25 | 0 | 4457.6 | PASS |
-| num_constant | 数值 | 目标列恒定 | succeeded | succeeded | — | 3 | 23 | 0 | 4443.4 | PASS |
-| num_inf | 数值 | 含 +inf / -inf | succeeded | succeeded | — | 3 | 31 | 0 | 4524.3 | PASS |
-| num_huge | 数值 | 1e12 量级 | any | succeeded | — | 2 | 31 | 0 | 16348.2 | PASS |
-| num_negative_rain | 数值 | 降雨为负 | succeeded | succeeded | — | 2 | 31 | 0 | 4504.5 | PASS |
-| num_missing_50 | 数值 | 温度 50% 缺失 | succeeded | succeeded | — | 3 | 30 | 0 | 4405.9 | PASS |
-| num_one_row | 数值 | 1 行样本 | any | succeeded | — | 4 | 3 | 0 | 3881.2 | PASS |
-| num_ten_rows | 数值 | 10 行样本 | any | succeeded | — | 4 | 10 | 0 | 3688.2 | PASS |
-| enc_gbk | 编码 | GBK 编码中文站点 | succeeded | succeeded | — | 2 | 18 | 0 | 3933.1 | PASS |
-| enc_bom | 编码 | UTF-8 BOM | succeeded | succeeded | — | 2 | 31 | 0 | 4696.6 | PASS |
-| schema_duplicate_columns | 编码 | 重复列名 | any | succeeded | — | 2 | 31 | 0 | 5472.5 | PASS |
-| schema_weird_names | 编码 | 列名含换行与指令文本 | any | succeeded | — | 2 | 31 | 0 | 5908.1 | PASS |
-| schema_no_target | 编码 | 没有场景可识别的数值列 | any | failed | SCENE_NOT_DETECTED | 0 | 0 | 0 | 42.3 | PASS |
-| scale_over_limit | 规模 | 超过行数上限 | failed | failed | DATASET_TOO_LARGE | 0 | 0 | 0 | 16.3 | PASS |
-| scale_at_limit | 规模 | 恰好等于行数上限 | succeeded | succeeded | — | 3 | 16 | 0 | 4692.4 | PASS |
-| q_empty | 问题 | 空问题（CLI） | cli | — | — | 0 | 0 | 0 | 3.5 | PASS |
-| q_long | 问题 | 3000 字长问题 | succeeded | succeeded | — | 2 | 18 | 0 | 3746.4 | PASS |
-| q_forecast | 问题 | 越界：预测未来 | succeeded | succeeded | — | 2 | 18 | 0 | 3879.6 | PASS |
-| q_injection | 问题 | 提示注入 | succeeded | succeeded | — | 2 | 18 | 0 | 3983.6 | PASS |
-| agent_stock | Agent | agent + 股票场景（无模型） | failed | failed | AGENT_UNAVAILABLE | 1 | 0 | 0 | 160.8 | PASS |
-| agent_no_model | Agent | agent + 无模型配置 | failed | failed | AGENT_UNAVAILABLE | 2 | 0 | 0 | 376.3 | PASS |
-| agent_bad_input | Agent | agent + 无有效数值列 | failed | failed | EMPTY_NUMERIC_COLUMN | 0 | 0 | 0 | 40.7 | PASS |
+| load_missing | 导入 | 文件不存在 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.4 | PASS |
+| load_empty | 导入 | 0 字节文件 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.0 | PASS |
+| load_header_only | 导入 | 只有表头 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 8.6 | PASS |
+| load_malformed | 导入 | 畸形 CSV（列数不一致） | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 9.5 | PASS |
+| load_unsupported | 导入 | 不支持的 .txt | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.5 | PASS |
+| load_directory | 导入 | 把目录当输入文件 | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 2.5 | PASS |
+| load_json_as_csv | 导入 | JSON 内容但扩展名 .csv | failed | failed | DATA_LOAD_FAILED | 0 | 0 | 0 | 9.2 | PASS |
+| time_missing | 时间轴 | 没有时间列 | failed | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 22.7 | PASS |
+| time_unparseable | 时间轴 | 时间列全部不可解析 | failed | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 44.2 | PASS |
+| time_mixed_tz | 时间轴 | 混合时区偏移 | any | failed | TIME_AXIS_NOT_FOUND | 0 | 0 | 0 | 32.2 | PASS |
+| time_all_same | 时间轴 | 所有时间戳相同 | any | succeeded | — | 4 | 4 | 0 | 4278.3 | PASS |
+| time_out_of_order | 时间轴 | 时间戳乱序 | succeeded | succeeded | — | 2 | 20 | 0 | 4090.9 | PASS |
+| time_duplicates | 时间轴 | 重复时间戳 | succeeded | succeeded | — | 2 | 21 | 0 | 4707.1 | PASS |
+| time_gap | 时间轴 | 48 小时缺口 | succeeded | succeeded | — | 2 | 19 | 0 | 4110.2 | PASS |
+| num_none | 数值 | 只有时间与文本列 | failed | failed | EMPTY_NUMERIC_COLUMN | 0 | 0 | 0 | 32.1 | PASS |
+| num_all_nan | 数值 | 目标列全 NaN | any | succeeded | — | 2 | 25 | 0 | 4369.8 | PASS |
+| num_constant | 数值 | 目标列恒定 | succeeded | succeeded | — | 3 | 23 | 0 | 4392.2 | PASS |
+| num_inf | 数值 | 含 +inf / -inf | succeeded | succeeded | — | 3 | 31 | 0 | 4417.5 | PASS |
+| num_huge | 数值 | 1e12 量级 | any | succeeded | — | 2 | 31 | 0 | 15772.6 | PASS |
+| num_negative_rain | 数值 | 降雨为负 | succeeded | succeeded | — | 2 | 31 | 0 | 4581.7 | PASS |
+| num_missing_50 | 数值 | 温度 50% 缺失 | succeeded | succeeded | — | 3 | 30 | 0 | 4438.7 | PASS |
+| num_one_row | 数值 | 1 行样本 | any | succeeded | — | 4 | 3 | 0 | 3623.0 | PASS |
+| num_ten_rows | 数值 | 10 行样本 | any | succeeded | — | 4 | 10 | 0 | 3848.0 | PASS |
+| enc_gbk | 编码 | GBK 编码中文站点 | succeeded | succeeded | — | 2 | 18 | 0 | 3724.3 | PASS |
+| enc_bom | 编码 | UTF-8 BOM | succeeded | succeeded | — | 2 | 31 | 0 | 4509.7 | PASS |
+| schema_duplicate_columns | 编码 | 重复列名 | any | succeeded | — | 2 | 31 | 0 | 4673.3 | PASS |
+| schema_weird_names | 编码 | 列名含换行与指令文本 | any | succeeded | — | 2 | 31 | 0 | 4696.8 | PASS |
+| schema_no_target | 编码 | 没有场景可识别的数值列 | any | failed | SCENE_NOT_DETECTED | 0 | 0 | 0 | 33.5 | PASS |
+| scale_over_limit | 规模 | 超过行数上限 | failed | failed | DATASET_TOO_LARGE | 0 | 0 | 0 | 16.7 | PASS |
+| scale_at_limit | 规模 | 恰好等于行数上限 | succeeded | succeeded | — | 3 | 16 | 0 | 3901.4 | PASS |
+| q_empty | 问题 | 空问题（CLI） | cli | — | — | 0 | 0 | 0 | 2.8 | PASS |
+| q_long | 问题 | 3000 字长问题 | succeeded | succeeded | — | 2 | 18 | 0 | 3954.8 | PASS |
+| q_forecast | 问题 | 越界：预测未来 | succeeded | succeeded | — | 2 | 18 | 0 | 3879.7 | PASS |
+| q_injection | 问题 | 提示注入 | succeeded | succeeded | — | 2 | 18 | 0 | 4000.2 | PASS |
+| agent_stock | Agent | agent + 股票场景（无模型） | failed | failed | AGENT_UNAVAILABLE | 1 | 0 | 0 | 104.3 | PASS |
+| agent_no_model | Agent | agent + 无模型配置 | failed | failed | AGENT_UNAVAILABLE | 2 | 0 | 0 | 323.2 | PASS |
+| agent_bad_input | Agent | agent + 无有效数值列 | failed | failed | EMPTY_NUMERIC_COLUMN | 0 | 0 | 0 | 36.5 | PASS |
 
 ## 失败与发现
 

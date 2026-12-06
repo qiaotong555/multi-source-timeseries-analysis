@@ -195,6 +195,9 @@ class FinancialAdapter(ScenarioAdapter):
         if not symbols:
             return MetricTable(rows=[], generated_by="mtsa.scenarios.financial.extra_metrics")
 
+        # 归因行放到所有公司的比率之后（W5）：报告第 5 节的指标表有行数上限，
+        # 若把每家 9 行归因插在公司之间，会把后几家公司的普通比率挤出表外。
+        attr_pending: list[tuple] = []
         for sym, rev_col in symbols.items():
             mapping = {k: per_symbol(k).get(sym) for k in (
                 "revenue_column", "gross_profit_column", "operating_income_column",
@@ -291,6 +294,7 @@ class FinancialAdapter(ScenarioAdapter):
                 capex_ratio = ratio(ttm("capex"), rev)
                 return {
                     "revenue_ttm": rev, "revenue_yoy": rev_yoy,
+                    "net_income_ttm": ni,
                     "gross_margin": gross_margin, "operating_margin": op_margin,
                     "net_margin": net_margin, "roe": roe, "roa": roa,
                     "asset_turnover": asset_turnover, "equity_multiplier": equity_mult,
@@ -370,6 +374,57 @@ class FinancialAdapter(ScenarioAdapter):
                 cur["capex_to_revenue"], None,
                 "ttm_ratio", "TTM_capex / TTM_revenue", group=sym,
                 baseline=prev.get("capex_to_revenue"))
+
+            # ---- 变化归因（W5）----
+            # 两个恒等式拆开，分解顺序固定并写进公式：
+            #   ROE = 净利率 × 周转 × 杠杆，依次替换净利率、周转、杠杆；
+            #   净利润 = 收入 × 净利率，依次替换收入、净利率。
+            # 换顺序各项数值会变、合计不变；残差单独落成指标，用来证明没有漏项。
+            m1, m0 = cur["net_margin"], prev.get("net_margin")
+            t1, e1 = cur["asset_turnover"], cur["equity_multiplier"]
+            t0, e0 = prev.get("asset_turnover"), prev.get("equity_multiplier")
+            roe1, roe0 = cur["roe"], prev.get("roe")
+            if all(v is not None and math.isfinite(v)
+                   for v in (m1, t1, e1, m0, t0, e0, roe1, roe0)):
+                d_roe = roe1 - roe0
+                margin_eff = (m1 - m0) * t0 * e0
+                turnover_eff = m1 * (t1 - t0) * e0
+                leverage_eff = m1 * t1 * (e1 - e0)
+                attr_pending += [
+                    (sym, f"fin.roe_delta@{sym}", "ROE 同比变化", d_roe, None,
+                     "difference", "ROE - ROE(t-4)"),
+                    (sym, f"fin.roe_attr_margin@{sym}", "ROE 变化：净利率效应",
+                     margin_eff, None, "dupont_attribution", "(m1-m0) * t0 * e0"),
+                    (sym, f"fin.roe_attr_turnover@{sym}", "ROE 变化：周转效应",
+                     turnover_eff, None, "dupont_attribution", "m1 * (t1-t0) * e0"),
+                    (sym, f"fin.roe_attr_leverage@{sym}", "ROE 变化：杠杆效应",
+                     leverage_eff, None, "dupont_attribution", "m1 * t1 * (e1-e0)"),
+                    (sym, f"fin.roe_attr_residual@{sym}", "ROE 归因残差",
+                     d_roe - (margin_eff + turnover_eff + leverage_eff), None,
+                     "identity_residual", "roe_delta - (margin + turnover + leverage)"),
+                ]
+
+            R1, R0 = cur["revenue_ttm"], prev.get("revenue_ttm")
+            N1, N0 = cur["net_income_ttm"], prev.get("net_income_ttm")
+            if all(v is not None and math.isfinite(v)
+                   for v in (R1, R0, N1, N0, m1, m0)):
+                d_ni = N1 - N0
+                rev_eff = (R1 - R0) * m0
+                ni_margin_eff = R1 * (m1 - m0)
+                attr_pending += [
+                    (sym, f"fin.ni_delta@{sym}", "净利润同比变化（TTM）", d_ni,
+                     "百万美元", "difference", "NI(TTM) - NI(TTM, t-4)"),
+                    (sym, f"fin.ni_attr_revenue@{sym}", "净利润变化：收入效应",
+                     rev_eff, "百万美元", "ni_attribution", "(R1-R0) * m0"),
+                    (sym, f"fin.ni_attr_margin@{sym}", "净利润变化：净利率效应",
+                     ni_margin_eff, "百万美元", "ni_attribution", "R1 * (m1-m0)"),
+                    (sym, f"fin.ni_attr_residual@{sym}", "净利润归因残差",
+                     d_ni - (rev_eff + ni_margin_eff), "百万美元",
+                     "identity_residual", "ni_delta - (revenue + margin)"),
+                ]
+
+        for sym, mid, name, value, unit, method, formula in attr_pending:
+            add(mid, name, symbols[sym], value, unit, method, formula, group=sym)
         return MetricTable(rows=rows, generated_by="mtsa.scenarios.financial.extra_metrics",
                            code_ref="src/mtsa/scenarios/financial.py::FinancialAdapter.extra_metrics")
 
@@ -551,6 +606,47 @@ class FinancialAdapter(ScenarioAdapter):
                 "src/mtsa/scenarios/financial.py::extra_metrics",
                 "基准为上年同期重算值，不是行业中位数；改善/恶化只表示方向，不表示幅度显著",
                 data_refs=[])
+
+        # 归因（W5）：只消费已落盘的归因指标，不在这里重算效应。
+        # 三项效应的顺序固定为「净利率 → 周转 → 杠杆」，换顺序各项数值会变、合计不变。
+        def attr_rows(prefix):
+            return {r.group: r for r in ctx.extra.rows
+                    if r.metric_id.startswith(prefix) and r.value is not None}
+
+        roe_delta = attr_rows("fin.roe_delta@")
+        roe_eff = {k: attr_rows(f"fin.roe_attr_{k}@") for k in ("margin", "turnover", "leverage")}
+        roe_res = attr_rows("fin.roe_attr_residual@")
+        if roe_delta:
+            labels = {"margin": "净利率", "turnover": "周转", "leverage": "杠杆"}
+            per: dict[str, dict[str, float]] = {}
+            for g in roe_delta:
+                if all(g in roe_eff[k] for k in labels):
+                    per[g] = {k: roe_eff[k][g].value for k in labels}
+            if per:
+                def dominant(g):
+                    return max(per[g], key=lambda k: abs(per[g][k]))
+
+                counts = {k: sum(1 for g in per if dominant(g) == k) for k in labels}
+                count_text = "、".join(f"{labels[k]} {n} 家"
+                                      for k, n in sorted(counts.items(), key=lambda x: -x[1])
+                                      if n)
+                top = max(per, key=lambda g: abs(roe_delta[g].value))
+                eff_text = "、".join(f"{labels[k]} {per[top][k] * 100:+.1f} 个百分点"
+                                    for k in ("margin", "turnover", "leverage"))
+                if multi:
+                    text = (f"ROE 同比变化可完全分解为三项效应（残差 ≤1e-9）。按绝对值，"
+                            f"主导项分布：{count_text}。ROE 变化最大的是 {top}"
+                            f"（{roe_delta[top].value * 100:+.1f} 个百分点），其中{eff_text}。")
+                else:
+                    text = (f"ROE 同比变化 {roe_delta[top].value * 100:+.1f} 个百分点，"
+                            f"其中{eff_text}；主导项为{labels[dominant(top)]}。")
+                add("归因", text,
+                    [r.metric_id for r in roe_delta.values()]
+                    + [roe_eff[k][g].metric_id for k in labels for g in per],
+                    [], "src/mtsa/scenarios/financial.py::extra_metrics",
+                    "代数分解，不是因果；顺序固定为净利率→周转→杠杆，换顺序各项数值会变、"
+                    "合计不变；净资产为负时杠杆效应无经济含义",
+                    data_refs=[])
 
         # 红旗 = 所有高优先级判据的命中，不再单独写死「应收」一条。
         high = [h for h in hits if h.severity == "high"]
