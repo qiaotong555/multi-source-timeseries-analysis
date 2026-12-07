@@ -173,8 +173,11 @@ def test_agent_tools_are_registered_per_scene():
     """白名单按场景登记；未登记场景取不到工具，也就无法进入 Agent。"""
     from mtsa.agent_runtime import AGENT_SCENES, agent_tools_for
 
-    assert set(AGENT_SCENES) == {"weather", "stock"}
+    assert set(AGENT_SCENES) == {"weather", "stock", "financial"}
     assert agent_tools_for("stock") == agent_tools_for("weather")
+    # 财务只开放指标与统计检验：其余分析在该场景属于 not_supported，
+    # 放进白名单会让报告出现该场景明说不支持的结论。
+    assert agent_tools_for("financial") == ("compute_metrics", "run_stat_tests")
     assert "check_lookahead" not in agent_tools_for("stock"), \
         "泄漏检查是引擎硬门，不是可选工具"
     assert agent_tools_for("no_such_scene") == ()

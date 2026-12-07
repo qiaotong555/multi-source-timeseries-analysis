@@ -104,9 +104,15 @@ WEATHER_AGENT_TOOLS = AGENT_TOOLS
 
 # 场景 → 允许的工具。新增场景时在这里登记，engine 与 dry-run 都从这里取，
 # 不在别处硬编码场景名。未登记的场景视为不支持 Agent。
+#
+# 财务只给两项：适配器的 `not_supported` 里写明 spectrum/seasonal/anomaly/changepoint
+# 在季度报表上不适用（见 `scenarios/financial.py` 的 plan）。白名单比 `AGENT_TOOLS`
+# 窄不是省事——把不适用的工具放进来，模型就会在季度序列上跑频谱或异常检测，
+# 报告随后出现该场景明说不支持的结论。
 AGENT_TOOLS_BY_SCENE: dict[str, tuple[str, ...]] = {
     "weather": AGENT_TOOLS,
     "stock": AGENT_TOOLS,
+    "financial": ("compute_metrics", "run_stat_tests"),
 }
 
 # 允许走 Agent 模式的场景。与 AGENT_TOOLS_BY_SCENE 同源，避免两处名单不一致。

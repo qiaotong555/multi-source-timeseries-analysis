@@ -704,6 +704,21 @@ def render_report(
                              f"是区间而非点值，**不参与 Holm 校正**，按统计量与临界值判定；"
                              f"表中「校正 p」列为空正是这个原因。")
             lines.append("")
+    else:
+        # 章节编号必须连续：此前没有检验时整节消失，报告从 6 跳到 8，
+        # 读者会以为「第 7 节被删了」而不是「这次没跑检验」。
+        lines.append("## 7. 统计检验结果")
+        lines.append("")
+        wanted = [a for a in ("test", "stationarity", "normality", "autocorr")
+                  if a in (ctx.plan.analyses or [])]
+        if wanted:
+            lines.append("**未执行**：计划里包含统计检验（"
+                         + "、".join(wanted) + "），但本次没有执行 `run_stat_tests`"
+                         "（Agent 模式下由模型选择工具）。空表不代表「没有问题」，"
+                         "也不代表序列平稳或无趋势。")
+        else:
+            lines.append("**未执行**：本次计划未选统计检验。空表不代表「没有问题」。")
+        lines.append("")
 
     # 8) 异常与变化点
     lines.append("## 8. 异常点与变化点")

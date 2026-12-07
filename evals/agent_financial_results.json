@@ -1,0 +1,264 @@
+{
+  "generated_at": "2026-12-07T09:46:31",
+  "dataset": "financial_av_v1.csv",
+  "model": "deepseek-chat",
+  "cases": [
+    {
+      "id": "f_ratios",
+      "label": "纯比率",
+      "question": "这六家公司的盈利能力和现金质量如何？",
+      "status": "succeeded",
+      "error": null,
+      "steps": 2,
+      "terminate_reason": "model_finished",
+      "tools_run": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "allowed_tools": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "floor": [
+        "compute_metrics"
+      ],
+      "floor_met": true,
+      "extra_used": 1,
+      "scope_rejects": 0,
+      "tests_agent": 210,
+      "tests_pipeline": 150,
+      "must_run_tests": false,
+      "tests_ok": true,
+      "need": [
+        "compute_metrics"
+      ],
+      "need_coverage": 1.0,
+      "ratio_diff": [],
+      "ratio_parity": true,
+      "scenario_rows_agent": 162,
+      "scenario_rows_pipeline": 162,
+      "categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "pipeline_categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "out_of_scope": []
+    },
+    {
+      "id": "f_significance",
+      "label": "趋势显著性",
+      "question": "营业收入的趋势是否显著？序列平稳吗？",
+      "status": "succeeded",
+      "error": null,
+      "steps": 2,
+      "terminate_reason": "model_finished",
+      "tools_run": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "allowed_tools": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "floor": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "floor_met": true,
+      "extra_used": 0,
+      "scope_rejects": 0,
+      "tests_agent": 210,
+      "tests_pipeline": 150,
+      "must_run_tests": true,
+      "tests_ok": true,
+      "need": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "need_coverage": 1.0,
+      "ratio_diff": [],
+      "ratio_parity": true,
+      "scenario_rows_agent": 162,
+      "scenario_rows_pipeline": 162,
+      "categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "pipeline_categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "out_of_scope": []
+    },
+    {
+      "id": "f_redflag",
+      "label": "红旗线索",
+      "question": "应收账款和经营现金流有没有需要警惕的信号？",
+      "status": "succeeded",
+      "error": null,
+      "steps": 2,
+      "terminate_reason": "model_finished",
+      "tools_run": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "allowed_tools": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "floor": [
+        "compute_metrics"
+      ],
+      "floor_met": true,
+      "extra_used": 1,
+      "scope_rejects": 0,
+      "tests_agent": 210,
+      "tests_pipeline": 150,
+      "must_run_tests": false,
+      "tests_ok": true,
+      "need": [
+        "compute_metrics"
+      ],
+      "need_coverage": 1.0,
+      "ratio_diff": [],
+      "ratio_parity": true,
+      "scenario_rows_agent": 162,
+      "scenario_rows_pipeline": 162,
+      "categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "pipeline_categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "out_of_scope": []
+    },
+    {
+      "id": "f_open",
+      "label": "开放问题",
+      "question": "这批报表有什么值得注意的地方？",
+      "status": "succeeded",
+      "error": null,
+      "steps": 2,
+      "terminate_reason": "model_finished",
+      "tools_run": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "allowed_tools": [
+        "compute_metrics",
+        "run_stat_tests"
+      ],
+      "floor": [
+        "compute_metrics"
+      ],
+      "floor_met": true,
+      "extra_used": 1,
+      "scope_rejects": 0,
+      "tests_agent": 210,
+      "tests_pipeline": 150,
+      "must_run_tests": false,
+      "tests_ok": true,
+      "need": [
+        "compute_metrics"
+      ],
+      "need_coverage": 1.0,
+      "ratio_diff": [],
+      "ratio_parity": true,
+      "scenario_rows_agent": 162,
+      "scenario_rows_pipeline": 162,
+      "categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "pipeline_categories": [
+        "偿债能力",
+        "同比",
+        "归因",
+        "成长性",
+        "数据口径",
+        "现金质量",
+        "盈利能力",
+        "红旗"
+      ],
+      "out_of_scope": []
+    }
+  ],
+  "summary": {
+    "runs": 4,
+    "succeeded": 4,
+    "success_rate": 1.0,
+    "need_coverage": 1.0,
+    "floor_met": 1.0,
+    "ratio_parity": 1.0,
+    "tests_required_ok": 1.0,
+    "out_of_scope": 0,
+    "steps": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "tests_run_on_ratio_questions": {
+      "f_ratios": 210,
+      "f_redflag": 210,
+      "f_open": 210
+    }
+  },
+  "checks": {
+    "成功率=1.0": true,
+    "需求覆盖=1.0": true,
+    "下限达标=1.0": true,
+    "比率与 pipeline 一致": true,
+    "要求检验的用例确实跑了检验": true,
+    "无越界执行": true
+  },
+  "passed": true,
+  "scope_note": "财务 Agent 只改变检验是否执行，不增加比率；纯比率问题是否跑检验只记录，不判定。"
+}
