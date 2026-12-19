@@ -9,12 +9,14 @@
 2. 命中了几家、是谁；
 3. 未命中时，**最近的观测**是哪家、数值多少、离阈值多远——零命中不等于规则失效。
 
-数据：两份财务夹具各跑一次固定流水线（planner=rule）。
-- `fixtures/financial_av_v1.csv`：6 家真实公司（Alpha Vantage，81 季）；
-- `fixtures/financial_us_v1.csv`：6 家合成公司（40 季，注入两条红旗）。
+数据：三份财务夹具各跑一次固定流水线（planner=rule）。
+- `fixtures/financial_av_v1.csv`：6 家真实公司（Alpha Vantage，81 季，2026-12-04 抓取）；
+- `fixtures/financial_us_v1.csv`：6 家合成公司（40 季，注入两条红旗）；
+- `fixtures/financial_av_v2.csv`：12 家真实公司（v1 的 6 家 + 2026-12-19 新增 6 家，各 81 季）。
+  v1 保留不动（历史数字与 README 引用不换源），v2 是新增的第三份数据。
 
 判定：
-- R1 每条启用规则在两份数据上都能评估（指标行非空），否则 FAIL；
+- R1 每条启用规则在三份数据上都能评估（指标行非空），否则 FAIL；
 - R2 两次运行的 `rules.skipped` 均为空，否则 FAIL；
 - R3 合成数据的注入红旗必须命中：`FIN-R001@WMT`、`FIN-R002@XOM`，否则 FAIL；
 - R4 用 `rules.evaluate_detailed` 在落盘指标上二次复算，命中集合必须与引擎逐条一致，否则 FAIL。
@@ -50,6 +52,7 @@ ART = os.path.join(ROOT, "artifacts", "rule_eval")
 DATASETS = (
     ("av", "financial_av_v1.csv", "真实 6 家（Alpha Vantage，81 季）"),
     ("synthetic", "financial_us_v1.csv", "合成 6 家（40 季，注入两条红旗）"),
+    ("av_v2", "financial_av_v2.csv", "真实 12 家（v1 6 家 + 2026-12-19 新增 6 家）"),
 )
 
 QUESTION = "分析盈利能力、成长性与现金流质量，并检查财务红旗"

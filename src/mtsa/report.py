@@ -26,6 +26,50 @@ MAX_TABLE_ROWS = 120
 # 质量表逐段列出区间（最多与 runs 的上限一致）；结论里只取前 3 段。
 MAX_RUNS_IN_TABLE = 20
 
+# 财务核心比率（P1）：8 条启用规则直接消费的 8 个指标 + 毛利率、营业利润率、ROE、ROA、周转率。
+# 场景指标明细表按行截断时，用「比率 × 公司」矩阵把这 13 个比率对全部公司列全。
+_FIN_CORE_RATIOS = (
+    "fin.gross_margin", "fin.operating_margin", "fin.net_margin", "fin.roe", "fin.roa",
+    "fin.asset_turnover", "fin.current_ratio", "fin.debt_to_assets",
+    "fin.ocf_to_net_income", "fin.accrual_ratio", "fin.receivables_gap",
+    "fin.capex_to_revenue", "fin.revenue_yoy",
+)
+
+
+def _append_ratio_matrix(lines: list[str], scenario) -> None:
+    """场景指标超过 MAX_TABLE_ROWS 时，补一张「核心比率 × 公司」矩阵。
+
+    明细表按 `scenario_metrics` 行序（公司在前）截断，12 家公司 324 行只能列出前 4 家；
+    核心比率对每家都重要，单独列全。数值与 `scenario_metrics.csv` 同源，不重算。
+    """
+    rows = [r for r in scenario if "@" in str(r.metric_id)]
+    entities: list[str] = []
+    for r in rows:
+        if (r.group or "—") not in entities:
+            entities.append(r.group or "—")
+    if len(entities) < 2:
+        return
+    by_base: dict[str, dict[str, object]] = {}
+    name: dict[str, str] = {}
+    for r in rows:
+        base = str(r.metric_id).split("@", 1)[0]
+        if base in _FIN_CORE_RATIOS and r.value is not None:
+            by_base.setdefault(base, {})[r.group or "—"] = r
+            name[base] = r.name
+    picked = [b for b in _FIN_CORE_RATIOS if b in by_base]
+    if not picked:
+        return
+    body = [[f"{name[b]}（{b}）"] + [_fmt(by_base[b][e].value) if e in by_base[b] else "—"
+                                    for e in entities] for b in picked]
+    lines.append("### 核心比率一览（全部公司）")
+    lines.append("")
+    lines.append(_md_table(["比率"] + entities, body))
+    lines.append("")
+    lines.append(f"> 上表明细按行序截断，覆盖不到全部 {len(entities)} 家公司；本表把规则直接消费的"
+                 f" 8 个比率与毛利率、营业利润率、ROE、ROA、周转率共 {len(picked)} 项按公司全部列出，"
+                 "数值与 `scenario_metrics.csv` 一致。金额类指标（营业收入、净利润等）见该 CSV。")
+    lines.append("")
+
 
 def _fmt(v, nd: int = 6) -> str:
     if v is None:
@@ -613,6 +657,7 @@ def render_report(
                 lines.append(f"> 仅列出前 {len(shown)} 行；完整 {len(scenario)} 行见 "
                              f"`scenario_metrics.csv`。")
                 lines.append("")
+                _append_ratio_matrix(lines, scenario)
             # 比率在数据里是小数（0.2760），报告里不换算会让人读成 0.28%。
             # 只加说明、不改数值：规则与 CSV 都按小数比对，换算会破坏可比性。
             if any(str(m.metric_id).startswith("fin.") for m in scenario):

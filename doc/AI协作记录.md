@@ -87,5 +87,7 @@
 | #72（2026-12-19） | 财务计划按问题裁剪（`select_analyses`）+ 检验族级（财务 `run_stat_tests` 按 plan）+ `--analyses` 覆盖 | `pytest tests/test_financial_plan_trim.py` 34 项 + `tests/test_stats_tests.py`；全量测试 84 文件 / 804 项；评估批重跑：22 项 0 差异、gate 24/24、财务 Agent tests_parity 1.0 | 通过 |
 | #71（2026-12-19） | 财务金标准集：3 家 × 6 比率（S&P Global 金标准 + 独立算式 + 错位 TTM 探针） | `pytest tests/test_financial_golden.py` 5 项；`evals.financial_golden_eval` 18/18 通过、探针判失败 3 格、G1–G3 全过；全量测试 83 文件 / 769 项 | 通过 |
 | #70（2026-12-19） | 证据时效改内容哈希：`evals/evidence_manifest.json`、`--stamp`、7 项测试 | `pytest tests/test_evidence_freshness.py` 7 项；`evidence_freshness.py` 退出码 0（14 新鲜 / 4 锁定）；副本重置 mtime 复跑一致；全量测试（副本）82 文件 / 764 项 | 通过 |
+| #73（2026-12-19） | 财务扩样 6 → 12 家：抓取 6 家新公司（22 次 AV 请求，排除 NKE 脏数据换 LOW）、`financial_av_v2.csv`、rule_eval 加第三份数据、报告核心比率矩阵（13 × 12）、首屏家数动态、ROE 图注 | `pytest tests/test_financial_v2.py` 6 项；`evals.rule_eval` 三份数据 R1–R5 通过、v1/合成 0 变化；逐张看 12 柱图；非空率与 SHA1 记 DATA_SOURCES | 通过 |
+| #74（2026-12-19） | 修两处口径缺陷：混合财季日历下「上年同期」基准错位（改用本公司 own 序列退 4 季）；TTM/均值窗口缺失补位（改全非空窗口 `_tail`） | 改前/改后快照逐项对照（v1 42/18 vs 36/24、14 项翻转；AAPL 归因 −36.4pp；合成 0 差异；金标准 18 格不变）；2 项新测试；`doc/评估设计.md` 6.26 | 通过 |
 
 逐条数字与保留意见见 `spec/当前开发任务.md` 的 W4–W6 与 `doc/改进记录.md` #66–#69。

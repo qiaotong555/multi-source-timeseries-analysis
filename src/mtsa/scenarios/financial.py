@@ -279,41 +279,51 @@ class FinancialAdapter(ScenarioAdapter):
             }
             df = pd.DataFrame({canon[k]: pd.to_numeric(frame[v], errors="coerce")
                                for k, v in mapping.items() if v}).sort_index()
-            if len(df) < 5:
+            # 宽表的时间轴是各公司财季末日的**并集**（9 月 / 10 月 / 1 月…），
+            # 别家公司的季末在本公司名下是整行空值。若在这条并集轴上按行号切「近 4 行 /
+            # 往前 4 行」：窗口会混进空行、或用更早的季度补位——#73 实测 v1 里 AAPL
+            # 的「上年同期」取到的是 2026-03-31，而不是 2025-09-30。所以先取出
+            # 本公司自己的申报季度（以收入非空为标志），所有窗口只在它上面取。
+            own = df[df["revenue"].notna()] if "revenue" in df else df
+            if len(own) < 5:
                 continue
 
-            def _ratios(d: pd.DataFrame) -> dict[str, float | None]:
-                """一套公式算全部比率。传完整 df 得本期，传 `df.iloc[:-4]` 得上年同期。
+            def _tail(d: pd.DataFrame, col: str, n: int) -> np.ndarray | None:
+                """本公司最近 n 个申报季度的取值；任一期缺失就返回 None。
 
-                同比基准必须**重算公式**，不能拿「本期的值减 4 季前的某个分量」——
-                TTM 是滚动窗口，只挪一个分量得到的不是同一口径。
+                缺失不外推、不拿更早的季度凑数（#73：LOW 的应收有 16 个季度缺失，
+                旧口径 dropna 后用残余值算「四个季度均值」，把 0.94 亿美元当成常态）。
+                """
+                if col not in d or len(d) < n:
+                    return None
+                v = d[col].to_numpy(dtype=float)[-n:]
+                return None if np.isnan(v).any() else v
+
+            def _ratios(d: pd.DataFrame) -> dict[str, float | None]:
+                """一套公式算全部比率。传本公司全序列得本期，传 `own.iloc[:-4]` 得上年同期。
+
+                `d` 必须是本公司自己的申报季度（见上的 `own`）。同比基准必须**重算公式**，
+                不能拿「本期的值减 4 季前的某个分量」——TTM 是滚动窗口，只挪一个分量
+                得到的不是同一口径。
                 """
                 def ttm(col: str) -> float | None:
-                    if col not in d:
-                        return None
-                    s = d[col].dropna()
-                    return float(s.tail(4).sum()) if len(s) >= 4 else None
+                    w = _tail(d, col, 4)
+                    return float(w.sum()) if w is not None else None
 
                 def avg(col: str) -> float | None:
-                    if col not in d:
-                        return None
-                    s = d[col].dropna()
-                    return float(s.tail(4).mean()) if len(s) >= 4 else None
+                    w = _tail(d, col, 4)
+                    return float(w.mean()) if w is not None else None
 
                 def latest(col: str) -> float | None:
-                    if col not in d:
-                        return None
-                    s = d[col].dropna()
-                    return float(s.iloc[-1]) if len(s) else None
+                    w = _tail(d, col, 1)
+                    return float(w[0]) if w is not None else None
 
                 def yoy(col: str) -> float | None:
-                    if col not in d:
+                    w = _tail(d, col, 8)
+                    if w is None:
                         return None
-                    s = d[col].dropna()
-                    if len(s) < 8:
-                        return None
-                    now, before = s.tail(4).sum(), s.tail(8).head(4).sum()
-                    return float(now / before - 1.0) if before else None
+                    before = float(w[:4].sum())
+                    return float(w[4:].sum() / before - 1.0) if before else None
 
                 rev = ttm("revenue")
                 ni = ttm("net_income")
@@ -321,16 +331,23 @@ class FinancialAdapter(ScenarioAdapter):
                 assets, equity = avg("total_assets"), avg("total_equity")
                 gross, op = ttm("gross_profit"), ttm("operating_income")
                 ca, cl = latest("current_assets"), latest("current_liabilities")
-                recv_now, recv_prev = latest("receivables"), None
+                recv_now = recv_prev = None
                 recv_ttm_now = recv_ttm_prev = None
                 if "receivables" in d:
-                    s = d["receivables"].dropna()
-                    recv_prev = float(s.iloc[-5]) if len(s) >= 5 else None
+                    s = d["receivables"].to_numpy(dtype=float)
+                    # 单季应收：本期末 vs 上年同季（t-4）；两端都必须有值。
+                    if len(s) >= 1 and not np.isnan(s[-1]):
+                        recv_now = float(s[-1])
+                    if len(s) >= 5 and not np.isnan(s[-5]):
+                        recv_prev = float(s[-5])
                     # TTM 均值口径：单季末的应收受账期与季节性影响，可比性差。
-                    # 用「最近 4 季均值 / 前 4 季均值」衡量应收的常态水平变化。
-                    if len(s) >= 8:
-                        recv_ttm_now = float(s.tail(4).mean())
-                        recv_ttm_prev = float(s.tail(8).head(4).mean())
+                    # 最近 4 个申报季度全非空才算「近 4 季均值」，前 4 季同理。
+                    w4 = _tail(d, "receivables", 4)
+                    w8 = _tail(d, "receivables", 8)
+                    if w4 is not None:
+                        recv_ttm_now = float(w4.mean())
+                    if w8 is not None:
+                        recv_ttm_prev = float(w8[:4].mean())
 
                 def ratio(num, den):
                     return num / den if num is not None and den not in (None, 0) else None
@@ -370,10 +387,11 @@ class FinancialAdapter(ScenarioAdapter):
                     "capex_to_revenue": capex_ratio,
                 }
 
-            cur = _ratios(df)
-            # 上年同期：至少要有 8 个季度，才能算出「截至 t−4 季」的 4 季 TTM。
-            # 历史不足时不给基准，也不给 beats——不用上期值或 0 顶替。
-            prev = _ratios(df.iloc[:-4]) if len(df) >= 8 else {}
+            cur = _ratios(own)
+            # 上年同期：在本公司自己的序列上退 4 个季度（= 1 年）。至少要有 8 个申报季度，
+            # 才能算出「截至 t−4 季」的 4 季 TTM。历史不足时不给基准，也不给 beats——
+            # 不用上期值或 0 顶替。
+            prev = _ratios(own.iloc[:-4]) if len(own) >= 8 else {}
 
             add(f"fin.revenue_ttm@{sym}", "营业收入（TTM）", rev_col, cur["revenue_ttm"], "百万美元",
                 "sum_last_4q", "sum(revenue, last 4 quarters)", group=sym,
@@ -528,8 +546,9 @@ class FinancialAdapter(ScenarioAdapter):
                       "title": "净利率（TTM）", "metric_prefix": "fin.net_margin@"})
         specs.append({"id": "fin_roe", "kind": "metric_bar",
                       "title": "ROE（TTM）", "metric_prefix": "fin.roe@",
-                      # ROE 超过 100% 不是算错：回购让净资产变小，分母小则比值大。
-                      "note": "ROE 超 100% 多因净资产被回购压低"})
+                      # ROE 超过 100% 不是算错：回购让净资产变小，分母小则比值大；
+                      # 净资产为负（如 LOW）时 ROE 为负，同样不是算错。
+                      "note": "ROE 超 100% 或为负，多因回购把净资产压低（为负时比值为负）"})
         return specs
 
     # ---------------- 结论 ----------------
@@ -573,7 +592,7 @@ class FinancialAdapter(ScenarioAdapter):
                 best = max(margins, key=lambda r: r.value)
                 worst = min(margins, key=lambda r: r.value)
                 med = float(np.median([r.value for r in margins]))
-                text = (f"六家公司 TTM 净利率中位数 {fmt_pct(med)}，最高 {best.group} "
+                text = (f"{len(margins)} 家公司 TTM 净利率中位数 {fmt_pct(med)}，最高 {best.group} "
                         f"{fmt_pct(best.value)}，最低 {worst.group} {fmt_pct(worst.value)}。")
             else:
                 text = f"TTM 净利率 {fmt_pct(margins[0].value)}。"

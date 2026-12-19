@@ -54,6 +54,64 @@
 SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403（"Undeclared Automated Tool"），
 因此走 Alpha Vantage 聚合层；若以后要直连，需换网络出口或申请 SEC 的自动化访问许可。
 
+### 1.2.1 财务报表扩样 v2（2026-12-19，`fixtures/financial_av_v2.csv`）
+
+| 项 | 值 |
+| --- | --- |
+| 来源 | 同 §1.2：Alpha Vantage 三端点（底层为 SEC 申报） |
+| 抓取时间 | 2026-12-19（v1 的 6 家不重抓，沿用 2026-12-04 的批次） |
+| 覆盖 | **12 家 × 81 季 = 972 行**；区间 2006-09-30 ~ 2026-10-31（v1 6 家 + 新增 6 家） |
+| 新增 6 家 | 医疗保健：JNJ（制药/医疗器械）、ABT（医疗设备）；可选消费：HD、LOW（家居建材零售）；工业：CAT（工程机械）、HON（多元工业）。行业为 GICS 大类的人工标注，**不是** Alpha Vantage `OVERVIEW` 的字段；非银行/保险（`FIN-R004` 不适用） |
+| 财季末日 | 新增 6 家：JNJ/ABT/CAT/HON 为 9 月；HD/LOW 为 10 月（1 月/4 月/7 月/10 月财年）。与原 6 家混合（9 月 / 10 月），宽表时间轴是并集 |
+| 落盘 | `fixtures/financial_av_v2.csv`（972 行，111,964 字节，SHA1 `f0a116aa550a8473313245165777182a7a60e750`，已入库）；`financial_av_v1.csv` **不动**（SHA1 `5f96a3c082dbe5030c12e72fe58cae091a5a036f`，v2 的 v1 子集与它逐格一致） |
+| 原始 JSON | `data/raw/av/` 18 个文件（6 家 × 3 表，2,818,019 字节，**不入库**）；SHA1 见下表 |
+| 复现 | 见本节末命令 |
+| 许可 | 同 §1.2（Alpha Vantage 免费 key 限非商业用途；数据来自公开申报；对外引用注明来源与抓取日期） |
+
+原始 JSON SHA1（2026-12-19 抓取，`data/raw/av/`）：
+
+| 公司 | INCOME_STATEMENT | BALANCE_SHEET | CASH_FLOW |
+| --- | --- | --- | --- |
+| JNJ | `d68af2783b04f7b825971d0fcdeb205a7eb2d49c` | `74ef4e6e7227fa24e7a37c72d580c13e29954122` | `0b23aac159859591670ae99be3c52927b840d441` |
+| ABT | `cfb333f9d2a0e57799f1c986d39e2b05dbda4189` | `a7c1e811d85d932b6e31fe8cef98369b534a0aa9` | `734dab040b0b5dfd600edecd32ef33d39e775b6f` |
+| HD | `132c9728ac66d17b7de74b32a8d6cb33174e6252` | `804625a4b4c11750d8741de929fcf1f81788eee1` | `beda94e15ce1856d042d0dbd35440357073a2bc6` |
+| LOW | `7815bccbe0ab470a42ae12ec7b84d53aa1a69c31` | `acb2ea40bb8434d81d4b13966580e266b4949ece` | `2d81ce44535be6a3762543243c77b7e621c120ba` |
+| CAT | `100a0c4b798b301b17a1914e1c7118bc102e55fe` | `5c727d99f8022c91bd011828e6129d979ddfc1a8` | `a61abd78c6c15a4895a0b09a149aa2c35c9b44d8` |
+| HON | `34d066a8f566cc2a088c74893e325d3ffa05c8dd` | `02fddcd21e89e008e0c4d5e74a6e0e57efa3d7ab` | `409dfc6e7f5b89cb3436ea1980ecdbd5e66bdef1` |
+
+**被排除的一家：NKE。** 2026-12-19 首次抓取时（18 + 3 = 21 次请求），NKE 的利润表/资产负债表
+已更新到 2026-11-30 季，而现金流表仍停在 2026-08-31（新季申报未同步）；且该季资产负债表
+`total_equity` 与 `total_assets` 同为 36,878（= 36,878 − 21,321 = 15,557 的会计恒等式对不上），
+判断为数据商更新中途的脏数据。原始 JSON 留在 `data/raw/av_rejected/`（3 文件，466,407 字节，
+SHA1 `13ded1a78c04ce5b0ade2174953b396794ff6980` / `bac5cdf704c7704343ed2fe4cd09e37cb070f6d1` /
+`62b7dba5379158500e5c42ada36b8c1392610b20`），**不进夹具**；同日改抓 LOW（同一行业：家居建材零售）。
+抓取顺序与配额：JNJ 试调 1 次 + 首批 6 家（含 NKE）18 次 + LOW 3 次 = **22 次 / 25 次上限**。
+
+**字段非空率（导入后，972 行）：** 13 个科栏目里 12 个全部非空；
+`receivables` 在 LOW 名下缺 **16 / 81 季**（1 月财季与部分季度无 `currentNetReceivables`），
+其余 11 家 81 / 81 全非空。缺失**不插值**；按 #73 的窗口规则，LOW 的
+`receivables_ttm_yoy` / `receivables_gap` 因前 4 季窗口不完整而为空，不产出数值、不触发 `FIN-R001`。
+LOW 的 `total_equity` 自 2021-07-31 季起为负（22 个季度，最新季 −6,408 百万美元），`debt_to_assets` 因此 > 100%，
+`FIN-R004` 照常命中（`roe` 为负，图注已写明「为负时比值为负」）。
+
+导入命令（同一批 JSON 两次导入 SHA1 相同；v2 由「v1 原样 + 新 6 家」合并，排序 `symbol, period`）：
+
+```bash
+# 1) 抓取（需 ALPHAVANTAGE_API_KEY；免费层 25 次/日，6 家 = 18 次）
+python scripts/import_financials.py --symbols JNJ,ABT,HD,LOW,CAT,HON \
+  --api-key "$ALPHAVANTAGE_API_KEY" --out data/raw/av/_new6_online.csv
+# 2) 只读本地 JSON 重导入（离线、可重放；输入是 data/raw/av 的 18 个文件）
+python scripts/import_financials.py --input-dir data/raw/av --out <新 6 家 csv>
+# 3) 合并成 v2（v1 原样保留，只追加新 6 家；v1 子集与 v1 文件逐格一致，由 tests/test_financial_v2.py 锁定）
+python - <<'PY'
+import pandas as pd
+v1 = pd.read_csv("fixtures/financial_av_v1.csv", dtype=str)
+new = pd.read_csv("<新 6 家 csv>", dtype=str)
+v2 = pd.concat([v1, new], ignore_index=True).sort_values(["symbol", "period"])
+v2.to_csv("fixtures/financial_av_v2.csv", index=False, encoding="utf-8-sig")
+PY
+```
+
 ### 1.3 财务金标准集（2026-12-19，`fixtures/financial_golden_v1.json`）
 
 | 项 | 值 |
