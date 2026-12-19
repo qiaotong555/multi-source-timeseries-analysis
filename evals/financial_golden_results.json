@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-12-19T21:55:42",
+  "golden": "fixtures/financial_golden_v1.json",
+  "dataset": "fixtures/financial_av_v1.csv",
+  "companies": [
+    "AAPL",
+    "KO",
+    "MSFT"
+  ],
+  "tolerance_pp": 0.5,
+  "max_abs_diff_pp": 0.0,
+  "cells": [
+    {
+      "symbol": "AAPL",
+      "metric": "gross_margin",
+      "metric_id": "fin.gross_margin@AAPL",
+      "name": "毛利率",
+      "golden": 0.48785591666423017,
+      "actual": 0.48785591666423017,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "net_margin",
+      "metric_id": "fin.net_margin@AAPL",
+      "name": "净利率",
+      "golden": 0.27603511864236874,
+      "actual": 0.27603511864236874,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "roe",
+      "metric_id": "fin.roe@AAPL",
+      "name": "ROE",
+      "golden": 1.2761468908552864,
+      "actual": 1.2761468908552864,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "current_ratio",
+      "metric_id": "fin.current_ratio@AAPL",
+      "name": "流动比率",
+      "golden": 1.0231998352117235,
+      "actual": 1.0231998352117235,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "debt_to_assets",
+      "metric_id": "fin.debt_to_assets@AAPL",
+      "name": "资产负债率",
+      "golden": 0.7229179232130675,
+      "actual": 0.7229179232130675,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "ocf_to_net_income",
+      "metric_id": "fin.ocf_to_net_income@AAPL",
+      "name": "经营现金流/净利润",
+      "golden": 1.09776432759599,
+      "actual": 1.09776432759599,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "gross_margin",
+      "metric_id": "fin.gross_margin@KO",
+      "name": "毛利率",
+      "golden": 0.6231832961178361,
+      "actual": 0.6231832961178361,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "net_margin",
+      "metric_id": "fin.net_margin@KO",
+      "name": "净利率",
+      "golden": 0.2865397422337133,
+      "actual": 0.2865397422337133,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "roe",
+      "metric_id": "fin.roe@KO",
+      "name": "ROE",
+      "golden": 0.41999942579885735,
+      "actual": 0.41999942579885735,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "current_ratio",
+      "metric_id": "fin.current_ratio@KO",
+      "name": "流动比率",
+      "golden": 1.3765954810194556,
+      "actual": 1.3765954810194556,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "debt_to_assets",
+      "metric_id": "fin.debt_to_assets@KO",
+      "name": "资产负债率",
+      "golden": 0.6337841593330246,
+      "actual": 0.6337841593330246,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "KO",
+      "metric": "ocf_to_net_income",
+      "metric_id": "fin.ocf_to_net_income@KO",
+      "name": "经营现金流/净利润",
+      "golden": 1.1092350810034863,
+      "actual": 1.1092350810034863,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "gross_margin",
+      "metric_id": "fin.gross_margin@MSFT",
+      "name": "毛利率",
+      "golden": 0.6765691523907114,
+      "actual": 0.6765691523907114,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "net_margin",
+      "metric_id": "fin.net_margin@MSFT",
+      "name": "净利率",
+      "golden": 0.4116988266535814,
+      "actual": 0.4116988266535814,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "roe",
+      "metric_id": "fin.roe@MSFT",
+      "name": "ROE",
+      "golden": 0.3320594736860485,
+      "actual": 0.3320594736860485,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "current_ratio",
+      "metric_id": "fin.current_ratio@MSFT",
+      "name": "流动比率",
+      "golden": 1.2248433880817013,
+      "actual": 1.2248433880817013,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "debt_to_assets",
+      "metric_id": "fin.debt_to_assets@MSFT",
+      "name": "资产负债率",
+      "golden": 0.3963212869337172,
+      "actual": 0.3963212869337172,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "ocf_to_net_income",
+      "metric_id": "fin.ocf_to_net_income@MSFT",
+      "name": "经营现金流/净利润",
+      "golden": 1.3733199655053951,
+      "actual": 1.3733199655053951,
+      "diff_pp": 0.0,
+      "tolerance_pp": 0.5,
+      "status": "pass",
+      "passed": true
+    }
+  ],
+  "selfcheck": {
+    "passed": true,
+    "mismatches": [],
+    "cells": 18
+  },
+  "misaligned_probe": {
+    "inserted_rows": 2,
+    "failed_cells": [
+      "fin.net_margin@AAPL",
+      "fin.roe@AAPL",
+      "fin.ocf_to_net_income@AAPL"
+    ],
+    "other_company_failed": [],
+    "expected_fail": [
+      "fin.roe@AAPL",
+      "fin.ocf_to_net_income@AAPL"
+    ],
+    "detected": true
+  },
+  "checks": {
+    "G1 金标准自洽（quarters 重算 == expected）": true,
+    "G2 18 格全部在 ±0.5pp 内": true,
+    "G3 错位 TTM 探针被检出": true
+  },
+  "passed": true
+}

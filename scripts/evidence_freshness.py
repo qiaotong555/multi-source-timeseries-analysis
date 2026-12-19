@@ -72,6 +72,10 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str]] = [
     ("evals/agent_financial_results.json", ("src/mtsa/agent_runtime.py", "src/mtsa/engine.py",
                                             "src/mtsa/scenarios/financial.py",
                                             "evals/agent_financial_eval.py"), "财务 Agent"),
+    ("evals/financial_golden_results.json",
+     ("src/mtsa/scenarios/financial.py", "evals/financial_golden_eval.py",
+      "fixtures/financial_golden_v1.json", "fixtures/financial_av_v1.csv"),
+     "财务金标准（3 家 × 6 比率）"),
 ]
 
 # 锁定基线：阶段基线或长基准，设计上不重跑。登记为 locked，不参与「过期」判定。

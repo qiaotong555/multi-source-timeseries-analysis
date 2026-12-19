@@ -1,5 +1,5 @@
 # test_agent_financial
-# status=PASS exit=0 duration=25.71s passed=5 failed=0 errors=0
+# status=PASS exit=0 duration=35.17s passed=5 failed=0 errors=0
 .....                                                                    [100%]
 ============================== warnings summary ===============================
 tests/test_agent_financial.py::test_agent_skipping_tests_writes_not_run
@@ -21,5 +21,5 @@ tests/test_agent_financial.py::test_ratios_match_pipeline
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 28 warnings in 23.85s
+5 passed, 28 warnings in 32.60s
 

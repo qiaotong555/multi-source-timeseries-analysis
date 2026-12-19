@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "name": "财务金标准集 v1（3 家 × 6 比率）",
+  "created_at": "2026-12-19",
+  "dataset": "fixtures/financial_av_v1.csv",
+  "tolerance_pp": 0.5,
+  "units": "金额：百万美元；比率：小数（0.487856 = 48.7856%）",
+  "method": "金标准 = 独立数据源（S&P Global Market Intelligence，经 stockanalysis.com 公开页 2026-12-19 抓取）的季度原始科目 + 独立纯算术（evals/financial_golden_eval.py::compute_ratios），不调用 mtsa 代码。每家公司取夹具最新 4 个季度：TTM = 最近 4 季求和；ROE 分母 = 最近 4 季期末权益均值；流动比率与资产负债率取最新一季期末值。判定容差 ±0.5pp（0.005）。",
+  "selection_rule": "三家按事后对照选定：同一季度 9 个关键科目与 Alpha Vantage 夹具一致（差 ≤0.5 百万美元）的公司。AAPL 全部一致；KO 的权益取 totalCommonEquity（S&P 的 equity 含少数股东权益，差 2,161）；MSFT 除应收外全部一致。未纳入：WMT（2026-07-31 起 gross_profit / operating_income 与 S&P 差 100–2,900 M）、XOM（gp/opinc 差 2,000–9,000 M）、NVDA（未选，非质量问题）。",
+  "caveats": [
+    "KO 的 operating_income 与 S&P 差 2–1,065 M（口径差）；本集合 6 个比率不含营业利润率，未采用该科目。",
+    "MSFT 的 receivables 与 S&P 差 15,000–27,800 M（tag 口径差）；本集合不含应收类比率，未采用该科目。",
+    "SEC EDGAR XBRL 仅对 AAPL 的季度收入做了抽查（见 sources）；其余科目未逐项对照 10-K 原文。",
+    "金标准只覆盖 3 家 × 6 比率 × 夹具最新季度（2026 年 9 月季）；其他季度、其他比率不在本版范围。",
+    "源数据的财季末日与夹具标签相差 0–5 天（夹具归一到月末），按季度一一对应。"
+  ],
+  "metrics": {
+    "gross_margin": {
+      "metric_id": "fin.gross_margin@{symbol}",
+      "name": "毛利率",
+      "formula": "TTM(gross_profit) / TTM(revenue)"
+    },
+    "net_margin": {
+      "metric_id": "fin.net_margin@{symbol}",
+      "name": "净利率",
+      "formula": "TTM(net_income) / TTM(revenue)"
+    },
+    "roe": {
+      "metric_id": "fin.roe@{symbol}",
+      "name": "ROE",
+      "formula": "TTM(net_income) / mean(total_equity, last 4q)"
+    },
+    "current_ratio": {
+      "metric_id": "fin.current_ratio@{symbol}",
+      "name": "流动比率",
+      "formula": "current_assets(latest) / current_liabilities(latest)"
+    },
+    "debt_to_assets": {
+      "metric_id": "fin.debt_to_assets@{symbol}",
+      "name": "资产负债率",
+      "formula": "total_liabilities(latest) / total_assets(latest)"
+    },
+    "ocf_to_net_income": {
+      "metric_id": "fin.ocf_to_net_income@{symbol}",
+      "name": "经营现金流/净利润",
+      "formula": "TTM(operating_cash_flow) / TTM(net_income)"
+    }
+  },
+  "companies": [
+    {
+      "symbol": "AAPL",
+      "cik": "0000320193",
+      "latest_period": "2026-09-30",
+      "equity_source_key": "equity",
+      "quarters": [
+        {
+          "period": "2025-12-31",
+          "source_period_end": "2025-12-27",
+          "revenue": 143756.0,
+          "gross_profit": 69231.0,
+          "net_income": 42097.0,
+          "operating_cash_flow": 53925.0,
+          "total_assets": 379297.0,
+          "total_liabilities": 291107.0,
+          "total_equity": 88190.0,
+          "current_assets": 158104.0,
+          "current_liabilities": 162367.0
+        },
+        {
+          "period": "2026-03-31",
+          "source_period_end": "2026-03-28",
+          "revenue": 111184.0,
+          "gross_profit": 54781.0,
+          "net_income": 29578.0,
+          "operating_cash_flow": 28702.0,
+          "total_assets": 371082.0,
+          "total_liabilities": 264591.0,
+          "total_equity": 106491.0,
+          "current_assets": 144114.0,
+          "current_liabilities": 134641.0
+        },
+        {
+          "period": "2026-06-30",
+          "source_period_end": "2026-06-27",
+          "revenue": 109417.0,
+          "gross_profit": 54770.0,
+          "net_income": 29789.0,
+          "operating_cash_flow": 34369.0,
+          "total_assets": 383266.0,
+          "total_liabilities": 275746.0,
+          "total_equity": 107520.0,
+          "current_assets": 149818.0,
+          "current_liabilities": 149326.0
+        },
+        {
+          "period": "2026-09-30",
+          "source_period_end": "2026-09-26",
+          "revenue": 114477.0,
+          "gross_profit": 54820.0,
+          "net_income": 30711.0,
+          "operating_cash_flow": 28101.0,
+          "total_assets": 404548.0,
+          "total_liabilities": 292455.0,
+          "total_equity": 112093.0,
+          "current_assets": 173857.0,
+          "current_liabilities": 169915.0
+        }
+      ]
+    },
+    {
+      "symbol": "KO",
+      "cik": "0000021344",
+      "latest_period": "2026-09-30",
+      "equity_source_key": "totalCommonEquity",
+      "quarters": [
+        {
+          "period": "2025-12-31",
+          "source_period_end": "2025-12-31",
+          "revenue": 11822.0,
+          "gross_profit": 7099.0,
+          "net_income": 2271.0,
+          "operating_cash_flow": 3756.0,
+          "total_assets": 104816.0,
+          "total_liabilities": 70541.0,
+          "total_equity": 32169.0,
+          "current_assets": 31044.0,
+          "current_liabilities": 21281.0
+        },
+        {
+          "period": "2026-03-31",
+          "source_period_end": "2026-04-03",
+          "revenue": 12472.0,
+          "gross_profit": 7852.0,
+          "net_income": 3924.0,
+          "operating_cash_flow": 2021.0,
+          "total_assets": 104217.0,
+          "total_liabilities": 68483.0,
+          "total_equity": 33633.0,
+          "current_assets": 30390.0,
+          "current_liabilities": 22378.0
+        },
+        {
+          "period": "2026-06-30",
+          "source_period_end": "2026-07-03",
+          "revenue": 13380.0,
+          "gross_profit": 8415.0,
+          "net_income": 4425.0,
+          "operating_cash_flow": 5522.0,
+          "total_assets": 107922.0,
+          "total_liabilities": 69607.0,
+          "total_equity": 36150.0,
+          "current_assets": 32876.0,
+          "current_liabilities": 25200.0
+        },
+        {
+          "period": "2026-09-30",
+          "source_period_end": "2026-10-02",
+          "revenue": 13380.0,
+          "gross_profit": 8450.0,
+          "net_income": 4009.0,
+          "operating_cash_flow": 4928.0,
+          "total_assets": 107950.0,
+          "total_liabilities": 68417.0,
+          "total_equity": 37372.0,
+          "current_assets": 33326.0,
+          "current_liabilities": 24209.0
+        }
+      ]
+    },
+    {
+      "symbol": "MSFT",
+      "cik": "0000789019",
+      "latest_period": "2026-09-30",
+      "equity_source_key": "equity",
+      "quarters": [
+        {
+          "period": "2025-12-31",
+          "source_period_end": "2025-12-31",
+          "revenue": 81273.0,
+          "gross_profit": 55295.0,
+          "net_income": 38458.0,
+          "operating_cash_flow": 35758.0,
+          "total_assets": 665302.0,
+          "total_liabilities": 274427.0,
+          "total_equity": 390875.0,
+          "current_assets": 180190.0,
+          "current_liabilities": 130005.0
+        },
+        {
+          "period": "2026-03-31",
+          "source_period_end": "2026-03-31",
+          "revenue": 82886.0,
+          "gross_profit": 56058.0,
+          "net_income": 31778.0,
+          "operating_cash_flow": 46679.0,
+          "total_assets": 694228.0,
+          "total_liabilities": 279861.0,
+          "total_equity": 414367.0,
+          "current_assets": 175329.0,
+          "current_liabilities": 136661.0
+        },
+        {
+          "period": "2026-06-30",
+          "source_period_end": "2026-06-30",
+          "revenue": 90007.0,
+          "gross_profit": 60482.0,
+          "net_income": 35766.0,
+          "operating_cash_flow": 55441.0,
+          "total_assets": 758376.0,
+          "total_liabilities": 315989.0,
+          "total_equity": 442387.0,
+          "current_assets": 207710.0,
+          "current_liabilities": 168825.0
+        },
+        {
+          "period": "2026-09-30",
+          "source_period_end": "2026-09-30",
+          "revenue": 92279.0,
+          "gross_profit": 62559.0,
+          "net_income": 36629.0,
+          "operating_cash_flow": 58000.0,
+          "total_assets": 779403.0,
+          "total_liabilities": 308894.0,
+          "total_equity": 470509.0,
+          "current_assets": 186137.0,
+          "current_liabilities": 151968.0
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "fin.gross_margin@AAPL": 0.48785591666423017,
+    "fin.net_margin@AAPL": 0.27603511864236874,
+    "fin.roe@AAPL": 1.2761468908552864,
+    "fin.current_ratio@AAPL": 1.0231998352117235,
+    "fin.debt_to_assets@AAPL": 0.7229179232130675,
+    "fin.ocf_to_net_income@AAPL": 1.09776432759599,
+    "fin.gross_margin@KO": 0.6231832961178361,
+    "fin.net_margin@KO": 0.2865397422337133,
+    "fin.roe@KO": 0.41999942579885735,
+    "fin.current_ratio@KO": 1.3765954810194556,
+    "fin.debt_to_assets@KO": 0.6337841593330246,
+    "fin.ocf_to_net_income@KO": 1.1092350810034863,
+    "fin.gross_margin@MSFT": 0.6765691523907114,
+    "fin.net_margin@MSFT": 0.4116988266535814,
+    "fin.roe@MSFT": 0.3320594736860485,
+    "fin.current_ratio@MSFT": 1.2248433880817013,
+    "fin.debt_to_assets@MSFT": 0.3963212869337172,
+    "fin.ocf_to_net_income@MSFT": 1.3733199655053951
+  },
+  "sources": [
+    {
+      "name": "S&P Global Market Intelligence（经 stockanalysis.com 公开页）",
+      "retrieved_at": "2026-12-19",
+      "urls": [
+        "https://stockanalysis.com/stocks/aapl/financials/income-statement/?p=quarterly",
+        "https://stockanalysis.com/stocks/aapl/financials/balance-sheet/?p=quarterly",
+        "https://stockanalysis.com/stocks/aapl/financials/cash-flow-statement/?p=quarterly",
+        "https://stockanalysis.com/stocks/ko/financials/income-statement/?p=quarterly",
+        "https://stockanalysis.com/stocks/ko/financials/balance-sheet/?p=quarterly",
+        "https://stockanalysis.com/stocks/ko/financials/cash-flow-statement/?p=quarterly",
+        "https://stockanalysis.com/stocks/msft/financials/income-statement/?p=quarterly",
+        "https://stockanalysis.com/stocks/msft/financials/balance-sheet/?p=quarterly",
+        "https://stockanalysis.com/stocks/msft/financials/cash-flow-statement/?p=quarterly"
+      ],
+      "note": "季度三表原始科目（收入、毛利、净利润、经营现金流、总资产、总负债、权益、流动资产、流动负债）；页面标注数据来自 S&P Global Market Intelligence，最后更新 2026-11-03。"
+    },
+    {
+      "name": "SEC EDGAR XBRL companyconcept（AAPL 收入抽查）",
+      "retrieved_at": "2026-12-19",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json",
+      "note": "10-Q：2025-12-27 单季 143,756；2026-03-28 单季 111,184；2026-06-27 单季 109,417、9M 364,357；10-K：2026-09-26 全年 478,834 → Q4 = 478,834 − 364,357 = 114,477（百万美元）。与 S&P 及夹具一致。"
+    }
+  ]
+}

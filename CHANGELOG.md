@@ -15,6 +15,16 @@
 - 测试 `tests/test_evidence_freshness.py` 7 项（mtime 无关与 CRLF、源码变化、产物改动、缺失/未盖戳、锁定基线、渲染、仓库清单一致）。
 - 影响：新克隆/交接包可复核证据时效（旧判据在新克隆上实测 18 项全过期）；`src/`、22 项指标与评估产物不变。
 
+**改进：财务金标准集（#71）**
+
+- 新增 `fixtures/financial_golden_v1.json`：独立数据源（S&P Global，经 stockanalysis.com，2026-12-19）
+  的 3 家（AAPL/KO/MSFT）× 最新 4 季 × 9 原始科目 + 独立算式 18 格期望值；来源/选择规则/限制随文件。
+- 新增 `evals/financial_golden_eval.py`：独立纯算术比对（±0.5pp，实测最大偏差 0.0000pp）+
+  错位 TTM 探针（AAPL 插 2 行插值月，判失败 3 格：净利率 / ROE / OCF÷净利润）；
+  产物 `evals/financial_golden_results.json`、`evals/financial_golden_report.md`，登记进证据清单（18 → 19 条）。
+- 新增 `tests/test_financial_golden.py` 5 项；全量测试 83 文件 / 769 项 / 0 失败。
+- 未改 `src/`、未改既有评估产物与 22 项指标；财务场景首次有外部真值校验。
+
 ## 0.10.0 — 2026-12-07
 
 **新增：财务场景接入 Agent（改进 #69，能力对齐，非分析升级）**

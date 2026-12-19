@@ -1,5 +1,5 @@
 # test_rules
-# status=PASS exit=0 duration=1.95s passed=19 failed=0 errors=0
+# status=PASS exit=0 duration=3.01s passed=19 failed=0 errors=0
 ...................                                                      [100%]
-19 passed in 0.17s
+19 passed in 0.13s
 

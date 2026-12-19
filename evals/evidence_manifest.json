@@ -81,11 +81,12 @@
     "tests/test_dry_run.py": "778bf07518094050756c8e919066b8e8fcd86c1c",
     "tests/test_engine_agent.py": "57fcad3d13f170909f3c6eeeea4058bd2eec085e",
     "tests/test_evidence_chain.py": "3ba98a704dedbfecfe30736f30e9ef85c6fb8c2a",
-    "tests/test_evidence_freshness.py": "04151a1a60d8d3d077160e1d175f8012a5c35538",
+    "tests/test_evidence_freshness.py": "0e81b50948f2ec1321561d8ba199bb700401e6d1",
     "tests/test_explore.py": "a02e9be6877d630dde8d70c95d276be3dfa891fa",
     "tests/test_extremes.py": "6bb2f9817cd1992894a2cb8838cdb1e0d08ab8d8",
     "tests/test_financial_attribution.py": "f2be0fd02d538132bd8e4332fa78bacad18bde67",
     "tests/test_financial_baseline.py": "18a9aa8742a38eb2b94bca5185bee473db12c4e4",
+    "tests/test_financial_golden.py": "6bf072d9df2179a63300545e84aeb6734db3cd88",
     "tests/test_financial_scene.py": "b42af265648b23effbf0567e390f64515ae27077",
     "tests/test_forecast.py": "7d8236fb097fc0e5359c3e80d47d9a8cc9cf27b8",
     "tests/test_grouped_quality.py": "ae5690a4e29789afcf1f32e27adac5d92610d403",
@@ -136,9 +137,9 @@
     "tests/test_viz_export.py": "5b57721907e43d66756b093c1c990659aefb78f9",
     "tests/test_viz_series.py": "8989f9fdfd27a08810f9e1f36cdcdeffd51fba26"
    },
-   "src_sha1": "f17673e72a5071895953aa512b5d4c250b51e229",
-   "artifact_sha1": "56458c77040285085a525f74a92e625301c6c739",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "src_sha1": "54cbe0b18332cb5da0ab41255354576412911ec0",
+   "artifact_sha1": "1c73f5431cad6a6041416a6876aeb63efc939877",
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/robustness_results.json": {
    "label": "鲁棒性 37/37",
@@ -159,6 +160,7 @@
     "evals/conclusion_eval.py": "04c33d43cfeec473c15f23bde5e890ec1c97af2d",
     "evals/conclusion_gate_eval.py": "b6137276e5140d00fb095272e17854b5899e676a",
     "evals/d3_expansion_eval.py": "9488e6489a51789016e0e7c3b25e136ff001a8e2",
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "evals/forecast_eval.py": "d65295d453a82935b422c1347b46ccf940a6c2ab",
     "evals/holdout.py": "6b716a437185a0a7159491f6fda071d65af5a185",
     "evals/interval.py": "150f2e60b14884a4d5a9b5f5efb8be0db72e1fcb",
@@ -216,9 +218,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "f111d9268d4991235ca79b5536dfa69813d136dc",
+   "src_sha1": "2d1bd885af0d26d26d466a128a833b311be2bd0c",
    "artifact_sha1": "9d3b0f9181247cda35442b51b06931645224c29f",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/conclusion_gate_v2_results.json": {
    "label": "结论门禁 24/24",
@@ -239,6 +241,7 @@
     "evals/conclusion_eval.py": "04c33d43cfeec473c15f23bde5e890ec1c97af2d",
     "evals/conclusion_gate_eval.py": "b6137276e5140d00fb095272e17854b5899e676a",
     "evals/d3_expansion_eval.py": "9488e6489a51789016e0e7c3b25e136ff001a8e2",
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "evals/forecast_eval.py": "d65295d453a82935b422c1347b46ccf940a6c2ab",
     "evals/holdout.py": "6b716a437185a0a7159491f6fda071d65af5a185",
     "evals/interval.py": "150f2e60b14884a4d5a9b5f5efb8be0db72e1fcb",
@@ -296,9 +299,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "f111d9268d4991235ca79b5536dfa69813d136dc",
+   "src_sha1": "2d1bd885af0d26d26d466a128a833b311be2bd0c",
    "artifact_sha1": "4cdbe4c9b7f472135f867507816ca57a536f4fdf",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/eval_results.json": {
    "label": "22 项规则指标",
@@ -319,6 +322,7 @@
     "evals/conclusion_eval.py": "04c33d43cfeec473c15f23bde5e890ec1c97af2d",
     "evals/conclusion_gate_eval.py": "b6137276e5140d00fb095272e17854b5899e676a",
     "evals/d3_expansion_eval.py": "9488e6489a51789016e0e7c3b25e136ff001a8e2",
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "evals/forecast_eval.py": "d65295d453a82935b422c1347b46ccf940a6c2ab",
     "evals/holdout.py": "6b716a437185a0a7159491f6fda071d65af5a185",
     "evals/interval.py": "150f2e60b14884a4d5a9b5f5efb8be0db72e1fcb",
@@ -376,9 +380,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "f111d9268d4991235ca79b5536dfa69813d136dc",
+   "src_sha1": "2d1bd885af0d26d26d466a128a833b311be2bd0c",
    "artifact_sha1": "9a513c314523b339ed57db9f12118936a5d2d396",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/real_data_results.json": {
    "label": "真实数据 14 项验收",
@@ -409,6 +413,7 @@
     "evals/conclusion_eval.py": "04c33d43cfeec473c15f23bde5e890ec1c97af2d",
     "evals/conclusion_gate_eval.py": "b6137276e5140d00fb095272e17854b5899e676a",
     "evals/d3_expansion_eval.py": "9488e6489a51789016e0e7c3b25e136ff001a8e2",
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "evals/forecast_eval.py": "d65295d453a82935b422c1347b46ccf940a6c2ab",
     "evals/holdout.py": "6b716a437185a0a7159491f6fda071d65af5a185",
     "evals/interval.py": "150f2e60b14884a4d5a9b5f5efb8be0db72e1fcb",
@@ -466,9 +471,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "f111d9268d4991235ca79b5536dfa69813d136dc",
+   "src_sha1": "2d1bd885af0d26d26d466a128a833b311be2bd0c",
    "artifact_sha1": "c479c8dc0a6121b8e1cf670fee1bbbeff4654735",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/mode_compare_results.json": {
    "label": "Agent 对照 13 用例",
@@ -490,6 +495,7 @@
     "evals/conclusion_eval.py": "04c33d43cfeec473c15f23bde5e890ec1c97af2d",
     "evals/conclusion_gate_eval.py": "b6137276e5140d00fb095272e17854b5899e676a",
     "evals/d3_expansion_eval.py": "9488e6489a51789016e0e7c3b25e136ff001a8e2",
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "evals/forecast_eval.py": "d65295d453a82935b422c1347b46ccf940a6c2ab",
     "evals/holdout.py": "6b716a437185a0a7159491f6fda071d65af5a185",
     "evals/interval.py": "150f2e60b14884a4d5a9b5f5efb8be0db72e1fcb",
@@ -547,9 +553,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "f111d9268d4991235ca79b5536dfa69813d136dc",
+   "src_sha1": "2d1bd885af0d26d26d466a128a833b311be2bd0c",
    "artifact_sha1": "a0f745dffaab724ff2586c7481d4e9fa10a1a23d",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/llm_eval_results.json": {
    "label": "LLM 计划指标",
@@ -569,7 +575,7 @@
    },
    "src_sha1": "7de179aca0f5064ccb8a22e4ea35cb1cff964e73",
    "artifact_sha1": "57c82caa494f9501b6ccc3d0d10218b74adf65a1",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/agent_eval_results.json": {
    "label": "Agent 指标",
@@ -589,7 +595,7 @@
    },
    "src_sha1": "0075eb916eeda2f98aa3c283af64ba67817d6bd0",
    "artifact_sha1": "32cf072a81d0d042615305fc46dfe2e6d9fc7473",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/agent_stock_results.json": {
    "label": "股票 Agent 门控",
@@ -607,7 +613,7 @@
    },
    "src_sha1": "c79304190d9a0cb0ffa7414fd767fac2fa424a2e",
    "artifact_sha1": "05739014f09bb39b420327f46b603b6a87f85086",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/holdout_results.json": {
    "label": "holdout 三折",
@@ -667,7 +673,7 @@
    },
    "src_sha1": "8627ded6b42eb6e57229cb1edad46d860d1163af",
    "artifact_sha1": "48ba7bd6b3a6e918120f25642e5f7baebaddab34",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/probe_eval_results.json": {
    "label": "探针",
@@ -722,7 +728,7 @@
    },
    "src_sha1": "17fad7311787009f8b6ee2445d37f861d52e9d1f",
    "artifact_sha1": "2ae1d3fc5db8ec0c61105700beaf6c32c687753a",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/conclusion_eval_results.json": {
    "label": "结论评估",
@@ -777,7 +783,7 @@
    },
    "src_sha1": "c6dc244297c2dac3b854a1dd0de973fd434ca431",
    "artifact_sha1": "aeeac207e33767a4d91302791728c84ab939c1fb",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/benchmark_results.json": {
    "label": "规模与性能",
@@ -798,7 +804,7 @@
    },
    "src_sha1": "1817f195674db85772d76ebd01b0857d17eb4fc3",
    "artifact_sha1": "37e08715b2af865124d10e44073216e85dedaf29",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   },
   "evals/agent_financial_results.json": {
    "label": "财务 Agent",
@@ -816,7 +822,25 @@
    },
    "src_sha1": "aba4e68e44476b2589687b6410476b030d086c4b",
    "artifact_sha1": "3905ca3ae2bfc324214074a36955061bd36175d0",
-   "stamped_at": "2026-12-19T21:37:34+08:00"
+   "stamped_at": "2026-12-19T22:04:32+08:00"
+  },
+  "evals/financial_golden_results.json": {
+   "label": "财务金标准（3 家 × 6 比率）",
+   "deps": [
+    "src/mtsa/scenarios/financial.py",
+    "evals/financial_golden_eval.py",
+    "fixtures/financial_golden_v1.json",
+    "fixtures/financial_av_v1.csv"
+   ],
+   "files": {
+    "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
+    "fixtures/financial_av_v1.csv": "8f7e0e5384866d3bca2a98e0703f44ff7466d4d1",
+    "fixtures/financial_golden_v1.json": "5816c203dad26d35bb0a1b18f19c1b21dc49bf87",
+    "src/mtsa/scenarios/financial.py": "4b621d91f4c021e4b8e90931ff4ed291b496a275"
+   },
+   "src_sha1": "be28b66c2e2c42b4712831276b403bca41f98fec",
+   "artifact_sha1": "2c0501f29055fcb9b2d0417115b0fede2ec793df",
+   "stamped_at": "2026-12-19T22:04:32+08:00"
   }
  }
 }

@@ -54,6 +54,18 @@
 SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403（"Undeclared Automated Tool"），
 因此走 Alpha Vantage 聚合层；若以后要直连，需换网络出口或申请 SEC 的自动化访问许可。
 
+### 1.3 财务金标准集（2026-12-19，`fixtures/financial_golden_v1.json`）
+
+| 项 | 值 |
+| --- | --- |
+| 用途 | 校验财务场景 6 个比率（#71，`evals/financial_golden_eval.py`）；**不是**流水线输入数据 |
+| 来源 | S&P Global Market Intelligence，经 stockanalysis.com 公开页抓取（`/stocks/<sym>/financials/<statement>/?p=quarterly`） |
+| 覆盖 | 3 家（AAPL / KO / MSFT）× 最新 4 季 × 9 个原始科目；金标准 18 格比率 |
+| 抓取时间 | 2026-12-19；页面标注数据最后更新 2026-11-03 |
+| 与 AV 的关系 | 同季度 9 个关键科目与 `financial_av_v1.csv` 逐项核对，差 ≤0.5 百万美元才纳入；来源、选择规则与差异记在 JSON 的 `sources` / `selection_rule` / `caveats` |
+| 抽查 | SEC EDGAR XBRL `companyconcept` 对 AAPL 季度收入抽查一致（本机直连 `data.sec.gov` 仍 403，经 fetch 代理可读） |
+| 许可 | 数据来自公开申报、经 S&P Global 整理；仅用于本项目内部评估与复算，不再分发原始数据 |
+
 ## 2. 必须原样保留的署名文本
 
 - **Open-Meteo Archive API**（CC BY 4.0）

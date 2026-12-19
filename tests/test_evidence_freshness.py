@@ -114,7 +114,7 @@ def test_render_flags_each_status():
 
 
 def test_repo_manifest_covers_evidence():
-    """H5 仓库态：清单覆盖全部 18 项；非锁定 14 项新鲜、4 项锁定、无阻塞状态。"""
+    """H5 仓库态：清单覆盖全部 19 项；非锁定 15 项新鲜、4 项锁定、无阻塞状态。"""
     listed = {rel for rel, _, _ in EF.EVIDENCE}
     for must in ("evals/test_logs/summary.json",
                  "evals/robustness_results.json",
@@ -127,7 +127,7 @@ def test_repo_manifest_covers_evidence():
         assert must in listed, must
     rows = EF.check()
     status = {r["file"]: r["status"] for r in rows}
-    assert len(rows) == len(listed) == 18
+    assert len(rows) == len(listed) == 19
     assert {k for k, v in status.items() if v == "locked"} == set(EF.LOCKED)
     assert {k for k, v in status.items() if v == "fresh"} == listed - set(EF.LOCKED)
     assert not EF.has_blocking(rows)

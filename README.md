@@ -130,7 +130,7 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 
 | 维度 | 结论 | 关键数字 | 证据 | 证据生成 |
 | --- | --- | --- | --- | --- |
-| 工程基线 | **通过** | 82 个测试文件 / 764 项 / 0 失败 / **墙钟 327.8 s**（4 进程并行；文件耗时合计约 1273 s） | `evals/test_logs/summary.json` | 2026-12-07 09:24 |
+| 工程基线 | **通过** | 83 个测试文件 / 769 项 / 0 失败 / **墙钟 471.1 s**（4 进程并行；文件耗时合计约 1846 s） | `evals/test_logs/summary.json` | 2026-12-19 22:04 |
 | 异常检测准确性 | **通过** | 9 站数据集、**154 个 holdout 事件**：精确率 **0.7725**（95% CI 0.719–0.821）、召回 **0.9646**（0.933–0.988）；事件级 0.9551、集体异常 1.0000。三折阈值 5/5/5 一致；**fold2 精确率 0.686 仍低于 0.70 门线**（判定用逐折均值）。注：多站不再插值（#54）后重测，召回上升、精确率略降 | `evals/eval_results.json` 的 `_split_eval` | 2026-12-06 |
 | 鲁棒性 | **通过** | 37 个坏输入与边界用例 37/37，0 崩溃；失败均带错误码与出错节点 | `evals/robustness_results.json` | 2026-12-06 |
 | 结论级门禁（独立数据 v2） | **通过** | 24/24（10 pipeline + 10 agent + 4 非劣性）；事件级命中 R=0.9667、F1=0.9831；点级 P=1.000 / R=0.840 | `evals/conclusion_gate_v2_results.json` | 2026-12-06 |
@@ -141,14 +141,16 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 | 股票 Agent（E4） | **通过** | 4 用例：门控一致率 1.0、场景层完整率 1.0、需求覆盖率 1.00；平均 2.75 步（2 例 `model_finished`、2 例 `budget_exhausted`） | `evals/agent_stock_results.json`、`doc/评估设计.md` 6.5.1 | 2026-12-06 |
 | 财务 Agent（W6） | **能力对齐** | 4 用例成功率 1.0、需求覆盖 1.0、下限达标 1.0、比率与 pipeline 逐项一致、越界 0；每例 2 步。**不宣称按需跳过检验**：纯比率问题仍跑检验，且比 pipeline 多 randomness/chi2 两族（210 vs 150 行） | `evals/agent_financial_results.json`、`doc/评估设计.md` 6.23 | 2026-12-07 |
 | 判据命中（财务） | **链路通过** | 8 条启用规则在两份数据上各评估 12 次，共命中 8 次；R003/R004/R007 零命中，最近观测距阈值 2.58 / 7.71 / 11.10pp（数据里没有这种情形）；二次复算一致 | `evals/rule_results.json`、`evals/rule_report.md` | 2026-12-06 |
+| 财务金标准（#71） | **通过** | 3 家（AAPL / KO / MSFT）× 6 比率 = 18 格，与独立数据源（S&P Global，经 stockanalysis.com）的独立算式差 **0.0000pp**（容差 ±0.5pp）；错位 TTM 探针（AAPL 插入 2 行插值月，模拟 #54）判失败 3 格（净利率 / ROE / OCF÷净利润），其它公司与点值比率不误伤 | `evals/financial_golden_results.json`、`evals/financial_golden_report.md`、`doc/评估设计.md` 6.24 | 2026-12-19 |
 | 规模与性能 | **有明确上限** | 20 万行上限（`MTSA_MAX_ROWS`）；1e5 行 37.1 s、2e5 行 123.9 s、5e5 行 736 s、1e6 未完成 | `doc/评估设计.md`、`doc/改进记录.md` #4/#6 | —（文档口径） |
 | 交付形态（E1 / E3） | **可用** | `mtsa-api` 9 个路由：7 个分析/产物接口 + 任务列表 `GET /analyses` + `GET /metrics`；SQLite 任务仓储（`MTSA_API_DB`）重启后仍能查状态与产物，重启前活跃任务标 `INTERRUPTED`；保留期 `MTSA_API_RETENTION_DAYS` 只清记录不删产物；27 项接口与仓储测试；真实 uvicorn 跨进程与运维面验证 | `tests/test_api.py`、`tests/test_api_store.py`、`tests/test_api_ops.py`、`doc/接口与字段.md` 第 7 节 | 2026-11-03 |
 
 **证据时效**：`python scripts/evidence_freshness.py` 读 `evals/evidence_manifest.json`，比对「盖戳时记录的依赖源码内容指纹」与当前源码指纹，并校验产物自身哈希（SHA1，CRLF 归一为 LF；**不看 mtime**，新克隆/换机器结论一致）。评估批跑完后用 `python scripts/evidence_freshness.py --stamp` 重盖戳。
 
-2026-12-19 复核（哈希口径）：**14 新鲜 / 4 锁定基线 / 0 过期**（18 个产物）。这 14 项是 W4–W6 收口时重跑的（与源码在同一次提交 `3e0fbac` 落库）——
+2026-12-19 复核（哈希口径）：**15 新鲜 / 4 锁定基线 / 0 过期**（19 个产物）。其中 14 项是 W4–W6 收口时重跑的（与源码在同一次提交 `3e0fbac` 落库）——
 测试、22 项规则指标、鲁棒性 37/37、24 项结论门禁、预测 F3–F6、两模式对照 13 用例、
 结论级评估、LLM 计划、Agent 指标、稳定性、探针、判据命中、财务 Agent；
+第 15 项是 2026-12-19 新增的财务金标准（#71）；测试汇总随 #71 复跑刷新（`summary.json`）。
 22 项指标逐叶比对 **0 差异**。
 
 剩下 4 项全部是**阶段基线或长基准**，在清单里登记为 `locked`：不重跑，也不参与过期判定：
@@ -164,7 +166,7 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 > 复现顺序：`python -m evals.mode_compare --out-root artifacts/t212_compare`
 > → `python -m evals.conclusion_eval` → `python -m evals.run_evals`。
 
-**规模数字**（2026-12-07 实测）：`src/mtsa` 42 个 py / 13,960 行；`tests` 目录 84 个 py（82 个测试文件，逐文件入口统计；用例数见 `evals/test_logs/summary.json`）；`evals` 26 个 py / 9,504 行；真实数据 registry 17 份（5 个来源：Open-Meteo / NOAA GHCN-Daily / DWD / ECCC / ASOS；2 种频率：hourly 14、daily 3）。
+**规模数字**（2026-12-19 实测）：`src/mtsa` 42 个 py / 13,960 行；`tests` 目录 85 个 py（83 个测试文件，逐文件入口统计；用例数见 `evals/test_logs/summary.json`）；`evals` 27 个 py / 9,789 行；真实数据 registry 17 份（5 个来源：Open-Meteo / NOAA GHCN-Daily / DWD / ECCC / ASOS；2 种频率：hourly 14、daily 3）。
 
 **评估指标**：29 项 = 22 项规则模式阈值指标 + 3 项 LLM 模式指标（合法率、回退率、覆盖率）+ 4 项 Agent 指标（后 7 项仅在对应评估缓存存在时纳入判定）。LLM 覆盖率只统计合法计划，回退时不计入平均——否则「模型全挂」会被算成高覆盖。
 
@@ -270,7 +272,7 @@ python -m mtsa.cli run --scene weather --input fixtures/weather_v1.csv \
 src/mtsa/            引擎：导入 / 摘要 / 质量 / 预处理 / 指标 / 频域 / 检验 / 异常 / 图表 / 报告 / 编排
   scenarios/         场景适配器（weather 主场景；stock、financial 均已接入 Agent）
 scripts/             一键 demo、真实数据抓取与标注、Word/PDF 文档生成
-tests/               82 个测试文件
+tests/               83 个测试文件
 evals/               22 个评估脚本与工具 + 结果 JSON + 评估记录
 fixtures/            固定样例、真实数据 registry、标签与真值
 artifacts/           运行产物（按 run_id 隔离，不入库）
