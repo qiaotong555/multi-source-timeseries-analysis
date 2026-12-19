@@ -84,5 +84,6 @@
 | W4（#66–#67） | 比率同比基准、按规则 ID 的判据命中评估 | 单测手算 AAPL；`evals.rule_eval` 13 项检查 | 通过 |
 | W5（#68） | 杜邦三因子与净利润两因子归因 | 恒等式残差 ≤1e-9、手算对照、22 项 0 差异 | 通过 |
 | W6（#69） | 财务场景接入 Agent | `evals.agent_financial_eval` 4 用例；实测**无分析增益**（能力对齐） | 通过 |
+| #70（2026-12-19） | 证据时效改内容哈希：`evals/evidence_manifest.json`、`--stamp`、7 项测试 | `pytest tests/test_evidence_freshness.py` 7 项；`evidence_freshness.py` 退出码 0（14 新鲜 / 4 锁定）；副本重置 mtime 复跑一致；全量测试（副本）82 文件 / 764 项 | 通过 |
 
 逐条数字与保留意见见 `spec/当前开发任务.md` 的 W4–W6 与 `doc/改进记录.md` #66–#69。

@@ -4,6 +4,17 @@
 停在 0.6.1，0.7.0 起的版本（含 0.8.0）没有上传，原因是缺发布令牌。
 每个版本的能力边界与实测数字见 `README.md` 第 3、4 节，完整评估结论在 `evals/`。
 
+## 未发布 — 2026-12-19
+
+**改进：证据时效改为内容哈希（改进 #70）**
+
+- `scripts/evidence_freshness.py` 不再比对 mtime：读 `evals/evidence_manifest.json`，盖戳时记录每个证据依赖源码文件的 SHA1（CRLF 归一为 LF）汇总成 `src_sha1`，并记录产物 `artifact_sha1`。
+- 判定六态：`fresh` / `stale`（列出变化的依赖文件）/ `locked` / `missing` / `modified` / `unstamped`；退出码 0 当且仅当没有 `stale` / `missing` / `modified` / `unstamped`。
+- 4 个锁定基线（真实数据 10-24、D3 10-24、holdout 10-25、benchmark 10-23）登记为 `locked`：不重跑、不参与过期判定。
+- 新增 `--stamp`：评估批全部跑完后重盖戳；盖戳不等于重跑。
+- 测试 `tests/test_evidence_freshness.py` 7 项（mtime 无关与 CRLF、源码变化、产物改动、缺失/未盖戳、锁定基线、渲染、仓库清单一致）。
+- 影响：新克隆/交接包可复核证据时效（旧判据在新克隆上实测 18 项全过期）；`src/`、22 项指标与评估产物不变。
+
 ## 0.10.0 — 2026-12-07
 
 **新增：财务场景接入 Agent（改进 #69，能力对齐，非分析升级）**

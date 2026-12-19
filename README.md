@@ -144,14 +144,14 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 | 规模与性能 | **有明确上限** | 20 万行上限（`MTSA_MAX_ROWS`）；1e5 行 37.1 s、2e5 行 123.9 s、5e5 行 736 s、1e6 未完成 | `doc/评估设计.md`、`doc/改进记录.md` #4/#6 | —（文档口径） |
 | 交付形态（E1 / E3） | **可用** | `mtsa-api` 9 个路由：7 个分析/产物接口 + 任务列表 `GET /analyses` + `GET /metrics`；SQLite 任务仓储（`MTSA_API_DB`）重启后仍能查状态与产物，重启前活跃任务标 `INTERRUPTED`；保留期 `MTSA_API_RETENTION_DAYS` 只清记录不删产物；27 项接口与仓储测试；真实 uvicorn 跨进程与运维面验证 | `tests/test_api.py`、`tests/test_api_store.py`、`tests/test_api_ops.py`、`doc/接口与字段.md` 第 7 节 | 2026-11-03 |
 
-**证据时效**：`python scripts/evidence_freshness.py` 逐个比对「产物 mtime」与「它依赖源码的最后修改时间」。
+**证据时效**：`python scripts/evidence_freshness.py` 读 `evals/evidence_manifest.json`，比对「盖戳时记录的依赖源码内容指纹」与当前源码指纹，并校验产物自身哈希（SHA1，CRLF 归一为 LF；**不看 mtime**，新克隆/换机器结论一致）。评估批跑完后用 `python scripts/evidence_freshness.py --stamp` 重盖戳。
 
-2026-12-07 复核：**14 新鲜 / 4 过期**（18 个产物）。W4–W6 收口把能重跑的都重跑了——
+2026-12-19 复核（哈希口径）：**14 新鲜 / 4 锁定基线 / 0 过期**（18 个产物）。这 14 项是 W4–W6 收口时重跑的（与源码在同一次提交 `3e0fbac` 落库）——
 测试、22 项规则指标、鲁棒性 37/37、24 项结论门禁、预测 F3–F6、两模式对照 13 用例、
 结论级评估、LLM 计划、Agent 指标、稳定性、探针、判据命中、财务 Agent；
 22 项指标逐叶比对 **0 差异**。
 
-剩下 4 项全部是**阶段基线或长基准**，不重跑：
+剩下 4 项全部是**阶段基线或长基准**，在清单里登记为 `locked`：不重跑，也不参与过期判定：
 
 | 项 | 不重跑的理由 |
 | --- | --- |
