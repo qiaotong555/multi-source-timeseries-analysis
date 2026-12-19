@@ -422,6 +422,10 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             return fail(ERR_REPLAY_INVALID,
                         "重放不接受 --param：计划参数已记录在轨迹中",
                         overrides=sorted(request.param_overrides))
+        if request.analyses:
+            return fail(ERR_REPLAY_INVALID,
+                        "重放不接受 --analyses：分析项已记录在轨迹中",
+                        analyses=list(request.analyses))
 
     # ---- 1. 导入 ----
     try:
@@ -511,6 +515,33 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             warnings.append(
                 f"检测到单侧疑似单位变化（{where}）：未自动换算。"
                 "单侧转移无法区分量纲变化与真实水平跳变，请在报告中人工核对。")
+
+    # ---- 4a. 分析项覆盖（P2：显式 --analyses / 请求字段；优先级高于关键词裁剪与模型计划）----
+    # 与 --param 同一原则：未知项、场景不支持项、空列表都中止并列出允许清单，不静默忽略。
+    if request.analyses is not None:
+        requested = list(dict.fromkeys(
+            str(a).strip() for a in request.analyses if str(a).strip()))
+        scene_unsupported = set(plan.not_supported or [])
+        allowed = sorted(set(TOOL_SPECS) - scene_unsupported)
+        unknown = sorted(set(requested) - set(TOOL_SPECS))
+        unsupported = sorted(set(requested) & scene_unsupported)
+        if not requested or unknown or unsupported:
+            parts = []
+            if not requested:
+                parts.append("列表为空")
+            if unknown:
+                parts.append("未知分析项 %s" % unknown)
+            if unsupported:
+                parts.append("场景不支持 %s" % unsupported)
+            return fail(ERR_INTERNAL_ERROR,
+                        "无效的 analyses 覆盖（" + "；".join(parts) + "）；已中止",
+                        reason="invalid_analyses", requested=requested,
+                        unknown=unknown, unsupported=unsupported, allowed=allowed)
+        plan.analyses = requested
+        events.append(EventRecord(
+            node="analyses_override", started_at=datetime.now().isoformat(timespec="seconds"),
+            elapsed_ms=0, status="succeeded", summary={"applied": requested},
+        ))
 
     # ---- 4b. 参数覆盖（调参入口，不修改适配器默认值）----
     if request.param_overrides:
@@ -917,6 +948,9 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     if forecast_res is not None:
         dataset_info["forecast"] = True
         dataset_info["forecast_horizon"] = forecast_res["horizon"]
+    # 显式覆盖分析项（--analyses）：只在用了才写，复现脚本据此带参；没给时字段集不变。
+    if request.analyses:
+        dataset_info["analyses_override"] = list(request.analyses)
     # 探索性分析：默认关闭。放在固定结论之后、报告之前，产出单独落盘，
     # 不参与 22 项指标——同输入两次可能得到不同代码，混进基线会失真。
     explore_res = None

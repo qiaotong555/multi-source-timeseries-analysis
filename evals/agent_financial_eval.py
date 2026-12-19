@@ -12,8 +12,9 @@
 4. **比率是否与 pipeline 逐项一致**（同参数各跑一次，按 `metric_id` 比对）。
 
 另外记录（不设阈值）：
-- 纯比率问题是否仍然跑了检验——2026-12-07 首跑显示**会跑**：模型把「计划中的检验
-  尚未执行」当作缺口，用掉下限额外的 1 步补上。因此本评估不声称「按需跳过检验」；
+- 纯比率问题是否仍然跑了检验：2026-12-07 首跑（W6）显示**会跑**（模型补了 1 步、工具把开关
+  全开，agent 210 行 vs pipeline 150 行）；P2（2026-12-19）起财务 `run_stat_tests` 按
+  `plan.analyses` 执行，纯比率问题两种模式都只出 0 行，含检验的问题两种模式同行数；
 - 步数与终止原因，用于说明 Agent 的额外成本。
 
 判定：
@@ -162,6 +163,8 @@ def main(argv=None) -> int:
         "steps": [r["steps"] for r in rows],
         "tests_run_on_ratio_questions": {
             r["id"]: r["tests_agent"] for r in rows if not r["must_run_tests"]},
+        "tests_parity": round(sum(1 for r in rows
+                                  if r["tests_agent"] == r["tests_pipeline"]) / n, 4),
     }
     checks = {
         "成功率=1.0": summary["success_rate"] == 1.0,
@@ -169,6 +172,7 @@ def main(argv=None) -> int:
         "下限达标=1.0": summary["floor_met"] == 1.0,
         "比率与 pipeline 一致": summary["ratio_parity"] == 1.0,
         "要求检验的用例确实跑了检验": summary["tests_required_ok"] == 1.0,
+        "检验行数与 pipeline 一致（同语义）": summary["tests_parity"] == 1.0,
         "无越界执行": summary["out_of_scope"] == 0,
     }
     passed = all(checks.values())
@@ -181,8 +185,8 @@ def main(argv=None) -> int:
         "summary": summary,
         "checks": checks,
         "passed": passed,
-        "scope_note": "财务 Agent 只改变检验是否执行，不增加比率；"
-                      "纯比率问题是否跑检验只记录，不判定。",
+        "scope_note": "财务 Agent 不增加比率（比率由 extra_metrics 恒算）；"
+                      "P2 起 run_stat_tests 按 plan.analyses 执行，检验族与 pipeline 同语义。",
     }
     os.makedirs(HERE, exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
@@ -219,18 +223,22 @@ def _render_md(doc: dict) -> str:
               f"| 越界执行 | {s['out_of_scope']} |",
               f"| 步数 | {s['steps']} |", ""]
     ratio_q = s["tests_run_on_ratio_questions"]
+    any_ratio_tests = any(v > 0 for v in ratio_q.values())
+    same_lines = s.get("tests_parity", 0.0) == 1.0
     lines += ["## 3. 读数注意", "",
-              "1. **纯比率问题仍会跑检验**：" +
-              "；".join(f"`{k}` 跑了 {v} 行" for k, v in ratio_q.items()) +
-              "。模型把「计划中的检验尚未执行」当作缺口，用下限额外的 1 步补上；"
-              "所以不能声称「按需跳过检验」。",
-              "2. **agent 的检验行数比 pipeline 多**（210 vs 150）：`run_stat_tests` 按工具语义"
-              "把分析开关全开，额外汇出 randomness / chi2_uniform 两族；这是 `_plan_for_tool` "
-              "的既有行为，不是本场景新增分析。比率不受影响。",
+              ("1. **纯比率问题仍会跑检验**：" if any_ratio_tests else
+               "1. **纯比率问题不产出检验行**（P2 后，两种模式一致）：") +
+              "；".join(f"`{k}` {v} 行" for k, v in ratio_q.items()) +
+              ("。模型把「计划中的检验尚未执行」当作缺口，用下限额外的 1 步补上；"
+               "所以不能声称「按需跳过检验」。" if any_ratio_tests else
+               "。工具可能仍被调用，但按 `plan.analyses` 执行、返回 0 行。"),
+              ("2. **agent 的检验行数比 pipeline 多**：`run_stat_tests` 按 `_plan_for_tool` 全开"
+               "（旧语义）。" if not same_lines else
+               "2. **两种模式的检验行数一致**：财务 `run_stat_tests` 按 `plan.analyses` 执行"
+               "（P2 起，与 pipeline 同语义），不再多出 randomness / chi2_uniform 两族。"),
               "3. 比率与 pipeline 逐项一致（容差 1e-9）——场景指标不依赖工具选择，"
               "这是设计使然，不是 Agent 的功劳。",
-              "4. Agent 的代价是 2 次模型调用；收益目前只是「API 上三个场景都支持 Agent」，"
-              "不是分析能力提升。", "",
+              f"4. 步数 {s['steps']}；Agent 的收益是 API 口径三场景一致，不是分析能力提升。", "",
               "## 4. 判定", "", "| 检查 | 结果 |", "| --- | --- |"]
     for k, v in doc["checks"].items():
         lines.append(f"| {k} | {'通过' if v else '**未通过**'} |")

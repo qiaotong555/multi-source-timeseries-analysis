@@ -1,6 +1,6 @@
 # 股票 Agent 评估（E4）
 
-> 生成：2026-12-07T09:40:52　场景：`stock`　模式：`agent`　计划器：`rule`
+> 生成：2026-12-19T22:42:01　场景：`stock`　模式：`agent`　计划器：`rule`
 
 ## 汇总
 
@@ -19,7 +19,7 @@
 | --- | --- | --- | --- | --- | --- |
 | s_return | succeeded | 2 | compute_metrics、run_stat_tests | 一致 | — |
 | s_anomaly | succeeded | 3 | detect_anomalies、compute_metrics、detect_change_points | 一致 | — |
-| s_changepoint | succeeded | 2 | compute_metrics、detect_change_points | 一致 | — |
+| s_changepoint | succeeded | 2 | detect_change_points、compute_metrics | 一致 | — |
 | s_mixed | succeeded | 4 | compute_metrics、run_stat_tests、detect_anomalies、detect_change_points | 一致 | — |
 
 口径：「门控一致」要求 —— 工具执行过，结论不得写「未执行」；工具没执行，结论必须写「未执行」。两条都查，防止把没查说成没发现。

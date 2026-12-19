@@ -81,6 +81,10 @@ class AnalysisRequest(MtsaModel):
     # 覆盖场景适配器给出的计划参数（如 anomaly_threshold）。键必须是计划中已存在的参数，
     # 未知键直接报错——静默忽略会让「调参」变成假象。
     param_overrides: dict[str, Any] = Field(default_factory=dict)
+    # 显式覆盖计划的分析项（按给定顺序去重；优先级高于关键词裁剪与模型计划）。
+    # 只接受 planner.TOOL_SPECS 内、且不在场景 not_supported 里的名字；未知项 / 不支持项 /
+    # 空列表一律失败（reason=invalid_analyses），不静默忽略；与 replay 互斥。
+    analyses: Optional[list[str]] = None
     seed: int = DEFAULT_SEED
     output_dir: Optional[str] = None
     # 运行模式。Agent 支持天气与股票场景（见 agent_runtime.AGENT_SCENES）；

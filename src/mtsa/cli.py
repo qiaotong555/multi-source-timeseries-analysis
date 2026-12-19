@@ -90,6 +90,10 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--seed", type=int, default=DEFAULT_SEED)
     r.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
                    help="覆盖计划参数，可重复，如 --param anomaly_threshold=7.5")
+    r.add_argument("--analyses", default=None, metavar="A,B",
+                   help="显式覆盖分析项（逗号分隔，如 trend,test 或 trend,stationarity）："
+                        "优先级高于关键词裁剪与模型计划；只接受对应场景支持的分析项；"
+                        "与 --replay 互斥")
     r.add_argument("--output", default=None, help="产物目录，默认 artifacts/<run_id>")
     r.add_argument("--request-id", default=None)
     r.add_argument("--mode", choices=("pipeline", "agent", "auto"), default=None,
@@ -255,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         group_column=args.group_column,
         dataset_note=args.dataset_note,
         param_overrides=_parse_overrides(args.param),
+        analyses=[a.strip() for a in args.analyses.split(",")] if args.analyses is not None else None,
         seed=args.seed,
         output_dir=args.output,
         mode=mode,

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 import pandas as pd
@@ -91,6 +92,64 @@ _RULE_NOTE = {
 }
 
 
+# ---------------- 分析项裁剪（P2，2026-12-19） ----------------
+# 财务的比率/同比/归因由 extra_metrics 恒算，与 plan.analyses 无关；analyses 只决定通用描述与检验：
+#   trend        → 通用趋势斜率/强度（描述性，不再隐式触发 Mann-Kendall）
+#   test         → 统计检验总开关：ADF/KPSS、Ljung-Box、Jarque-Bera、Mann-Kendall
+#   stationarity → ADF + KPSS；autocorr → Ljung-Box；normality → Jarque-Bera；randomness → 游程 + 卡方
+# 旧口径恒选 trend/test/stationarity/normality：纯比率问题也跑四族检验、报告多出一大节。
+# 新口径按问题关键词选（白盒规则）；显式 --analyses / 请求字段由引擎层覆盖，优先级更高。
+
+def _en(word: str) -> str:
+    """英文关键词用「非字母边界」，中文紧邻（如「做adf检验」）也能命中。"""
+    return r"(?<![a-z])" + re.escape(word) + r"(?![a-z])"
+
+
+_TEST_FAMILY_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("stationarity", r"平稳|单位根|非平稳|" + _en("adf") + "|" + _en("kpss")),
+    ("autocorr", r"自相关|自协方差|" + _en("ljung") + r"|白噪声|" + _en("white noise")),
+    ("normality", r"正态|分布形态|" + _en("jarque") + "|偏度|峰度"),
+    ("randomness", r"随机性|游程|" + _en("runs") + "|卡方|均匀分布"),
+)
+# 明确要求「做一整套检验」的词：即使已点名具体家族，也再加 test 总开关。
+_ALL_TESTS = r"统计检验|假设检验|(?:全部|所有|全套)(?:的)?(?:统计)?检验"
+# 「趋势是否显著」类问法：要的是 Mann-Kendall（test 总开关里含趋势检验）。
+_TREND_SIG = (r"趋势[^。；;？?]{0,6}显著|显著[^。；;？?]{0,6}趋势|趋势检验|单调趋势"
+              r"|" + _en("trend") + r"[^.;?]{0,20}significan"
+              r"|significan[^.;?]{0,20}" + _en("trend"))
+# 没有点名任何具体家族时，「显著 / 检验」这类泛化词按总开关 test 处理。
+_GENERIC_TEST = r"显著|significan|检验"
+# 常见否定先剥掉再匹配（「不用做统计检验」不应命中 test）。复杂否定不保证——用 --analyses 兜底。
+_NEGATED_TEST = re.compile(
+    r"(?:不用|无需|不需要|不必|不要|不做|不进行|不跑|不|别做?)"
+    r"(?:做|进行|跑)?(?:任何)?(?:统计|显著性|假设)?检验"
+    r"|(?:不用|无需|不需要|不必|不要|不做)(?:做|看)?(?:任何)?显著性(?:检验)?"
+)
+_ANALYSES_ORDER = ("trend", "test", "stationarity", "autocorr", "normality", "randomness")
+
+
+def select_analyses(question: str) -> list[str]:
+    """按问题关键词选财务场景的分析项（纯函数、白盒），返回顺序固定。
+
+    规则（先剥离常见否定）：
+    1. `trend` 恒选（描述性趋势/斜率；不再隐式触发 Mann-Kendall）；
+    2. 点名具体检验家族 → 只选对应家族：平稳/ADF/KPSS → stationarity；自相关/Ljung-Box → autocorr；
+       正态/Jarque-Bera → normality；随机性/游程/卡方 → randomness；
+    3. 「趋势是否显著 / 趋势检验 / 趋势显著」→ 加 `test`（含 Mann-Kendall）；
+       「统计检验 / 假设检验 / 全部检验」→ 加 `test`；
+       既没有点名家族、也没提趋势，只出现「显著 / 检验」→ 按总开关 `test`；
+    4. 已点名具体家族且不是趋势显著性时，「显著 / 检验」只是修饰词，不再额外打开 `test`
+       （例：「平稳性检验是否显著」只跑 ADF/KPSS）。
+    """
+    low = (question or "").lower()
+    cleaned = _NEGATED_TEST.sub("", low)
+    picked = {name for name, pat in _TEST_FAMILY_PATTERNS if re.search(pat, cleaned)}
+    if (re.search(_ALL_TESTS, cleaned) or re.search(_TREND_SIG, cleaned)
+            or (not picked and re.search(_GENERIC_TEST, cleaned))):
+        picked.add("test")
+    return [a for a in _ANALYSES_ORDER if a == "trend" or a in picked]
+
+
 class FinancialAdapter(ScenarioAdapter):
     scene_id = "financial"
     name = "财务报表分析"
@@ -132,7 +191,8 @@ class FinancialAdapter(ScenarioAdapter):
             "multi_entity": len(symbols) > 1,
             "rolling_window": 4,
         }
-        # 季度数据只做趋势与四项检验：频谱、季节、异常、变化点都不适用（见 not_supported）。
+        # 季度数据只做趋势与按问题选中的检验族：频谱、季节、异常、变化点都不适用（见 not_supported）。
+        # 分析项按问题关键词裁剪（P2）：纯比率问题只有 trend，tests 为空；显式 --analyses 在引擎层覆盖。
         # `anomaly_threshold` 之类只服务于已关闭通道的参数不写进计划——
         # 否则报告第 3 节会列出一个「指向未执行分析」的阈值。
         return AnalysisPlan(
@@ -145,7 +205,7 @@ class FinancialAdapter(ScenarioAdapter):
             # 变化点与异常点默认关闭：季度序列只有 40–81 个观测，
             # 点检器会给出上百个候选（实测 143 个），噪声远大于信息。
             # 待真实季度数据上的检出质量有独立评估后，再决定是否打开。
-            analyses=["trend", "test", "stationarity", "normality"],
+            analyses=select_analyses(question),
             parameters=params,
             not_supported=["spectrum", "seasonal", "anomaly", "changepoint"],
         )

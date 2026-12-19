@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:46:31",
+  "generated_at": "2026-12-19T23:19:53",
   "dataset": "financial_av_v1.csv",
   "model": "deepseek-chat",
   "cases": [
@@ -25,8 +25,8 @@
       "floor_met": true,
       "extra_used": 1,
       "scope_rejects": 0,
-      "tests_agent": 210,
-      "tests_pipeline": 150,
+      "tests_agent": 0,
+      "tests_pipeline": 0,
       "must_run_tests": false,
       "tests_ok": true,
       "need": [
@@ -82,7 +82,7 @@
       "floor_met": true,
       "extra_used": 0,
       "scope_rejects": 0,
-      "tests_agent": 210,
+      "tests_agent": 150,
       "tests_pipeline": 150,
       "must_run_tests": true,
       "tests_ok": true,
@@ -139,8 +139,8 @@
       "floor_met": true,
       "extra_used": 1,
       "scope_rejects": 0,
-      "tests_agent": 210,
-      "tests_pipeline": 150,
+      "tests_agent": 0,
+      "tests_pipeline": 0,
       "must_run_tests": false,
       "tests_ok": true,
       "need": [
@@ -195,8 +195,8 @@
       "floor_met": true,
       "extra_used": 1,
       "scope_rejects": 0,
-      "tests_agent": 210,
-      "tests_pipeline": 150,
+      "tests_agent": 0,
+      "tests_pipeline": 0,
       "must_run_tests": false,
       "tests_ok": true,
       "need": [
@@ -246,10 +246,11 @@
       2
     ],
     "tests_run_on_ratio_questions": {
-      "f_ratios": 210,
-      "f_redflag": 210,
-      "f_open": 210
-    }
+      "f_ratios": 0,
+      "f_redflag": 0,
+      "f_open": 0
+    },
+    "tests_parity": 1.0
   },
   "checks": {
     "成功率=1.0": true,
@@ -257,8 +258,9 @@
     "下限达标=1.0": true,
     "比率与 pipeline 一致": true,
     "要求检验的用例确实跑了检验": true,
+    "检验行数与 pipeline 一致（同语义）": true,
     "无越界执行": true
   },
   "passed": true,
-  "scope_note": "财务 Agent 只改变检验是否执行，不增加比率；纯比率问题是否跑检验只记录，不判定。"
+  "scope_note": "财务 Agent 不增加比率（比率由 extra_metrics 恒算）；P2 起 run_stat_tests 按 plan.analyses 执行，检验族与 pipeline 同语义。"
 }

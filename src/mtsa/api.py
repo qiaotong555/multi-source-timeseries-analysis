@@ -154,6 +154,9 @@ class AnalysisIn(BaseModel):
         default=None, description="rule=固定 12 项规则计划；llm=强制模型；None=跟随服务端")
     seed: int = DEFAULT_SEED
     param_overrides: dict[str, float | int | str | bool] = Field(default_factory=dict)
+    # P2：显式覆盖分析项（优先级高于关键词裁剪与模型计划）；未知/不支持/空列表会失败
+    analyses: Optional[list[str]] = Field(
+        default=None, description="显式指定分析项（如 [\"trend\",\"test\"]）；None=按计划层")
     forecast: bool = False
     forecast_horizon: Optional[int] = None
     agent_max_steps: int = 8
@@ -435,6 +438,7 @@ def create_app(token: Optional[str] = None,
                               group_column=body.group_column, mode=body.mode,
                               planner=body.planner,
                               seed=body.seed, param_overrides=body.param_overrides,
+                              analyses=body.analyses,
                               forecast=body.forecast,
                               forecast_horizon=body.forecast_horizon,
                               agent_max_steps=body.agent_max_steps,

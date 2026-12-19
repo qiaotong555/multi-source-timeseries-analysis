@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:45:48",
+  "generated_at": "2026-12-19T23:13:43",
   "source": "existing_results",
   "result_root": "artifacts\\t212_compare",
   "labels": {
@@ -8,7 +8,7 @@
   },
   "truth": {
     "path": "fixtures\\truth_weather_v1.json",
-    "sha1": "d2b71ea20ae3cb3c7921591e792d19918389d8a5"
+    "sha1": "099624f076f75011e49211934c3637f766948581"
   },
   "summary": {
     "by_mode": {
@@ -118,26 +118,26 @@
         "runs": 13,
         "succeeded": 13,
         "anomaly": {
-          "scored_runs": 7,
-          "not_run_runs": 6,
+          "scored_runs": 8,
+          "not_run_runs": 5,
           "truth_per_run": 18,
-          "not_run_truth_instances": 108,
+          "not_run_truth_instances": 90,
           "point": {
-            "tp": 126,
-            "fp": 119,
+            "tp": 144,
+            "fp": 136,
             "fn": 0,
-            "detected": 245,
-            "truth": 126,
+            "detected": 280,
+            "truth": 144,
             "precision": 0.5143,
             "recall": 1.0,
             "f1": 0.6793
           },
           "event": {
-            "tp": 126,
-            "fp": 119,
+            "tp": 144,
+            "fp": 136,
             "fn": 0,
-            "detected": 245,
-            "truth": 126,
+            "detected": 280,
+            "truth": 144,
             "precision": 0.5143,
             "recall": 1.0,
             "f1": 0.6793
@@ -286,13 +286,13 @@
     "agent_vs_pipeline": {
       "anomaly": {
         "pipeline_scored_runs": 13,
-        "agent_scored_runs": 7,
-        "agent_not_run_runs": 6,
+        "agent_scored_runs": 8,
+        "agent_not_run_runs": 5,
         "pipeline_tp_instances": 234,
-        "agent_tp_instances": 126,
-        "missed_instances_due_to_not_run": 108,
+        "agent_tp_instances": 144,
+        "missed_instances_due_to_not_run": 90,
         "pipeline_fp_instances": 221,
-        "agent_fp_instances": 119,
+        "agent_fp_instances": 136,
         "distinct_truth": 18,
         "pipeline_distinct_hit": 18,
         "agent_distinct_hit": 18,
@@ -2713,21 +2713,42 @@
       ],
       "executed_tools": [
         "compute_metrics",
-        "run_stat_tests"
+        "run_stat_tests",
+        "detect_anomalies"
       ],
-      "conclusion_count": 34,
+      "conclusion_count": 40,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
         "季节性": 10,
         "相关性": 3,
-        "滞后关系": 1
+        "滞后关系": 1,
+        "异常检测": 3,
+        "极端值": 3
       },
       "anomaly": {
-        "state": "not_run",
-        "point": null,
-        "event": null,
-        "reason": "detect_anomalies 未执行，不能把未看当成没异常"
+        "state": "scored",
+        "point": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "event": {
+          "tp": 18,
+          "fp": 17,
+          "fn": 0,
+          "detected": 35,
+          "truth": 18,
+          "precision": 0.5143,
+          "recall": 1.0,
+          "f1": 0.6793
+        },
+        "detected_events": 35
       },
       "changepoint": {
         "state": "not_run",
@@ -4212,12 +4233,14 @@
       ],
       "executed_tools": [
         "compute_metrics",
+        "analyze_spectrum",
         "run_stat_tests"
       ],
-      "conclusion_count": 34,
+      "conclusion_count": 44,
       "conclusion_categories": {
         "数据口径": 10,
         "趋势": 10,
+        "周期": 10,
         "季节性": 10,
         "相关性": 3,
         "滞后关系": 1

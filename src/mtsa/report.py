@@ -1168,6 +1168,11 @@ def write_repro_script(dataset_info: dict, outdir: str,
         note = (str(dataset_info["dataset_note"]).replace("\\", "\\\\")
                 .replace('"', '\\"').replace("\n", "\\n").replace("\r", " "))
         note_args = '\n        "--dataset-note", "%s",' % note
+    # 显式覆盖的分析项也要写进脚本（P2）：否则复现时关键词裁剪/模型计划可能给出另一组分析项。
+    analyses_args = ""
+    if dataset_info.get("analyses_override"):
+        analyses_args = ('\n        "--analyses", "%s",'
+                         % ",".join(dataset_info["analyses_override"]))
     content = f'''# -*- coding: utf-8 -*-
 """复现脚本：与本次运行完全相同的参数。"""
 import sys, os
@@ -1181,7 +1186,7 @@ if __name__ == "__main__":
         "--scene", "{dataset_info.get("scene_id")}",
         "--input", r"{dataset_info.get("input_path")}",
         "--question", "{dataset_info.get("question")}",
-        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}
+        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}{analyses_args}
     ]
     raise SystemExit(main())
 '''

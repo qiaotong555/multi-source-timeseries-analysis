@@ -67,9 +67,16 @@ def test_jarque_bera_detects_non_normal():
 def test_mann_kendall_detects_upward_trend():
     rng = np.random.default_rng(4)
     x = 0.01 * np.arange(400) + rng.normal(0, 0.5, 400)
-    rows = _run(pd.Series(x), ["trend"])
+    rows = _run(pd.Series(x), ["test"])     # P2：Mann-Kendall 归 test 总开关，不再由 trend 隐式触发
     mk = next(r for r in rows if r.name.startswith("Mann-Kendall"))
     assert mk.p_value < 0.05 and mk.statistic > 0
+
+
+def test_trend_alone_runs_no_inferential_rows():
+    """P2：`trend` 只做描述性趋势/斜率；无 test / 具体检验族时统计检验行应为空。"""
+    rng = np.random.default_rng(5)
+    x = 0.01 * np.arange(60) + rng.normal(0, 0.5, 60)
+    assert _run(pd.Series(x), ["trend"]) == []
 
 
 def test_runs_test_on_alternating_series():

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T21:55:42",
+  "generated_at": "2026-12-19T23:18:58",
   "golden": "fixtures/financial_golden_v1.json",
   "dataset": "fixtures/financial_av_v1.csv",
   "companies": [

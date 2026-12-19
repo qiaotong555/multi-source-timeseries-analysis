@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:40:52",
+  "generated_at": "2026-12-19T22:42:01",
   "scene": "stock",
   "mode": "agent",
   "planner": "rule",
@@ -156,8 +156,8 @@
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tools_run": [
-        "compute_metrics",
-        "detect_change_points"
+        "detect_change_points",
+        "compute_metrics"
       ],
       "allowed_tools": [
         "compute_metrics",

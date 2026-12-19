@@ -1,0 +1,26 @@
+# test_financial_plan_trim
+# status=PASS exit=0 duration=48.99s passed=34 failed=0 errors=0
+..................................                                       [100%]
+============================== warnings summary ===============================
+tests/test_financial_plan_trim.py::test_pure_ratio_pipeline_runs_no_tests
+tests/test_financial_plan_trim.py::test_trimming_does_not_change_scenario_metrics
+tests/test_financial_plan_trim.py::test_stationarity_question_runs_only_adf_kpss
+tests/test_financial_plan_trim.py::test_explicit_analyses_override_stationarity
+tests/test_financial_plan_trim.py::test_explicit_analyses_override_test_switch
+tests/test_financial_plan_trim.py::test_invalid_analyses_override_fails_loudly[analyses0-\u573a\u666f\u4e0d\u652f\u6301]
+tests/test_financial_plan_trim.py::test_invalid_analyses_override_fails_loudly[analyses1-\u672a\u77e5\u5206\u6790\u9879]
+tests/test_financial_plan_trim.py::test_invalid_analyses_override_fails_loudly[analyses2-\u5217\u8868\u4e3a\u7a7a]
+  <repo>\src\mtsa\profiler.py:28: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+    parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
+
+tests/test_financial_plan_trim.py: 82 warnings
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+    kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
+
+tests/test_financial_plan_trim.py: 16 warnings
+  <repo>\src\mtsa\stats_tests.py:182: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+    kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+34 passed, 106 warnings in 46.40s
+

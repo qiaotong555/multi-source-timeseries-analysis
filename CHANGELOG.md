@@ -25,6 +25,17 @@
 - 新增 `tests/test_financial_golden.py` 5 项；全量测试 83 文件 / 769 项 / 0 失败。
 - 未改 `src/`、未改既有评估产物与 22 项指标；财务场景首次有外部真值校验。
 
+**改进：财务计划按问题裁剪与检验族级（P2，#72）**
+
+- `financial.select_analyses`：纯比率问题只选 `trend`（tests 为空、报告第 7 节写「未执行 / 本次计划未选统计检验」）；
+  平稳 / 正态 / 自相关 / 随机性只开对应族；趋势是否显著 / 统计检验 → `test` 总开关
+  （ADF/KPSS、Ljung-Box、Jarque-Bera、Mann-Kendall）；`trend` 不再隐式触发 Mann-Kendall。
+- 新增 `--analyses` / `AnalysisRequest.analyses` / API `analyses` 显式覆盖（未知/不支持/空列表中止
+  `reason=invalid_analyses` 附 allowed；与 `--replay` 互斥）；显式覆盖写进 `reproduce.py`。
+- 财务 `run_stat_tests` 工具按 `plan.analyses` 执行（与 pipeline 同语义）；天气 / 股票保持 `_plan_for_tool` 全开语义。
+- 财务 Agent 评估：纯比率 3 例 0/0 行、趋势显著 1 例 150/150 行、`tests_parity=1.0`；报告文案按数据生成。
+- 22 项规则指标重跑逐叶 0 差异；全量测试 84 文件 / 804 项 / 0 失败；评估批重跑并重盖戳（15 新鲜 / 4 锁定 / 0 过期）。
+
 ## 0.10.0 — 2026-12-07
 
 **新增：财务场景接入 Agent（改进 #69，能力对齐，非分析升级）**

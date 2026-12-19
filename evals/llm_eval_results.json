@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:41:24",
+  "generated_at": "2026-12-19T22:33:48",
   "model": "deepseek-chat",
   "base_url": "https://api.deepseek.com/v1",
   "planner_version": "v1",
@@ -26,7 +26,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.54,
+      "elapsed_s": 0.59,
       "repeat_selected": [
         [
           "trend",
@@ -109,7 +109,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 1.03,
+      "elapsed_s": 0.74,
       "repeat_selected": [
         [
           "anomaly",
@@ -184,7 +184,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.54
+      "elapsed_s": 0.72
     },
     {
       "id": "wx_stationary",
@@ -203,7 +203,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.62
+      "elapsed_s": 2.1
     },
     {
       "id": "st_trend",
@@ -215,46 +215,22 @@
       ],
       "selected": [
         "trend",
-        "extreme",
-        "changepoint",
-        "anomaly"
+        "stationarity",
+        "autocorr",
+        "extreme"
       ],
       "source": "llm",
       "valid": true,
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.92,
+      "elapsed_s": 0.79,
       "repeat_selected": [
         [
           "trend",
-          "extreme",
-          "changepoint",
-          "autocorr"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "autocorr"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "autocorr"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "autocorr"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "autocorr"
+          "stationarity",
+          "autocorr",
+          "extreme"
         ],
         [
           "trend",
@@ -266,13 +242,37 @@
           "trend",
           "extreme",
           "changepoint",
-          "autocorr"
+          "anomaly"
         ],
         [
           "trend",
           "extreme",
           "changepoint",
-          "autocorr"
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "changepoint",
+          "anomaly",
+          "extreme"
         ]
       ],
       "repeat_source": [
@@ -286,12 +286,12 @@
         "llm"
       ],
       "consistent_runs": [
-        false,
-        false,
-        false,
-        false,
-        false,
         true,
+        false,
+        false,
+        false,
+        false,
+        false,
         false,
         false
       ],
@@ -315,7 +315,7 @@
       "error": null,
       "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.69,
+      "elapsed_s": 0.52,
       "repeat_selected": [
         [
           "anomaly",
@@ -400,16 +400,16 @@
       "expect": [],
       "selected": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "source": "llm",
       "valid": true,
       "error": null,
       "tool_recall": null,
       "missing": [],
-      "elapsed_s": 0.85
+      "elapsed_s": 0.69
     },
     {
       "id": "st_open",
@@ -418,10 +418,9 @@
       "question": "这份股价数据能看出什么问题",
       "expect": [],
       "selected": [
-        "trend",
-        "changepoint",
         "anomaly",
-        "corr",
+        "changepoint",
+        "trend",
         "extreme"
       ],
       "source": "llm",
@@ -429,7 +428,7 @@
       "error": null,
       "tool_recall": null,
       "missing": [],
-      "elapsed_s": 0.77
+      "elapsed_s": 0.64
     }
   ],
   "summary": {

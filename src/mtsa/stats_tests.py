@@ -227,7 +227,10 @@ def run_stat_tests(clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRo
                 assumptions="基于偏度与峰度；大样本渐近",
             ))
 
-        if "trend" in analyses or "test" in analyses:
+        if "test" in analyses:
+            # 趋势检验（Mann-Kendall）属于 `test` 总开关（见 planner.TOOL_SPECS：「test 一次开启
+            # 平稳性、自相关、正态性、趋势四类检验」）。P2 起不再由 `trend` 隐式触发：
+            # `trend` 只做描述性趋势/斜率，这样财务的「纯比率问题」才能得到 tests 为空。
             kt = stats.kendalltau(np.arange(len(vals)), vals)
             tau, p = float(kt.statistic), float(kt.pvalue)
             rows.append(TestResultRow(

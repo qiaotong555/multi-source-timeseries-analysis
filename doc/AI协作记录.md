@@ -84,6 +84,7 @@
 | W4（#66–#67） | 比率同比基准、按规则 ID 的判据命中评估 | 单测手算 AAPL；`evals.rule_eval` 13 项检查 | 通过 |
 | W5（#68） | 杜邦三因子与净利润两因子归因 | 恒等式残差 ≤1e-9、手算对照、22 项 0 差异 | 通过 |
 | W6（#69） | 财务场景接入 Agent | `evals.agent_financial_eval` 4 用例；实测**无分析增益**（能力对齐） | 通过 |
+| #72（2026-12-19） | 财务计划按问题裁剪（`select_analyses`）+ 检验族级（财务 `run_stat_tests` 按 plan）+ `--analyses` 覆盖 | `pytest tests/test_financial_plan_trim.py` 34 项 + `tests/test_stats_tests.py`；全量测试 84 文件 / 804 项；评估批重跑：22 项 0 差异、gate 24/24、财务 Agent tests_parity 1.0 | 通过 |
 | #71（2026-12-19） | 财务金标准集：3 家 × 6 比率（S&P Global 金标准 + 独立算式 + 错位 TTM 探针） | `pytest tests/test_financial_golden.py` 5 项；`evals.financial_golden_eval` 18/18 通过、探针判失败 3 格、G1–G3 全过；全量测试 83 文件 / 769 项 | 通过 |
 | #70（2026-12-19） | 证据时效改内容哈希：`evals/evidence_manifest.json`、`--stamp`、7 项测试 | `pytest tests/test_evidence_freshness.py` 7 项；`evidence_freshness.py` 退出码 0（14 新鲜 / 4 锁定）；副本重置 mtime 复跑一致；全量测试（副本）82 文件 / 764 项 | 通过 |
 

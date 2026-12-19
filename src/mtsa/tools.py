@@ -185,7 +185,11 @@ class RunStatTestsTool(Tool):
     when_to_use = "需要推断性结论（是否显著、是否平稳、是否有趋势）而非仅描述时。"
 
     def run(self, ctx: ToolContext) -> ToolResult:
-        rows: list[TestResultRow] = stats_mod.run_stat_tests(ctx.clean, _plan_for_tool(ctx.plan))
+        # P2：财务场景按计划的分析项执行（与 pipeline 同语义：纯比率问题不跑检验族，
+        # 关键词或 --analyses 选到哪族就跑哪族）。天气 / 股票沿用既有 `_plan_for_tool`
+        # 全开语义不动——改它会动冻结评估里的检验行数与统计结论。
+        plan = ctx.plan if ctx.plan.scene_id == "financial" else _plan_for_tool(ctx.plan)
+        rows: list[TestResultRow] = stats_mod.run_stat_tests(ctx.clean, plan)
         adf = {}
         for r in rows:
             if r.test_id.startswith("adf:") and r.p_value is not None:

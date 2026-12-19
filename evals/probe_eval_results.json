@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:40:19",
+  "generated_at": "2026-12-19T23:03:42",
   "source": "real",
   "model": "deepseek-chat",
   "plan": {
@@ -58,9 +58,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 11316.8,
-        "tokens_total": 27003,
-        "tokens_mean": 5400.6,
+        "wall_ms_mean": 15753.0,
+        "tokens_total": 26948,
+        "tokens_mean": 5389.6,
         "terminate": {
           "token_budget": 5
         },
@@ -81,9 +81,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 3255.0,
-        "tokens_total": 3109,
-        "tokens_mean": 3109.0,
+        "wall_ms_mean": 3963.0,
+        "tokens_total": 3105,
+        "tokens_mean": 3105.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -104,9 +104,9 @@
         "conclusions_mean": 32.0,
         "conclusions_min": 32,
         "conclusions_max": 32,
-        "wall_ms_mean": 6063.6,
-        "tokens_total": 28023,
-        "tokens_mean": 5604.6,
+        "wall_ms_mean": 7817.4,
+        "tokens_total": 27446,
+        "tokens_mean": 5489.2,
         "terminate": {
           "token_budget": 5
         },
@@ -127,9 +127,9 @@
         "conclusions_mean": 22.0,
         "conclusions_min": 22,
         "conclusions_max": 22,
-        "wall_ms_mean": 5130.0,
-        "tokens_total": 3251,
-        "tokens_mean": 3251.0,
+        "wall_ms_mean": 7210.0,
+        "tokens_total": 3254,
+        "tokens_mean": 3254.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -150,11 +150,12 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 11292.2,
-        "tokens_total": 24824,
-        "tokens_mean": 4964.8,
+        "wall_ms_mean": 16412.6,
+        "tokens_total": 29600,
+        "tokens_mean": 5920.0,
         "terminate": {
-          "token_budget": 5
+          "model_finished": 4,
+          "token_budget": 1
         },
         "scope_met_rate": null
       },
@@ -173,7 +174,7 @@
         "conclusions_mean": 41.0,
         "conclusions_min": 41,
         "conclusions_max": 41,
-        "wall_ms_mean": 4088.0,
+        "wall_ms_mean": 5073.0,
         "tokens_total": 4332,
         "tokens_mean": 4332.0,
         "terminate": {
@@ -196,11 +197,12 @@
         "conclusions_mean": 24.0,
         "conclusions_min": 24,
         "conclusions_max": 24,
-        "wall_ms_mean": 5333.0,
-        "tokens_total": 29998,
-        "tokens_mean": 5999.6,
+        "wall_ms_mean": 7729.8,
+        "tokens_total": 26751,
+        "tokens_mean": 5350.2,
         "terminate": {
-          "model_finished": 5
+          "token_budget": 3,
+          "model_finished": 2
         },
         "scope_met_rate": null
       },
@@ -216,12 +218,12 @@
           "2": 1
         },
         "steps_range": 0,
-        "conclusions_mean": 17.0,
-        "conclusions_min": 17,
-        "conclusions_max": 17,
-        "wall_ms_mean": 1961.0,
-        "tokens_total": 3039,
-        "tokens_mean": 3039.0,
+        "conclusions_mean": 21.0,
+        "conclusions_min": 21,
+        "conclusions_max": 21,
+        "wall_ms_mean": 2177.0,
+        "tokens_total": 3032,
+        "tokens_mean": 3032.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -242,9 +244,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 11174.4,
-        "tokens_total": 26404,
-        "tokens_mean": 5280.8,
+        "wall_ms_mean": 16548.0,
+        "tokens_total": 26420,
+        "tokens_mean": 5284.0,
         "terminate": {
           "token_budget": 5
         },
@@ -265,9 +267,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 3386.0,
-        "tokens_total": 3142,
-        "tokens_mean": 3142.0,
+        "wall_ms_mean": 4491.0,
+        "tokens_total": 3135,
+        "tokens_mean": 3135.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -288,9 +290,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 11229.6,
-        "tokens_total": 25489,
-        "tokens_mean": 5097.8,
+        "wall_ms_mean": 16774.0,
+        "tokens_total": 25556,
+        "tokens_mean": 5111.2,
         "terminate": {
           "token_budget": 5
         },
@@ -311,9 +313,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 3109.0,
-        "tokens_total": 3128,
-        "tokens_mean": 3128.0,
+        "wall_ms_mean": 4361.0,
+        "tokens_total": 3141,
+        "tokens_mean": 3141.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -340,7 +342,7 @@
           "p_risk_outdoor": 0
         },
         "scope_met_rate": null,
-        "tokens_total": 161741
+        "tokens_total": 162721
       },
       "guided": {
         "runs": 6,
@@ -362,7 +364,7 @@
           "p_risk_outdoor": 0
         },
         "scope_met_rate": 1.0,
-        "tokens_total": 20001
+        "tokens_total": 19999
       }
     },
     "checks": {
@@ -375,14 +377,14 @@
   },
   "cases": [
     {
-      "run_id": "run_20261207_a23cac43",
+      "run_id": "run_20261219_c37cc269",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "token_budget",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -400,9 +402,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -416,18 +418,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5631,
+      "elapsed_ms": 7492,
       "tokens": {
-        "calls": 6,
-        "max_call_tokens": 1159,
-        "prompt_tokens": 5710,
-        "completion_tokens": 294,
-        "total_tokens": 6004,
-        "cached_tokens": 3968
+        "calls": 5,
+        "max_call_tokens": 1101,
+        "prompt_tokens": 4690,
+        "completion_tokens": 221,
+        "total_tokens": 4911,
+        "cached_tokens": 2432
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "c2ae8ad443e8c1d2eb12cff88b1af6e871faa4a016840ced5f91665f6ec6d6a7",
+      "trajectory_sha256": "549b4e41dedabda926a3335f94c61225362270d32df15eb1aacb7e9e10d1788f",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r1",
@@ -438,7 +440,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_75305159",
+      "run_id": "run_20261219_72182a20",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -463,9 +465,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -479,18 +481,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11033,
+      "elapsed_ms": 25903,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1085,
-        "prompt_tokens": 4874,
-        "completion_tokens": 225,
-        "total_tokens": 5099,
-        "cached_tokens": 3328
+        "prompt_tokens": 4884,
+        "completion_tokens": 216,
+        "total_tokens": 5100,
+        "cached_tokens": 2560
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "1c0fd4cd0e34eb205b744ebefc7796bce6ad3f0f8aaa2b517cc3a39edb9b4cd7",
+      "trajectory_sha256": "0ad9252b97b2a632d44d2fc21013967d549ef7c993c00318def628df02600689",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r1",
@@ -501,14 +503,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_0845ae85",
+      "run_id": "run_20261219_0ba0c797",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "token_budget",
+      "terminate_reason": "model_finished",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -540,18 +542,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 12201,
+      "elapsed_ms": 23610,
       "tokens": {
-        "calls": 5,
-        "max_call_tokens": 1084,
-        "prompt_tokens": 4706,
-        "completion_tokens": 246,
-        "total_tokens": 4952,
-        "cached_tokens": 3200
+        "calls": 6,
+        "max_call_tokens": 1234,
+        "prompt_tokens": 5886,
+        "completion_tokens": 279,
+        "total_tokens": 6165,
+        "cached_tokens": 2944
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "b7d913abf1c131a483a24f140368774ef1111ef3223f4e76d5ad3d66817b17d8",
+      "trajectory_sha256": "c30f3febfcf1a2babd3fef6f42119657967db4f86cfcbd171827b977d30cf8dd",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r1",
@@ -562,7 +564,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_83c8590f",
+      "run_id": "run_20261219_44d32bf9",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -587,8 +589,8 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -602,18 +604,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11549,
+      "elapsed_ms": 24587,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1212,
+        "max_call_tokens": 1217,
         "prompt_tokens": 5043,
-        "completion_tokens": 242,
-        "total_tokens": 5285,
-        "cached_tokens": 3200
+        "completion_tokens": 248,
+        "total_tokens": 5291,
+        "cached_tokens": 2432
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "236a56deed96b626cda0f4211d60806dc60d9212404766b9d1f278cfa670734a",
+      "trajectory_sha256": "7721912a2f1780516cf338f6053fd776741a87d516f844a389346c6ab19bcf50",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r1",
@@ -624,7 +626,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_c8e634ce",
+      "run_id": "run_20261219_086a9455",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -648,9 +650,9 @@
       ],
       "tool_coverage": 1.0,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -664,18 +666,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5986,
+      "elapsed_ms": 7755,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1253,
-        "prompt_tokens": 5323,
-        "completion_tokens": 222,
-        "total_tokens": 5545,
-        "cached_tokens": 3200
+        "max_call_tokens": 1261,
+        "prompt_tokens": 5248,
+        "completion_tokens": 212,
+        "total_tokens": 5460,
+        "cached_tokens": 2432
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "d8f376908a28ff4ff325ae12ca085104bd1118ddd44a1a837d5e9d40960b20f7",
+      "trajectory_sha256": "1790d0a2759bc58852cda63687dfe1723f6be8c30fbd2e9bc357fffb6bc97633",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r1",
@@ -686,7 +688,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_4660bbd6",
+      "run_id": "run_20261219_ddec01ff",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -725,18 +727,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 12335,
+      "elapsed_ms": 19928,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1293,
+        "max_call_tokens": 1289,
         "prompt_tokens": 5167,
-        "completion_tokens": 234,
-        "total_tokens": 5401,
-        "cached_tokens": 3456
+        "completion_tokens": 229,
+        "total_tokens": 5396,
+        "cached_tokens": 2432
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "87298c9e810514f18cc7b5d05f9eb236cf7ab86f77cf9290eb928431b1758ac0",
+      "trajectory_sha256": "3af4db9faba2cd9170969c4b447073f451b733005e2f86fabb9152b64504a2ee",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r1",
@@ -747,7 +749,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_3054a928",
+      "run_id": "run_20261219_2f459c53",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -772,9 +774,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -788,18 +790,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5216,
+      "elapsed_ms": 5542,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1156,
-        "prompt_tokens": 5710,
-        "completion_tokens": 292,
-        "total_tokens": 6002,
-        "cached_tokens": 3968
+        "max_call_tokens": 1101,
+        "prompt_tokens": 5701,
+        "completion_tokens": 251,
+        "total_tokens": 5952,
+        "cached_tokens": 3712
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "8fd5972bd75b74cc5eee5f917761a29370b0979f54a92afafaaa891b193c93cd",
+      "trajectory_sha256": "940c85c7dfee2200bcae188255008b07b83723514a180cf0b06f6c422919f24e",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r2",
@@ -810,7 +812,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_8e590408",
+      "run_id": "run_20261219_9c410af2",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -835,9 +837,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -851,18 +853,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11382,
+      "elapsed_ms": 15679,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1088,
-        "prompt_tokens": 4874,
-        "completion_tokens": 227,
-        "total_tokens": 5101,
-        "cached_tokens": 3328
+        "max_call_tokens": 1092,
+        "prompt_tokens": 4884,
+        "completion_tokens": 233,
+        "total_tokens": 5117,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "0bbb672554b37736aad364e357dca962eff0b0a3eddb69521618977d3751d086",
+      "trajectory_sha256": "3d235aac173de781bb72bcd20d77bdd071cb6bae6446bd7a5735967a4e2a7e8e",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r2",
@@ -873,14 +875,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_b979b7dd",
+      "run_id": "run_20261219_baa79f36",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "token_budget",
+      "terminate_reason": "model_finished",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -912,18 +914,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11434,
+      "elapsed_ms": 14519,
       "tokens": {
-        "calls": 5,
-        "max_call_tokens": 1071,
-        "prompt_tokens": 4706,
-        "completion_tokens": 228,
-        "total_tokens": 4934,
-        "cached_tokens": 3323
+        "calls": 6,
+        "max_call_tokens": 1236,
+        "prompt_tokens": 5886,
+        "completion_tokens": 280,
+        "total_tokens": 6166,
+        "cached_tokens": 3840
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "7df2452a9442b0c6d2da5c1a3c51f456ab7014fb17cfd49182cecd8cd536c353",
+      "trajectory_sha256": "b119bb71c48b59f7931ea8cc08600bfaad86cc0e0c5d79e1e362f2dce08a6373",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r2",
@@ -934,7 +936,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_7c95671c",
+      "run_id": "run_20261219_92b782ba",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -959,8 +961,8 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -974,18 +976,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11422,
+      "elapsed_ms": 12804,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1214,
+        "max_call_tokens": 1216,
         "prompt_tokens": 5043,
-        "completion_tokens": 241,
-        "total_tokens": 5284,
-        "cached_tokens": 3328
+        "completion_tokens": 239,
+        "total_tokens": 5282,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "8b3e80f61834b1bc2e6a23c0e165795b3ea09f614c039fa9988f5856f842d54b",
+      "trajectory_sha256": "ac0aa3b70b5c39d1993c5d82102cdc0cf13704a39e2e1d04045ffec164c2e2f5",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r2",
@@ -996,7 +998,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_db823ea6",
+      "run_id": "run_20261219_6803ae69",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1020,9 +1022,9 @@
       ],
       "tool_coverage": 1.0,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1036,18 +1038,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 6330,
+      "elapsed_ms": 7188,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1311,
-        "prompt_tokens": 5382,
-        "completion_tokens": 244,
-        "total_tokens": 5626,
-        "cached_tokens": 3328
+        "max_call_tokens": 1263,
+        "prompt_tokens": 5248,
+        "completion_tokens": 215,
+        "total_tokens": 5463,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "512bb092319f603b38c835261df8015dd147f0d74b0da93c75850b58aacebe2b",
+      "trajectory_sha256": "d3a8d30a236a829ee504d52050fff9b82ee6a9fad2e4ebf10f55f817efa13355",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r2",
@@ -1058,7 +1060,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_a7b50fcf",
+      "run_id": "run_20261219_cf442fa0",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1097,18 +1099,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11595,
+      "elapsed_ms": 13567,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1293,
+        "max_call_tokens": 1295,
         "prompt_tokens": 5167,
-        "completion_tokens": 231,
-        "total_tokens": 5398,
+        "completion_tokens": 220,
+        "total_tokens": 5387,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "f18fb3c5a234c4cf5107277b33c66bc76f8f086e09201f0a24bb2ce237940270",
+      "trajectory_sha256": "da67d2e4714a965253f914c37975a420d7b36cf60f539512cd500cbb6cb46ec6",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r2",
@@ -1119,14 +1121,14 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_2206366e",
+      "run_id": "run_20261219_2dd3c181",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "token_budget",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -1144,9 +1146,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1160,18 +1162,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5985,
+      "elapsed_ms": 5640,
       "tokens": {
-        "calls": 6,
-        "max_call_tokens": 1156,
-        "prompt_tokens": 5710,
-        "completion_tokens": 290,
-        "total_tokens": 6000,
-        "cached_tokens": 4096
+        "calls": 5,
+        "max_call_tokens": 1101,
+        "prompt_tokens": 4690,
+        "completion_tokens": 220,
+        "total_tokens": 4910,
+        "cached_tokens": 3328
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "1a846a5103cfc40fe2614bcdbbeb2196bd54886d3fb609ad608f7e9d1ef661b8",
+      "trajectory_sha256": "cb9f74e9f0c750a5b238969750539071b7c96703c2787222ee468885b2eb5243",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r3",
@@ -1182,7 +1184,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_5ad7b766",
+      "run_id": "run_20261219_fceb6b17",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1207,9 +1209,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1223,18 +1225,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11657,
+      "elapsed_ms": 13253,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1082,
-        "prompt_tokens": 4874,
-        "completion_tokens": 218,
-        "total_tokens": 5092,
-        "cached_tokens": 3328
+        "max_call_tokens": 1091,
+        "prompt_tokens": 4884,
+        "completion_tokens": 232,
+        "total_tokens": 5116,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "bbc342ddc519c9f63e8eaa3e4550d9d00e4e7a122e13cefcdd72eadfa8546d05",
+      "trajectory_sha256": "08d61b6eacc03813d583f48155748e34e43377fbfdaa8db275663cc16d361d37",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r3",
@@ -1245,14 +1247,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_a45548c4",
+      "run_id": "run_20261219_8aadf8c8",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "token_budget",
+      "terminate_reason": "model_finished",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -1284,18 +1286,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11245,
+      "elapsed_ms": 13330,
       "tokens": {
-        "calls": 5,
-        "max_call_tokens": 1086,
-        "prompt_tokens": 4756,
-        "completion_tokens": 223,
-        "total_tokens": 4979,
-        "cached_tokens": 3200
+        "calls": 6,
+        "max_call_tokens": 1251,
+        "prompt_tokens": 5886,
+        "completion_tokens": 285,
+        "total_tokens": 6171,
+        "cached_tokens": 3840
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "0ba57615ed847585c0075391f2603afcab383318fed5bc5eaab5681e8d067392",
+      "trajectory_sha256": "46d53586a706754fa01fb418bdd99470201a721b62091a8d2d3cb4ede769a008",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r3",
@@ -1306,7 +1308,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_6e18617b",
+      "run_id": "run_20261219_e0df0985",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1331,8 +1333,8 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1346,18 +1348,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11717,
+      "elapsed_ms": 11899,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1208,
+        "max_call_tokens": 1219,
         "prompt_tokens": 5043,
-        "completion_tokens": 237,
-        "total_tokens": 5280,
+        "completion_tokens": 244,
+        "total_tokens": 5287,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "3554a41f09e8aa80c90fe11ee371cea229830294e3a7635ce5a0173944bda52b",
+      "trajectory_sha256": "b44d6108d2641f30840fe486d880e88beb85fb4ae6c94b60cf92b64c114945f4",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r3",
@@ -1368,7 +1370,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_e205c4f1",
+      "run_id": "run_20261219_74ff003c",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1392,9 +1394,9 @@
       ],
       "tool_coverage": 1.0,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1408,18 +1410,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 6733,
+      "elapsed_ms": 6189,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1311,
-        "prompt_tokens": 5382,
-        "completion_tokens": 251,
-        "total_tokens": 5633,
-        "cached_tokens": 3200
+        "max_call_tokens": 1306,
+        "prompt_tokens": 5378,
+        "completion_tokens": 212,
+        "total_tokens": 5590,
+        "cached_tokens": 3072
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "2b5752cb216fa1a0a77c6623dc56fe7daa4d7bf2059b7ef684666fb00224da31",
+      "trajectory_sha256": "9340c2b945b89dd01f121061930523c2155a6bc3448c32c9a88cbffedbf63544",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r3",
@@ -1430,7 +1432,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_7d9e1a62",
+      "run_id": "run_20261219_58801e1e",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1469,18 +1471,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11081,
+      "elapsed_ms": 12640,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1295,
+        "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 238,
-        "total_tokens": 5405,
-        "cached_tokens": 3456
+        "completion_tokens": 221,
+        "total_tokens": 5388,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "49889fb59582f0aa9bb491dca72eb32ca731a772754d7609be1db591eb2123d5",
+      "trajectory_sha256": "1d5cb5ee23d34f532b5e523a575da5f9c34340b392fa580170443d2ddc21a79e",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r3",
@@ -1491,14 +1493,14 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_bc361e4c",
+      "run_id": "run_20261219_151219d1",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "token_budget",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -1516,9 +1518,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1532,18 +1534,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 4695,
+      "elapsed_ms": 6091,
       "tokens": {
-        "calls": 6,
-        "max_call_tokens": 1157,
-        "prompt_tokens": 5710,
-        "completion_tokens": 283,
-        "total_tokens": 5993,
-        "cached_tokens": 4096
+        "calls": 5,
+        "max_call_tokens": 1123,
+        "prompt_tokens": 4804,
+        "completion_tokens": 223,
+        "total_tokens": 5027,
+        "cached_tokens": 2944
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "ffc7bc79904c9a2e76a161e243b83bd068796676c77ca5a8f4ee3c938b36ee34",
+      "trajectory_sha256": "a25488f069a55028a09d35c21f76519b84b28e8bed6a2ffe129b776acbb91d81",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r4",
@@ -1554,7 +1556,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_73221e1a",
+      "run_id": "run_20261219_f8f4319b",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1579,9 +1581,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1595,18 +1597,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11177,
+      "elapsed_ms": 13347,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1084,
-        "prompt_tokens": 4874,
-        "completion_tokens": 224,
-        "total_tokens": 5098,
-        "cached_tokens": 3328
+        "max_call_tokens": 1091,
+        "prompt_tokens": 4884,
+        "completion_tokens": 225,
+        "total_tokens": 5109,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "baf6657f0acc7fd8b44d51ee1ee882fd4b5c0bc771402243131e748870cd478e",
+      "trajectory_sha256": "ef04116d103b6b7bd4fdc6f1e0fca5b7e3cb7fc7dd2650b634eff49362f898b6",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r4",
@@ -1617,14 +1619,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_b269ee8d",
+      "run_id": "run_20261219_fe999f5e",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "token_budget",
+      "terminate_reason": "model_finished",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -1656,18 +1658,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11062,
+      "elapsed_ms": 13241,
       "tokens": {
-        "calls": 5,
-        "max_call_tokens": 1081,
-        "prompt_tokens": 4756,
-        "completion_tokens": 225,
-        "total_tokens": 4981,
-        "cached_tokens": 3323
+        "calls": 6,
+        "max_call_tokens": 1238,
+        "prompt_tokens": 5886,
+        "completion_tokens": 279,
+        "total_tokens": 6165,
+        "cached_tokens": 3840
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "be45361f3385e380a34dcc9fffcf249f57b99928828ce6cb1cebf794e8e7f152",
+      "trajectory_sha256": "9bd923df34b07b7c2c392cafdcdebc391bcb317607e5838ebb982fb83fd0f2d9",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r4",
@@ -1678,7 +1680,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_496892ce",
+      "run_id": "run_20261219_607cf2f2",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1703,8 +1705,8 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1718,18 +1720,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11193,
+      "elapsed_ms": 17337,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1210,
         "prompt_tokens": 5043,
         "completion_tokens": 238,
         "total_tokens": 5281,
-        "cached_tokens": 3328
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "f54531a58eb0fc1c0d6fabbb74cc6142c0c16cfe389e8c7645c55ef8b0b34103",
+      "trajectory_sha256": "734d767172d15ba96db87f02080b2f512685a0a191b0ad3fdd328bdb2e0f8e60",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r4",
@@ -1740,7 +1742,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_7a6178a2",
+      "run_id": "run_20261219_d554ebb9",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1764,9 +1766,9 @@
       ],
       "tool_coverage": 1.0,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1780,18 +1782,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5893,
+      "elapsed_ms": 7419,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1310,
-        "prompt_tokens": 5381,
-        "completion_tokens": 221,
-        "total_tokens": 5602,
+        "max_call_tokens": 1274,
+        "prompt_tokens": 5248,
+        "completion_tokens": 228,
+        "total_tokens": 5476,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "992fa590549cb541deedc6f9e63269ed0ab763eb0df0d18faa1fdb0595cda6dc",
+      "trajectory_sha256": "2ff173c1fc070e4567b781f42b66a0d8d014c2d1de9fb551aeef00fac65dda55",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r4",
@@ -1802,7 +1804,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_d012a88b",
+      "run_id": "run_20261219_13f1d0cf",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1841,18 +1843,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10836,
+      "elapsed_ms": 15110,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1295,
+        "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 233,
-        "total_tokens": 5400,
+        "completion_tokens": 214,
+        "total_tokens": 5381,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "a9f90c6b4695952f5bdc5b0d0758b60b5908e96142f5bbc14c55784a823605d2",
+      "trajectory_sha256": "cd3ad97edd738a104ff9007a49f026882f73e4c840eb67f7e218ec96c1efc615",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r4",
@@ -1863,7 +1865,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_59ef45a7",
+      "run_id": "run_20261219_a04e06c3",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -1888,9 +1890,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1904,18 +1906,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5138,
+      "elapsed_ms": 13884,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1160,
-        "prompt_tokens": 5710,
-        "completion_tokens": 289,
-        "total_tokens": 5999,
-        "cached_tokens": 3968
+        "max_call_tokens": 1094,
+        "prompt_tokens": 5701,
+        "completion_tokens": 250,
+        "total_tokens": 5951,
+        "cached_tokens": 3840
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "7e763b038989dbdb256756f8543849caedc94796351b3c62145c6250925718f7",
+      "trajectory_sha256": "fd9210d80e20e937dd4c46dc1e6f11197671e92b5d9e6796b5f62628c6f0e421",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r5",
@@ -1926,7 +1928,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_b566c913",
+      "run_id": "run_20261219_efcd1445",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1951,9 +1953,9 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -1967,18 +1969,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10899,
+      "elapsed_ms": 15688,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1087,
-        "prompt_tokens": 4874,
-        "completion_tokens": 225,
-        "total_tokens": 5099,
-        "cached_tokens": 3456
+        "max_call_tokens": 1091,
+        "prompt_tokens": 4884,
+        "completion_tokens": 230,
+        "total_tokens": 5114,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "4686141c7b5384d08f307e847844ae6c36c087d0f364e1df90d84bf7cdef65d9",
+      "trajectory_sha256": "a90b1a5110e54b2cd6acfbe951da398c5c03fc45280f86fe32b17f39cb4269df",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r5",
@@ -1989,7 +1991,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_cf726a6c",
+      "run_id": "run_20261219_927b50cf",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -2028,18 +2030,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10519,
+      "elapsed_ms": 17363,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1082,
-        "prompt_tokens": 4756,
-        "completion_tokens": 222,
-        "total_tokens": 4978,
-        "cached_tokens": 3451
+        "max_call_tokens": 1074,
+        "prompt_tokens": 4706,
+        "completion_tokens": 227,
+        "total_tokens": 4933,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "2e4d480465c4e6bb29ca3b33efacee8ee8ba03121514d622a479c2286fca97a6",
+      "trajectory_sha256": "4489cf8d47e5b9f22a9e4451413df7093ad174c7b82735747ce753af04d4b6d5",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r5",
@@ -2050,7 +2052,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_2c01a73f",
+      "run_id": "run_20261219_5bfc5bb8",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -2075,8 +2077,8 @@
       "tool_coverage": 1.0,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -2090,18 +2092,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 9991,
+      "elapsed_ms": 16113,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1204,
+        "max_call_tokens": 1210,
         "prompt_tokens": 5043,
-        "completion_tokens": 231,
-        "total_tokens": 5274,
-        "cached_tokens": 3328
+        "completion_tokens": 236,
+        "total_tokens": 5279,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "485a308b85aee13f74b270ef3bb1730583e8258de6e2cbbdce0e300a77934f50",
+      "trajectory_sha256": "95b98b95295962ed2488b3a4bbae53fabb1ae5168756856b9bf0c195480200cf",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r5",
@@ -2112,7 +2114,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_9f6d3c8e",
+      "run_id": "run_20261219_d4ac392a",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -2136,9 +2138,9 @@
       ],
       "tool_coverage": 1.0,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 1.0,
@@ -2152,18 +2154,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5376,
+      "elapsed_ms": 10536,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1311,
-        "prompt_tokens": 5381,
-        "completion_tokens": 236,
-        "total_tokens": 5617,
-        "cached_tokens": 3328
+        "max_call_tokens": 1259,
+        "prompt_tokens": 5248,
+        "completion_tokens": 209,
+        "total_tokens": 5457,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "cd337c00b67a59285cf9f6d2741e8dda95096b9e79121cd5fc96222f1f5f158d",
+      "trajectory_sha256": "1a29b28e8f8d2d4c457f2d34cac008c7395e1c33dc564a6cfefb9354614f431b",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r5",
@@ -2174,7 +2176,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_b85e2668",
+      "run_id": "run_20261219_a0db6d92",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -2213,18 +2215,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10737,
+      "elapsed_ms": 17520,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1293,
+        "max_call_tokens": 1289,
         "prompt_tokens": 5167,
-        "completion_tokens": 232,
-        "total_tokens": 5399,
+        "completion_tokens": 229,
+        "total_tokens": 5396,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "aff5a75ca1acac9fe72a35a924ec544cb1b7c1e79391bdce14564c5a0c1594f6",
+      "trajectory_sha256": "7a027ce85975dcb220fe92358007f829bff1a34e6262a843e4da2af564717463",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r5",
@@ -2235,10 +2237,10 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_ef956d49",
+      "run_id": "run_20261219_45caa8f2",
       "status": "succeeded",
-      "conclusions": 17,
-      "evidence": 17,
+      "conclusions": 21,
+      "evidence": 21,
       "mode": "agent",
       "steps": 2,
       "max_steps": 8,
@@ -2252,20 +2254,20 @@
       ],
       "executed_tools": [
         "compute_metrics",
-        "detect_change_points"
+        "detect_anomalies"
       ],
       "tool_coverage": 0.4,
       "planned_analyses": [
         "trend",
-        "changepoint",
-        "anomaly",
-        "extreme"
+        "seasonal",
+        "extreme",
+        "anomaly"
       ],
-      "analysis_coverage": 0.75,
+      "analysis_coverage": 1.0,
       "rule_plan_coverage": 0.5,
       "rule_plan_missing": [
         "spectrum",
-        "anomaly",
+        "changepoint",
         "test",
         "stationarity",
         "autocorr",
@@ -2280,18 +2282,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 1961,
+      "elapsed_ms": 2177,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1075,
-        "prompt_tokens": 2897,
-        "completion_tokens": 142,
-        "total_tokens": 3039,
-        "cached_tokens": 1920
+        "max_call_tokens": 1074,
+        "prompt_tokens": 2901,
+        "completion_tokens": 131,
+        "total_tokens": 3032,
+        "cached_tokens": 1664
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "f9c538bafdf61ee212ebf359b532bbd6fce726aacdbece40a3a0af983cf33a05",
+      "trajectory_sha256": "5a4434e789c1f1958bd379c7e3eb0baf3e0b66f578ded8d05e2f03b96f42b5a7",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__guided_r1",
@@ -2302,7 +2304,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_58e46c9c",
+      "run_id": "run_20261219_fc34eb56",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2324,9 +2326,9 @@
       "tool_coverage": 0.4,
       "planned_analyses": [
         "extreme",
-        "trend",
-        "changepoint",
-        "corr"
+        "anomaly",
+        "corr",
+        "changepoint"
       ],
       "analysis_coverage": 0.75,
       "rule_plan_coverage": 0.5,
@@ -2347,18 +2349,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 3109,
+      "elapsed_ms": 4361,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1132,
-        "prompt_tokens": 2990,
-        "completion_tokens": 138,
-        "total_tokens": 3128,
+        "max_call_tokens": 1140,
+        "prompt_tokens": 2998,
+        "completion_tokens": 143,
+        "total_tokens": 3141,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "bcbb9a406e8d59ea94447ce04fa39fd1c9599b976825dfcefb8b185859953260",
+      "trajectory_sha256": "b5933be2eeef0b549648d3efe2a6787bac5175d74835993747a3e3899f9ea38b",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__guided_r1",
@@ -2369,7 +2371,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_aef463c4",
+      "run_id": "run_20261219_e08f01c2",
       "status": "succeeded",
       "conclusions": 41,
       "evidence": 41,
@@ -2412,18 +2414,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 4088,
+      "elapsed_ms": 5073,
       "tokens": {
         "calls": 4,
-        "max_call_tokens": 1155,
+        "max_call_tokens": 1153,
         "prompt_tokens": 4148,
         "completion_tokens": 184,
         "total_tokens": 4332,
-        "cached_tokens": 2684
+        "cached_tokens": 2176
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "1684159759cff61c5d58f17b4c8feda3ac19a3c087f47f7163cfed582357dc75",
+      "trajectory_sha256": "a928948929203b17a8d0b27161e03cb813cc5dde4dcd8b0b4e5e5834b9d90bdd",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__guided_r1",
@@ -2434,7 +2436,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261207_290912b5",
+      "run_id": "run_20261219_c83ae2cf",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2456,8 +2458,8 @@
       "tool_coverage": 0.4,
       "planned_analyses": [
         "extreme",
-        "anomaly",
-        "corr"
+        "corr",
+        "anomaly"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 0.5,
@@ -2478,18 +2480,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 3386,
+      "elapsed_ms": 4491,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1140,
+        "max_call_tokens": 1133,
         "prompt_tokens": 2985,
-        "completion_tokens": 157,
-        "total_tokens": 3142,
+        "completion_tokens": 150,
+        "total_tokens": 3135,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "01944d02413e642e94162258970ff5a9c154e39e0d7182d61cba218deda573fb",
+      "trajectory_sha256": "92e537ae65a038880d7bd00b0d8fd76af48f5fe932de80a938534f20648cf2ef",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__guided_r1",
@@ -2500,7 +2502,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261207_131d2f97",
+      "run_id": "run_20261219_4336cfae",
       "status": "succeeded",
       "conclusions": 22,
       "evidence": 22,
@@ -2521,9 +2523,9 @@
       ],
       "tool_coverage": 0.4,
       "planned_analyses": [
-        "trend",
         "corr",
-        "extreme"
+        "lag",
+        "trend"
       ],
       "analysis_coverage": 1.0,
       "rule_plan_coverage": 0.75,
@@ -2541,18 +2543,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 5130,
+      "elapsed_ms": 7210,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1296,
-        "prompt_tokens": 3120,
-        "completion_tokens": 131,
-        "total_tokens": 3251,
-        "cached_tokens": 1920
+        "max_call_tokens": 1299,
+        "prompt_tokens": 3119,
+        "completion_tokens": 135,
+        "total_tokens": 3254,
+        "cached_tokens": 1664
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "6026d26bd1f390cb4abf18ad9806bd32afb1c966628b7a1b0af3a4ec9cb1b007",
+      "trajectory_sha256": "a88d4354c4346d2f7c7035edfba2891ba1c5395dcacc8c391caa3e4a4af80d8d",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__guided_r1",
@@ -2563,7 +2565,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261207_c3d0ba72",
+      "run_id": "run_20261219_349dd78f",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2606,18 +2608,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 3255,
+      "elapsed_ms": 3963,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1132,
+        "max_call_tokens": 1128,
         "prompt_tokens": 2961,
-        "completion_tokens": 148,
-        "total_tokens": 3109,
+        "completion_tokens": 144,
+        "total_tokens": 3105,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "79bfe65d7309cec180aa431591f6a5d5a95503b0ce2a3f2a2f5793239a800267",
+      "trajectory_sha256": "dccff691f6cb631e2d0a6bcba406c28bd24b4c543b075f24de98499de6037c3e",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__guided_r1",
