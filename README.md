@@ -268,9 +268,9 @@ python -m mtsa.cli run --scene weather --input fixtures/weather_v1.csv \
 
 ```text
 src/mtsa/            引擎：导入 / 摘要 / 质量 / 预处理 / 指标 / 频域 / 检验 / 异常 / 图表 / 报告 / 编排
-  scenarios/         场景适配器（weather 主场景；stock、financial 仅 pipeline）
+  scenarios/         场景适配器（weather 主场景；stock、financial 均已接入 Agent）
 scripts/             一键 demo、真实数据抓取与标注、Word/PDF 文档生成
-tests/               63 个测试文件
+tests/               82 个测试文件
 evals/               22 个评估脚本与工具 + 结果 JSON + 评估记录
 fixtures/            固定样例、真实数据 registry、标签与真值
 artifacts/           运行产物（按 run_id 隔离，不入库）
