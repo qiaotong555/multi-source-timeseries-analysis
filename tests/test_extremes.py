@@ -85,7 +85,7 @@ def test_pipeline_exposes_extremes_in_data_report_and_conclusions(tmp_path):
     out = tmp_path / "out"
     res = run_analysis(AnalysisRequest(
         request_id="d2_test", input_path=str(p), scene_id="weather",
-        question="分析温度的趋势、季节性和异常点", mode="pipeline",
+        question="全面分析天气的趋势、季节性和异常点", mode="pipeline",
         seed=20260927, output_dir=str(out)), verbose=False)
     assert res.status == "succeeded", res.error
     doc = json.loads((out / "result.json").read_text(encoding="utf-8"))

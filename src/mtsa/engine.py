@@ -120,7 +120,9 @@ def _sample_scale_warnings(clean, qrep, profile, plan) -> list[str]:
     """
     out: list[str] = []
     rows = len(clean.frame)
-    if rows < 5000:
+    focused = bool(plan.parameters.get("question_focus"))
+    analyses = set(plan.analyses)
+    if rows < 5000 and (not focused or analyses & {"test", "stationarity", "autocorr", "normality", "trend", "seasonal"}):
         out.append(
             f"样本量仅 {rows} 行（<5000），ADF/KPSS/STL 等检验在小样本下可能退化；"
             "相关结论只能作探索性参考，不能当作稳定结论。"
@@ -129,7 +131,7 @@ def _sample_scale_warnings(clean, qrep, profile, plan) -> list[str]:
     if ta and ta.start and ta.end:
         try:
             span_days = (datetime.fromisoformat(ta.end) - datetime.fromisoformat(ta.start)).total_seconds() / 86400.0
-            if span_days < 60:
+            if span_days < 60 and (not focused or analyses & {"seasonal", "spectrum"}):
                 out.append(
                     f"时间跨度仅 {span_days:.1f} 天（<60 天），无法可靠估计年周期/季节性；"
                     "季节性结论应视为未验证。"
@@ -295,7 +297,7 @@ def _preview_payload(request: AnalysisRequest, raw, profile, qrep, plan: Analysi
         groups = int(raw.frame[group_col].nunique(dropna=True))
     if effective_mode == "agent":
         tools = [{"name": n, "description": _AGENT_TOOL_DESC.get(n, "")}
-                 for n in agent_tools_for(plan.scene_id)]
+                 for n in agent_tools_for(plan.scene_id, plan)]
     else:
         tools = [{"name": a, "description": TOOL_SPECS.get(a, "场景专属分析（不由模型裁剪）")}
                  for a in plan.analyses]
@@ -389,6 +391,10 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             print(f"[{code}] {message}")
         return result
 
+    if request.code_agent and (dry_run or request.replay_from or request.param_overrides
+                              or request.forecast or request.max_cost):
+        return fail("CODE_AGENT_OPTIONS", "代码分析模式暂不支持预演、旧轨迹重放、参数覆盖、预测开关或金额预算")
+
     # ---- 0. 重放源 ----
     # 重放只读取 agent 运行的 result.json；计划、步骤与原始输入都来自这份记录。
     replay_source = None
@@ -481,8 +487,37 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
                         f"场景识别置信度不足（最高 {confidence:.3f} < {SCENE_CONFIDENCE_THRESHOLD}），"
                         f"请显式指定 --scene",
                         scores={k: round(v, 4) for k, v in scores.items()})
+        if request.code_agent:
+            from .code_agent import run_code_analysis
+            return run_code_analysis(request, result, raw, profile, qrep, parsed_time,
+                                     adapter, outdir, events, warnings)
         planner = build_planner(adapter, mode=request.planner)
         plan, plan_source = planner.plan(request.question, profile, qrep, adapter, raw.frame)
+        from .question_focus import focus_stock_plan, focus_weather_plan
+        decision = plan.parameters.get("planning_decision")
+        if decision in ("clarify","unsupported","unavailable"):
+            result.data = {"plan":plan.model_dump(mode="json")}
+            code = {"clarify":"ANALYSIS_NEEDS_CLARIFICATION","unsupported":"ANALYSIS_NOT_SUPPORTED",
+                    "unavailable":"PLANNER_UNAVAILABLE"}[decision]
+            return fail(code,plan.parameters.get("planning_message","请补充分析目标"),
+                        original_question=request.question)
+        if request.planner == "llm" and plan_source == "rule" and getattr(planner,"last_error",None):
+            return fail("PLANNER_UNAVAILABLE",planner.last_error)
+        if plan_source in ("llm","cache"):
+            plan.parameters["question_focus"] = True
+            usage=getattr(getattr(planner,"client",None),"usage_summary",None)
+            if plan_source=="llm" and callable(usage):
+                planning_usage=usage()
+                if planning_usage:
+                    plan.parameters["planning_usage"]=planning_usage
+            warnings.append("初始模型计划调用与Agent执行阶段分别计量；Agent执行预算不包含初始计划调用。")
+            if plan.scene_id == "stock" and "stock_tasks" not in plan.parameters:
+                scoped = focus_stock_plan(plan,raw.frame)
+                plan.parameters["stock_tasks"] = scoped.parameters.get("stock_tasks",[])
+        else:
+            plan = focus_stock_plan(focus_weather_plan(plan, forecast=request.forecast), raw.frame)
+        if plan.parameters.get("question_focus_error"):
+            return fail(ERR_EMPTY_NUMERIC_COLUMN, plan.parameters["question_focus_error"])
         plan.scene_confidence = round(float(confidence), 4)
         plan.plan_source = plan_source
         if getattr(planner, "last_error", None):
@@ -564,7 +599,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
                 scene=plan.scene_id, supported=list(AGENT_SCENES),
                 hint="请改用 --mode pipeline",
             )
-        agent_tools = agent_tools_for(plan.scene_id)
+        agent_tools = agent_tools_for(plan.scene_id, plan)
 
         # E2 成本语义：价目表先校验再跑，配置错误不该等到花完 token 才暴露。
         # 未配置时 price_table 为 None，金额字段整体缺失（不写 0 冒充免费）。
@@ -721,7 +756,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             )
         if "compute_metrics" in missing or "compute_metrics" in failed:
             warnings.append("指标工具未成功执行：报告中的指标表与依赖指标的结论会缺失。")
-        if not spectra and "analyze_spectrum" not in missing:
+        if not spectra and "analyze_spectrum" in agent_tools and "analyze_spectrum" not in missing:
             warnings.append("频域分析未产出结果：采样率无法识别或样本长度不足")
     else:
         # ---- 6. 指标 ----
@@ -730,7 +765,12 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         def _compute_metrics():
             return metrics.compute_metrics(clean, plan), adapter.extra_metrics(clean, plan)
 
-        mtab, extra = timer.run("compute_metrics", _compute_metrics)
+        from .factors import FactorAnalysisError
+        try:
+            mtab, extra = timer.run("compute_metrics", _compute_metrics)
+        except FactorAnalysisError as exc:
+            result.data={"plan":plan.model_dump(mode="json"),"quality":qrep.model_dump(mode="json")}
+            return fail("FACTOR_ANALYSIS_UNAVAILABLE",str(exc))
         events[-1].summary = {"generic": len(mtab.rows), "scenario": len(extra.rows)}
 
         # ---- 7. 频域 ----
@@ -773,6 +813,8 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     _extreme_allowed = (agent_info is not None
                         or "extreme" in plan.analyses
                         or "anomaly" in plan.analyses)
+    if plan.parameters.get("question_focus"):
+        _extreme_allowed = "extreme" in plan.analyses
     extremes = anomaly.detect_extremes(clean, plan) if _extreme_allowed else []
     # 段上限截断会让「事件是否被覆盖」失真（D2 的 20→100 教训）。截断就必须说。
     _trunc = sorted({e["column"] for e in extremes if e.get("runs_truncated")})
@@ -858,6 +900,11 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
 
     # ---- 12. 报告与结论 ----
     conclusions, evidences = adapter.conclusions(ctx)
+    if "factors" in plan.analyses:
+        from .factors import factor_conclusions
+        factor_claims,factor_evidence = factor_conclusions(ctx)
+        conclusions.extend(factor_claims)
+        evidences.extend(factor_evidence)
     clean_art = report_mod.write_clean_csv(ctx, outdir)
     artifacts.append(clean_art)
     # A4：指标表单独导出，供人工复算（报告里只放前 N 行）
@@ -1001,6 +1048,9 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     result.warnings = warnings
     result.events = events
     result.conclusions = conclusions
+
+    from .html_report import render_html_report
+    artifacts.append(render_html_report(result,outdir))
 
     # 落盘
     os.makedirs(outdir, exist_ok=True)

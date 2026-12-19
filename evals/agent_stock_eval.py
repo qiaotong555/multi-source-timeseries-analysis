@@ -9,8 +9,8 @@
 
 > 工具没跑时，结论有没有被写成「未发现」？
 
-股票场景的结论分两层：场景层（复权/收益/回撤/回测/量价）随 `compute_metrics`
-恒算，与工具选择无关；分析层（异常/变化点）必须按 `ctx.tool_ran` 门控。
+股票场景的结论分两层：场景层随 `compute_metrics` 执行，专项按问题指标族计算，
+不再要求四类恒算；分析层（异常/变化点）必须按 `ctx.tool_ran` 门控。
 门控写反了，报告就会把「没查」说成「查过且干净」——这正是项目硬约束禁止的。
 
 指标口径（先写标准，后跑数据）
@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | 运行成功率 | `status=succeeded` 的比例 | 1.0 |
 | 门控一致率 | 对 anomaly / changepoint 逐项比对「工具是否执行」与「结论是否含未执行」 | 1.0 |
-| 场景层完整率 | 收益风险 / 回测 / 复权校验 / 量价关系 四类结论齐全的比例 | 1.0 |
+| 场景层完整率 | 各用例明确列出的 expected_categories 齐全的比例；不要求无关回测等 | 1.0 |
 | 需求覆盖率 | 问题关键词要求的分析项被工具覆盖的比例 | 1.0 |
 | 平均步数 | `step_count` 算术平均 | 只记录 |
 | 终止原因分布 | `terminate_reason` 计数 | 只记录 |
@@ -58,21 +58,25 @@ CASES = [
         "id": "s_return",
         "question": "这只股票的收益、回撤和量价关系如何？",
         "need": ("compute_metrics",),
+        "expected_categories": ("收益", "回撤", "量价关系", "复权校验"),
     },
     {
         "id": "s_anomaly",
         "question": "有没有异常交易日？跳空多不多？",
         "need": ("compute_metrics", "detect_anomalies"),
+        "expected_categories": ("复权校验",),
     },
     {
         "id": "s_changepoint",
         "question": "行情在什么时候发生了转折？",
         "need": ("compute_metrics", "detect_change_points"),
+        "expected_categories": ("复权校验",),
     },
     {
         "id": "s_mixed",
         "question": "收益怎么样？价格序列平稳吗？有没有异常？",
         "need": ("compute_metrics", "run_stat_tests", "detect_anomalies"),
+        "expected_categories": ("收益", "复权校验"),
     },
 ]
 
@@ -134,7 +138,8 @@ def evaluate(out_root: str, cases: list[dict] | None = None) -> dict:
         ok, problems = _gate_ok(row)
         row["gate_ok"] = ok
         row["problems"] = problems
-        row["scenario_layer_ok"] = all(c in row["categories"] for c in SCENARIO_CATEGORIES)
+        row["expected_categories"] = list(case.get("expected_categories", SCENARIO_CATEGORIES))
+        row["scenario_layer_ok"] = all(c in row["categories"] for c in row["expected_categories"])
         row["need_coverage"] = (
             sum(1 for t in row["need"] if t in row["tools_run"]) / len(row["need"])
             if row["need"] else 1.0

@@ -337,7 +337,58 @@ def _fig_calendar(ctx: ScenarioContext, spec: dict) -> go.Figure:
     return fig
 
 
+def _fig_stock_task(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """专项股票图只计算和展示请求的曲线；概览图保持原行为。"""
+    frame, p = ctx.clean.frame, ctx.plan.parameters
+    px = pd.to_numeric(frame[p["close_column"]], errors="coerce")
+    returns = px.pct_change().fillna(0.0)
+    tasks = spec["tasks"]
+    if tasks == ["volprice"]:
+        fig = go.Figure(go.Scatter(x=frame[p["volume_column"]], y=returns.abs(),
+                                  mode="markers", name="成交量与绝对收益"))
+        fig.update_xaxes(title_text="成交量")
+        fig.update_yaxes(title_text="绝对收益率")
+    else:
+        fig = make_subplots(rows=len(tasks), cols=1, shared_xaxes=True)
+        for i, task in enumerate(tasks, 1):
+            if task == "return":
+                values = (1 + returns).cumprod() - 1
+            elif task == "drawdown":
+                nav = (1 + returns).cumprod()
+                values = nav / nav.cummax() - 1
+            elif task == "benchmark":
+                bench = pd.to_numeric(frame[p["benchmark_column"]], errors="coerce").pct_change()
+                values = returns.rolling(int(p.get("rolling_window", 20))).corr(bench)
+            else:
+                window = int(p.get("rolling_window", 20))
+                values = returns.rolling(window).std() * np.sqrt(252)
+                if task == "ratios":
+                    values = (returns.rolling(window).mean() * 252 - p.get("rf", 0.02)) / values.replace(0, np.nan)
+            label = {"return": "累计收益", "drawdown": "回撤", "volatility": "年化波动率",
+                     "benchmark": "基准滚动相关", "ratios": "滚动夏普比率"}[task]
+            fig.add_trace(go.Scatter(x=frame.index, y=values, mode="lines", name=label), row=i, col=1)
+    fig.update_layout(title=spec["title"], height=FIG_HEIGHT, width=FIG_WIDTH, template="plotly_white")
+    return fig
+
+
+def _fig_factors(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    rows=[r for r in ctx.metrics.rows if r.metric_id.startswith('ts.factor.delta_r2:') and r.value is not None]
+    fig=go.Figure(go.Bar(x=[r.column for r in rows],y=[r.value for r in rows],
+                         name='移除后R²下降',marker_color='#176b58'))
+    fig.add_hline(y=0,line_color='#666')
+    overall=next((r.value for r in ctx.metrics.rows if r.metric_id.startswith('ts.factor.holdout_r2:')),None)
+    if overall is not None:
+        fig.add_annotation(text=f'完整模型留出R²={overall:.3f}；'+('整体解释能力不足，柱高不能当作可靠原因' if overall<=0 else '仅为同期关联，非因果贡献比例'),
+            xref='paper',yref='paper',x=0,y=1.08,showarrow=False,xanchor='left')
+    fig.update_layout(title=spec['title'],yaxis_title='完整模型R² − 移除该因素后的R²',
+        xaxis_title='目标 ~ 候选因素；正值表示有增量关联，不代表因果',
+        template='plotly_white',height=FIG_HEIGHT,width=FIG_WIDTH)
+    return fig
+
+
 _BUILDERS = {
+    "factors": _fig_factors,
+    "stock_task": _fig_stock_task,
     "series": lambda ctx, spec: _fig_series(ctx.clean.frame, spec),
     "heatmap": lambda ctx, spec: _fig_heatmap(ctx.clean.frame, spec),
     "spectrum": _fig_spectrum,

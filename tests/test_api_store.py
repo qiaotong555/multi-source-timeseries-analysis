@@ -66,6 +66,38 @@ def test_state_survives_restart(tmp_path):
         assert json.loads(res.text)["request_id"] == run_id
 
 
+def test_status_is_not_complete_while_artifact_metadata_is_being_prepared(tmp_path,monkeypatch):
+    import threading
+    import mtsa.api as api
+    from mtsa.models import AnalysisResult,Artifact
+    app=api.create_app(TOKEN,db_path='off')
+    path=tmp_path/'report.html'
+    path.write_text('<html>report</html>',encoding='utf8')
+    result=AnalysisResult(request_id='metadata',run_id='run_meta',status='succeeded',artifacts=[
+        Artifact(artifact_id='art_report_html',kind='report_html',path=str(path),title='报告',fields=[])])
+    monkeypatch.setattr(api,'run_with_timeout',lambda *a,**kw:result)
+    entered,release=threading.Event(),threading.Event()
+    original=api.os.path.getsize
+    def getsize(filename):
+        if str(filename)==str(path):
+            entered.set()
+            assert release.wait(5)
+        return original(filename)
+    monkeypatch.setattr(api.os.path,'getsize',getsize)
+    record=api.RunRecord(run_id='api_metadata',question=QUESTION,input_path=SHORT,mode='pipeline',out_dir=str(tmp_path))
+    app.state.records[record.run_id]=record
+    worker=threading.Thread(target=api._execute,args=(app,record.run_id))
+    worker.start()
+    try:
+        assert entered.wait(5)
+        snapshot=api._envelope(record)
+    finally:
+        release.set()
+        worker.join(5)
+    assert snapshot['status']=='running'
+    assert record.status=='succeeded' and record.artifacts
+
+
 def test_running_record_becomes_interrupted_on_restart(tmp_path):
     """进程被杀留下的 running 记录，下次启动必须标成 failed + INTERRUPTED。"""
     db = str(tmp_path / "state.sqlite3")

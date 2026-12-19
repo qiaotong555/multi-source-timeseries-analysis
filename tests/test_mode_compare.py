@@ -103,7 +103,8 @@ def test_mock_case_runs_both_modes(tmp_path):
                                  ["compute_metrics", "analyze_spectrum"]))
     assert p["status"] == "succeeded", p.get("error")
     assert a["status"] == "succeeded", a.get("error")
-    assert p["rule_plan_coverage"] == 1.0
+    # 此指标仍以历史 12 项概览为分母；专项周期问题不应为了满分运行无关分析。
+    assert p["rule_plan_coverage"] == round(1 / 12, 4)
     assert a["need_coverage"] == 1.0
     # guided 下限含 compute_metrics，脚本又追加了 analyze_spectrum
     assert a["steps"] == 2

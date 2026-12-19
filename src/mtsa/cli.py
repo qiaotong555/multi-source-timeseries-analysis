@@ -91,6 +91,8 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
                    help="覆盖计划参数，可重复，如 --param anomaly_threshold=7.5")
     r.add_argument("--output", default=None, help="产物目录，默认 artifacts/<run_id>")
+    r.add_argument("--code-agent", action="store_true",
+                   help="模型规划、编写分析代码、执行并复核后生成图文报告（本地原型）")
     r.add_argument("--request-id", default=None)
     r.add_argument("--mode", choices=("pipeline", "agent", "auto"), default=None,
                    help="运行模式：pipeline 固定流水线；agent 由模型选择工具（支持天气/股票）；"
@@ -255,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         output_dir=args.output,
         mode=mode,
+        code_agent=args.code_agent,
         planner=args.planner,
         agent_max_steps=args.agent_max_steps,
         agent_scope=args.agent_scope,

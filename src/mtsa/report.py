@@ -137,6 +137,10 @@ def render_report(
     warnings: Optional[list[str]] = None,
     agent: Optional[dict] = None,
 ) -> Artifact:
+    if ctx.plan.parameters.get("question_focus") and not ctx.forecast:
+        from .focused_report import render_focused_report
+        return render_focused_report(ctx, artifacts, conclusions, evidences, quality,
+                                     dataset_info, outdir, warnings, agent)
     os.makedirs(outdir, exist_ok=True)
     lines: list[str] = []
     frame = ctx.clean.frame

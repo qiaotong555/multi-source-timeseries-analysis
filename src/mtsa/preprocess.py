@@ -171,7 +171,7 @@ def clean_dataset(
     imputed = 0
     imputed_index: list[str] = []
     imputed_columns: dict[str, list[str]] = {}
-    if numeric_cols:
+    if numeric_cols and plan.parameters.get("fill_missing", True):
         na_before = int(frame[numeric_cols].isna().sum().sum())
         if na_before:
             imputed_index = [str(ts) for ts in frame.index[frame[numeric_cols].isna().any(axis=1)]]

@@ -288,6 +288,7 @@ def test_tool_names_match_downstream_consumers():
     downstream = {
         "trend", "corr", "lag", "extreme", "spectrum", "changepoint", "anomaly",
         "test", "stationarity", "autocorr", "normality", "seasonal", "randomness",
+        "factors", "scenario_metrics",
     }
     assert set(TOOL_SPECS) == downstream
 

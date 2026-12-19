@@ -86,6 +86,10 @@ class AnalysisRequest(MtsaModel):
     # 运行模式。Agent 支持天气与股票场景（见 agent_runtime.AGENT_SCENES）；
     # pipeline 是默认值，保持既有行为不变。
     mode: Literal["pipeline", "agent", "auto"] = "pipeline"
+    # 显式开启模型编写代码的分析闭环；与原有工具调度模式分开。
+    code_agent: bool = False
+    # 由服务端从已保存报告构建，普通提交接口不接收该字段。
+    parent_report: Optional[dict[str, Any]] = None
     # 计划器（决定"分析哪些项、哪些目标列"）。与 mode 不是同一个开关：
     #   None（默认）= 跟随环境变量 MTSA_PLANNER（其缺省为 auto）；
     #   "auto"      = 配了模型就用模型出计划，没配就用规则；
@@ -301,7 +305,7 @@ class ChangePoint(MtsaModel):
 
 class Artifact(MtsaModel):
     artifact_id: str
-    kind: Literal["figure_static", "figure_interactive", "table_csv", "report_md", "script"]
+    kind: Literal["figure_static", "figure_interactive", "table_csv", "report_md", "report_html", "script"]
     path: str
     title: str
     fields: list[str] = Field(default_factory=list)

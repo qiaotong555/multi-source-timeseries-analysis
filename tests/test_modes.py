@@ -63,7 +63,7 @@ def test_auto_without_model_falls_back_to_pipeline(tmp_path):
     _ensure_fixtures()
     with patch("mtsa.llm_client.client_from_env", return_value=None):
         req = AnalysisRequest(request_id="req_auto_nomodel", input_path=WEATHER_CSV,
-                              scene_id="weather", question="分析温度",
+                              scene_id="weather", question="分析温度趋势",
                               output_dir=str(tmp_path / "auto_nomodel"), mode="auto")
         res = engine.run_analysis(req, verbose=False)
     assert res.status == "succeeded", res.error
@@ -80,7 +80,7 @@ def test_auto_with_model_uses_agent(tmp_path):
         # auto → agent 只验证「路由确实切到 agent」，脚本里没有工具，
         # 因此用 free 让「直接结束」保持合法。
         req = AnalysisRequest(request_id="req_auto_agent", input_path=WEATHER_CSV,
-                              scene_id="weather", question="分析温度",
+                              scene_id="weather", question="分析温度趋势",
                               output_dir=str(tmp_path / "auto_agent"), mode="auto",
                               agent_scope="free")
         res = engine.run_analysis(req, verbose=False)

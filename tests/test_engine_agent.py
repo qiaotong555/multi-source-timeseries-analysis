@@ -70,7 +70,7 @@ def test_weather_agent_runs_through_engine(monkeypatch, tmp_path):
     ])
     out = str(tmp_path / "agent_wx")
     req = AnalysisRequest(request_id="req_agent_wx", input_path=WEATHER_CSV,
-                          scene_id="weather", question="分析温度的趋势、季节性和异常",
+                          scene_id="weather", question="分析温度的趋势、周期、季节性和异常",
                           output_dir=out, mode="agent")
     res = engine.run_analysis(req, verbose=False)
 
@@ -85,7 +85,7 @@ def test_weather_agent_runs_through_engine(monkeypatch, tmp_path):
     assert "范围策略" in md
     assert agent["allowed_tools"] == [
         "compute_metrics", "analyze_spectrum", "run_stat_tests",
-        "detect_anomalies", "detect_change_points",
+        "detect_anomalies",
     ]
     assert agent["tools_run"] == ["compute_metrics", "analyze_spectrum", "detect_anomalies"]
     assert agent["terminate_reason"] == "model_finished"
@@ -112,7 +112,7 @@ def test_weather_agent_runs_through_engine(monkeypatch, tmp_path):
 
     report_path = next(a.path for a in res.artifacts if a.kind == "report_md")
     report = open(report_path, encoding="utf-8").read()
-    assert "### 3.1 Agent 执行轨迹" in report
+    assert "### Agent 执行轨迹" in report
     assert "fake-model" in report
     assert "未执行工具" in report
 
@@ -127,7 +127,7 @@ def test_stock_scene_runs_in_agent_mode(monkeypatch, tmp_path):
     ])
     out = str(tmp_path / "agent_stock")
     req = AnalysisRequest(request_id="req_agent_stock", input_path=STOCK_CSV,
-                          scene_id="stock", question="分析收益与回撤",
+                          scene_id="stock", question="全面分析收益与回撤",
                           output_dir=out, mode="agent")
     res = engine.run_analysis(req, verbose=False)
 
@@ -185,7 +185,7 @@ def test_agent_mode_without_client_fails_explicitly(monkeypatch, tmp_path):
     monkeypatch.setattr(engine, "build_agent_runner",
                         lambda *a, **k: None)
     req = AnalysisRequest(request_id="req_no_client", input_path=WEATHER_CSV,
-                          scene_id="weather", question="分析温度",
+                          scene_id="weather", question="分析温度趋势",
                           output_dir=str(tmp_path / "no_client"), mode="agent")
     res = engine.run_analysis(req, verbose=False)
     assert res.status == "failed"
@@ -200,7 +200,7 @@ def test_agent_finishing_without_tools_is_not_success(monkeypatch, tmp_path):
     # 本用例验证「模型一个工具都不跑就结束」的失败路径；guided 会拒绝这种结束，
     # 因此显式用 free 复现原始语义。
     req = AnalysisRequest(request_id="req_empty", input_path=WEATHER_CSV,
-                          scene_id="weather", question="分析温度",
+                          scene_id="weather", question="分析温度趋势",
                           output_dir=out, mode="agent", agent_scope="free")
     res = engine.run_analysis(req, verbose=False)
     assert res.status == "failed"
@@ -255,7 +255,8 @@ def test_failed_tool_is_marked_in_result_and_report(monkeypatch, tmp_path):
 
     assert res.status == "succeeded", res.error
     assert res.data["agent"]["tool_states"]["detect_anomalies"] == "failed"
-    assert res.data["agent"]["tool_states"]["analyze_spectrum"] == "not_run"
+    assert "analyze_spectrum" not in res.data["agent"]["allowed_tools"]
+    assert not res.data["spectrum"]
     assert any("执行失败" in w for w in res.warnings)
     report_path = next(a.path for a in res.artifacts if a.kind == "report_md")
     report = open(report_path, encoding="utf-8").read()

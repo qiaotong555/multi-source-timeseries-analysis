@@ -191,16 +191,14 @@ def test_planner_can_be_chosen_per_request(client):
     plan = r.json()["plan"]
     assert plan["plan_source"] == "rule"
     assert plan["planner_requested"] == "rule"
-    assert len(plan["analyses"]) >= 10        # 规则计划 12 项，模型那种收窄不会出现
+    assert set(plan["analyses"]) == {"trend", "seasonal", "anomaly", "changepoint"}
+    assert plan["parameters"]["question_focus"] is True
 
 
-def test_planner_llm_without_model_falls_back_and_says_so(client, monkeypatch):
+def test_explicit_model_planner_without_config_reports_unavailable(client, monkeypatch):
     monkeypatch.delenv("MTSA_LLM_BASE_URL", raising=False)
     monkeypatch.delenv("MTSA_LLM_API_KEY", raising=False)
     r = client.post("/api/v1/preview", headers=H, json={
         "input_path": SHORT, "question": QUESTION, "planner": "llm"})
-    assert r.status_code == 200, r.text
-    body = r.json()
-    assert body["plan"]["plan_source"] == "rule"      # 回退
-    assert body["plan"]["planner_requested"] == "llm"  # 但请求意图要留痕
-    assert any("回退" in w for w in body["warnings"])  # 且必须说出来
+    assert r.status_code == 400, r.text
+    assert r.json()['detail']['code']=='PLANNER_UNAVAILABLE'

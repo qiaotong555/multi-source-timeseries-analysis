@@ -33,7 +33,7 @@ API 句柄是 `run_id`（形如 `api_1a2b3c4d`，本层生成，用来查状态�
 | --- | --- |
 | `queued` | 已受理、等执行槽 |
 | `running` | 子进程在跑 |
-| `waiting_for_input` | 失败原因是**场景识别不出**（唯一一种「补一个字段必然能继续」的情形）；补 `scene_id` 后 `POST /resume` 重新排队 |
+| `waiting_for_input` | 场景识别不足或模型需要澄清；补场景或回答追问后 `POST /resume` 重新排队验证 |
 | `cancel_requested` | 运行中收到取消，子进程正在被终止 |
 | `succeeded` / `failed` | 终态 |
 | `cancelled` | 取消完成（排队中取消是即时的，运行中取消要等进程退出） |
@@ -67,6 +67,8 @@ API 句柄是 `run_id`（形如 `api_1a2b3c4d`，本层生成，用来查状态�
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 import os
 import secrets
 import sys
@@ -81,7 +83,7 @@ from typing import Any, Literal, Optional
 from fastapi import (Depends, FastAPI, File, Form, Header, HTTPException, Request,
                      UploadFile, status as http_status)
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import run_analysis
 from .models import DEFAULT_SEED, AnalysisRequest
@@ -104,11 +106,8 @@ ScopeMode = Literal["guided", "free"]
 # `waiting_for_input` 不算——它在等调用方补字段，不该占槽。
 ACTIVE = ("queued", "running", "cancel_requested")
 
-# 这些错误码的本质是「缺一个字段」，补上就能跑。出现它们时任务进 `waiting_for_input`
-# 而不是 `failed`：`failed` 表示重试也没用，`waiting_for_input` 表示等你补参数。
-# 只有「补一个字段就一定能跑」的错误才进这张表。宁可判 failed 也别把任务
-# 停在 waiting_for_input —— 后者的语义是「等你补参数就能继续」，承诺错了比
-# 直接失败更糟：调用方会一直等一个不会到的结果。
+# 等待补场景或回答明确追问，不占并发槽；补充后重跑验证，不保证必然成功。
+# 方法缺失、配置故障和数据解析失败不进入等待，避免无效循环。
 #
 # - `SCENE_NOT_DETECTED`：场景识别不出，给了 scene_id 必然能进计划阶段。
 # - `TIME_AXIS_NOT_FOUND` / `EMPTY_NUMERIC_COLUMN` 故意**不在**表里：profiler 已经
@@ -118,6 +117,7 @@ ACTIVE = ("queued", "running", "cancel_requested")
 #   走不到执行阶段。
 FIXABLE_INPUTS: dict[str, list[str]] = {
     "SCENE_NOT_DETECTED": ["scene_id"],
+    "ANALYSIS_NEEDS_CLARIFICATION": ["question"],
 }
 DEFAULT_DB = os.path.join(OUT_ROOT, "state.sqlite3")
 
@@ -149,6 +149,7 @@ class AnalysisIn(BaseModel):
     dataset_note: Optional[str] = Field(
         default=None, description="数据说明（来源/采集方式/已知缺陷），原样记录")
     mode: Mode = "pipeline"
+    code_agent: bool = False
     # 请求级计划器；None = 跟随服务端 MTSA_PLANNER。见 models.AnalysisRequest.planner
     planner: Optional[Literal["auto", "rule", "llm"]] = Field(
         default=None, description="rule=固定 12 项规则计划；llm=强制模型；None=跟随服务端")
@@ -163,10 +164,15 @@ class AnalysisIn(BaseModel):
     strict_verify: bool = False
 
 
+class FollowupIn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    question: str = Field(min_length=1, max_length=4000)
+
+
 class ResumeIn(BaseModel):
     """补参数后继续：只允许改「可能缺的输入」，不允许改 mode/成本/安全相关开关。
 
-    这是有意的收窄。`waiting_for_input` 的语义是「差一个字段」，不是
+    这是有意的收窄。`waiting_for_input` 只用于缺场景或等待追问回答，不是
     「给你一次重新配置的机会」——放宽到全量字段会让「补输入」变成绕过队列与预算的后门。
     """
 
@@ -229,6 +235,7 @@ def _execute(app: FastAPI, run_id: str) -> None:
     _persist(app, rec)
     t0 = time.time()
     event = app.state.cancel_events.setdefault(run_id, threading.Event())
+    terminal_status = "failed"
     try:
         req = AnalysisRequest(request_id=run_id, input_path=rec.input_path,
                               question=rec.question, output_dir=rec.out_dir,
@@ -236,14 +243,14 @@ def _execute(app: FastAPI, run_id: str) -> None:
         res = run_with_timeout(req, timeout_s=app.state.run_timeout,
                                verbose=False, cancel_event=event)
         if res.status == "cancelled":
-            rec.status = "cancelled"
+            terminal_status = "cancelled"
         elif res.status == "succeeded":
-            rec.status = "succeeded"
+            terminal_status = "succeeded"
         else:
             code = res.error.code if res.error else None
             required = FIXABLE_INPUTS.get(code or "")
             # 「补一个字段就能跑」与「跑不动」是两回事：前者挂起等输入，后者判失败。
-            rec.status = "waiting_for_input" if required else "failed"
+            terminal_status = "waiting_for_input" if required else "failed"
             rec.input_required = list(required or [])
         rec.engine_run_id = getattr(res, "run_id", None)
         if res.error is not None:
@@ -260,13 +267,16 @@ def _execute(app: FastAPI, run_id: str) -> None:
             for a in res.artifacts
         ]
     except Exception as exc:                            # noqa: BLE001  兜底，不让线程静默死掉
-        rec.status = "failed"
+        terminal_status = "failed"
         rec.error = {"code": "INTERNAL_ERROR", "node": "api",
                      "message": "%s: %s" % (type(exc).__name__, exc)[:300]}
     finally:
         rec.finished_at = _now()
         rec.duration_s = round(time.time() - t0, 1)
-        _persist(app, rec)
+        # 产物清单准备好后才发布终态，避免页面先收到成功却下载不到报告。
+        with app.state.lock:
+            rec.status = terminal_status
+            _persist(app, rec)
 
 
 def _submit(app: FastAPI, rec: RunRecord) -> None:
@@ -462,6 +472,7 @@ def create_app(token: Optional[str] = None,
     async def create_from_upload(file: UploadFile = File(...),
                                  question: str = Form(...),
                                  mode: Mode = Form("pipeline"),
+                                 code_agent: bool = Form(False),
                                  scene_id: Optional[SceneId] = Form(None)) -> JSONResponse:
         name = os.path.basename((file.filename or "upload.csv").replace("\\", "/"))
         if not name or name in (".", "..") or name.startswith("."):
@@ -469,7 +480,7 @@ def create_app(token: Optional[str] = None,
                                       "message": "文件名不可用：%r" % file.filename})
         _check_capacity(app)
         rec = _new_run(input_path="", question=question, mode=mode,
-                       scene_id=scene_id)
+                       scene_id=scene_id, code_agent=code_agent)
         updir = os.path.join(OUT_ROOT, "uploads", rec.run_id)
         os.makedirs(updir, exist_ok=True)
         dest = os.path.join(updir, name)
@@ -508,6 +519,41 @@ def create_app(token: Optional[str] = None,
             raise HTTPException(404, {"code": "RUN_NOT_FOUND",
                                       "message": "没有这个 run_id：%s" % run_id})
         return rec
+
+    @app.post("/api/v1/analyses/{run_id}/followup", dependencies=guard)
+    def followup_report(run_id: str, body: FollowupIn) -> JSONResponse:
+        parent = _record(run_id)
+        question = body.question.strip()
+        if not question:
+            raise HTTPException(422, '请输入追问内容')
+        if parent.status != 'succeeded':
+            raise HTTPException(409, '请从已完成的天气报告发起追问')
+        try:
+            saved = json.loads(Path(parent.out_dir, 'result.json').read_text(encoding='utf8'))
+        except (OSError, ValueError) as exc:
+            raise HTTPException(409, '原报告结果无法读取') from exc
+        dataset = next(iter(saved.get('datasets', [])), {})
+        if saved.get('data', {}).get('mode') != 'code_agent' or dataset.get('scene_id') != 'weather':
+            raise HTTPException(409, '当前支持在天气代码分析报告上追问')
+        if not dataset.get('sha256') or not os.path.isfile(parent.input_path):
+            raise HTTPException(409, '原始数据不可用，请重新上传数据')
+        report_context = {
+            'run_id': parent.run_id, 'question': parent.question[:4000], 'sha256': dataset['sha256'],
+            'conclusions': [str(item.get('text', ''))[:1400] for item in saved.get('conclusions', [])[:8]],
+            'figures': [{'id': a['artifact_id'], 'title': a.get('title', '')[:300]}
+                        for a in saved.get('artifacts', []) if a.get('kind') == 'figure_interactive'][:12],
+        }
+        for step in reversed(saved['data'].get('research', {}).get('steps', [])):
+            if step.get('action') == 'weather_factors' and step.get('outcome') == 'ok':
+                report_context['factor_check'] = {
+                    'parameters': step['parameters'], 'rows': step['result']['tables']['逐项因素判断'],
+                }
+                break
+        _check_capacity(app)
+        kwargs = dict(parent.kwargs, scene_id='weather', parent_report=report_context)
+        rec = _new_run(input_path=parent.input_path, question=question, mode=parent.mode, **kwargs)
+        _submit(app, rec)
+        return _created(rec)
 
     @app.get("/api/v1/analyses", dependencies=guard)
     def list_analyses(status: Optional[str] = None, limit: int = 50,
@@ -564,7 +610,8 @@ def create_app(token: Optional[str] = None,
 
     @app.get("/api/v1/analyses/{run_id}", dependencies=guard)
     def get_status(run_id: str) -> dict[str, Any]:
-        return _envelope(_record(run_id))
+        with app.state.lock:
+            return _envelope(_record(run_id))
 
     @app.post("/api/v1/analyses/{run_id}/cancel", dependencies=guard)
     def cancel_run(run_id: str):
@@ -604,6 +651,12 @@ def create_app(token: Optional[str] = None,
                 "code": "RESUME_NOT_ALLOWED",
                 "message": "只有 waiting_for_input 的任务能补参（当前 %s）" % rec.status})
         data = (body.model_dump(exclude_none=True) if body is not None else {})
+        if rec.error and rec.error.get("code")=="ANALYSIS_NEEDS_CLARIFICATION":
+            answer=(data.get("question") or "").strip()
+            if not answer:
+                raise HTTPException(400,{"code":"INPUT_STILL_MISSING",
+                    "message":"请回答模型的追问，再继续分析", "input_required":["question"]})
+            data["question"]=rec.question+"\n系统追问："+rec.error.get("message","")+"\n用户补充："+answer
         if data.get("input_path"):
             rec.input_path = data.pop("input_path")
         if data.get("question"):
@@ -655,13 +708,28 @@ def create_app(token: Optional[str] = None,
                                       "message": "状态为 %s" % rec.status})
         safe = os.path.basename(name)
         known = {a["name"] for a in rec.artifacts}
+        if (safe == "report_reading.html" or (safe == "report.html" and safe not in known)) and rec.status == "succeeded":
+            # 已有成果只补阅读版，不重跑分析，也不改写原始result.json。
+            with app.state.lock:
+                from .html_report import render_html_report,ensure_readable_report
+                source=os.path.join(rec.out_dir,'result.json')
+                if not os.path.isfile(source):
+                    raise HTTPException(404,{'code':'REPORT_SOURCE_MISSING'})
+                with open(source,encoding='utf8') as stream:
+                    saved=json.load(stream)
+                report=ensure_readable_report(saved,rec.out_dir) if safe=='report_reading.html' else render_html_report(saved,rec.out_dir)
+                report_name=os.path.basename(report.path)
+                if not any(a['name']==report_name for a in rec.artifacts):
+                    rec.artifacts.append({'name':report_name,'kind':report.kind,'bytes':os.path.getsize(report.path)})
+                    _persist(app,rec)
+            return FileResponse(report.path,headers={'Cache-Control':'no-store'})
         if safe not in known:
             raise HTTPException(404, {"code": "ARTIFACT_NOT_FOUND",
                                       "available": sorted(known)})
         path = os.path.join(rec.out_dir, safe)
         if not os.path.isfile(path):
             raise HTTPException(404, {"code": "ARTIFACT_MISSING", "path": safe})
-        return FileResponse(path)
+        return FileResponse(path,headers={'Cache-Control':'no-store'} if safe=='report.html' else None)
 
     return app
 

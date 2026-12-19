@@ -39,7 +39,7 @@ RECENT_STEPS = 2
 # 没有任何工具负责它，把它挂在 compute_metrics 名下会与实现不一致——
 # 模型不跑 compute_metrics 时，报告仍会出极值表，覆盖率却记成「未覆盖」。
 TOOL_COVERS: dict[str, tuple[str, ...]] = {
-    "compute_metrics": ("trend", "volatility", "corr", "lag",
+    "compute_metrics": ("factors", "trend", "volatility", "corr", "lag",
                         "seasonal", "scenario_metrics"),
     "analyze_spectrum": ("spectrum",),
     "run_stat_tests": ("test", "stationarity", "autocorr", "normality", "randomness"),
@@ -245,6 +245,11 @@ def _render(ctx: ToolContext, question: str, traj, allowed_tools: Sequence[str],
                  "、".join(cov["missing_analyses"]) or "无")),
     ]
     lines.extend(_scope_lines(floor, traj, max_extra_steps))
+    if ctx.plan.parameters.get("question_focus"):
+        lines.append("专项约束：工具仅使用当前目标列和计划分析项，不会因调用而展开全部指标。")
+        if ctx.plan.scene_id == "stock":
+            lines.append("股票指标族：" + "、".join(ctx.plan.parameters.get("stock_tasks", []))
+                         + "；未请求 backtest 时不执行策略回测。")
 
     steps = list(traj.steps)
     recent = steps[-detail_count:] if detail_count else []

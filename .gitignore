@@ -1,6 +1,10 @@
 # 生成产物（可由命令重建，不入库）
 artifacts/
+mtsa_demo/
 **/eval_split/
+.env
+.env.*
+!.env.example
 
 # Python
 __pycache__/

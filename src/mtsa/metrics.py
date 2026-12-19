@@ -66,8 +66,22 @@ def lag_correlation(a: pd.Series, b: pd.Series, max_lag: int) -> tuple[int, floa
 
 
 def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
+    if "factors" in plan.analyses:
+        from .factors import analyze_factors
+        table = analyze_factors(clean,plan)
+        remaining = [a for a in plan.analyses if a != "factors"]
+        if remaining:
+            other = plan.model_copy(deep=True)
+            other.analyses = remaining
+            table.rows.extend(compute_metrics(clean, other).rows)
+        return table
     frame = clean.frame
+    focused = bool(plan.parameters.get("question_focus"))
+    analyses = set(plan.analyses)
     rows: list[MetricRow] = []
+    if focused and plan.scene_id == "stock" and not analyses - {"scenario_metrics"}:
+        return MetricTable(rows=[], generated_by="mtsa.metrics.compute_metrics",
+                           code_ref="src/mtsa/metrics.py::compute_metrics")
     cols = [c for c in plan.target_columns if c in frame.columns]
     ppy = periods_per_year(frame.index)
     max_lag = int(plan.parameters.get("max_lag", 24))
@@ -91,14 +105,15 @@ def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
             s = pd.to_numeric(sub[c], errors="coerce").dropna()
             if s.empty:
                 continue
-            add(f"ts.desc.mean:{c}", "均值", c, s.mean(), None, "arithmetic_mean", "sum(x)/n", group=g)
-            add(f"ts.desc.std:{c}", "标准差", c, s.std(ddof=1), None, "sample_std", "sqrt(sum((x-mu)^2)/(n-1))", group=g)
-            add(f"ts.desc.min:{c}", "最小值", c, s.min(), None, "min", "min(x)", group=g)
-            add(f"ts.desc.max:{c}", "最大值", c, s.max(), None, "max", "max(x)", group=g)
-            add(f"ts.desc.median:{c}", "中位数", c, s.median(), None, "median", "median(x)", group=g)
+            if not focused or not analyses <= {"corr", "lag"}:
+                add(f"ts.desc.mean:{c}", "均值", c, s.mean(), None, "arithmetic_mean", "sum(x)/n", group=g)
+                add(f"ts.desc.std:{c}", "标准差", c, s.std(ddof=1), None, "sample_std", "sqrt(sum((x-mu)^2)/(n-1))", group=g)
+                add(f"ts.desc.min:{c}", "最小值", c, s.min(), None, "min", "min(x)", group=g)
+                add(f"ts.desc.max:{c}", "最大值", c, s.max(), None, "max", "max(x)", group=g)
+                add(f"ts.desc.median:{c}", "中位数", c, s.median(), None, "median", "median(x)", group=g)
 
             # 趋势：OLS 斜率（按天）与 Mann-Kendall 检验
-            if isinstance(sub.index, pd.DatetimeIndex) and len(s) > 3:
+            if (not focused or "trend" in analyses) and isinstance(sub.index, pd.DatetimeIndex) and len(s) > 3:
                 x = (sub.index - sub.index[0]).total_seconds().to_numpy() / 86400.0
                 y = pd.to_numeric(sub[c], errors="coerce").to_numpy(dtype=float)
                 ok = ~np.isnan(y)
@@ -112,41 +127,45 @@ def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
                 add(f"ts.trend.mann_kendall_p:{c}", "Mann-Kendall p 值", c, float(kt.pvalue),
                     None, "kendalltau", "kendalltau(rank(t), x)", group=g)
 
-            # 波动
-            sd = float(s.std(ddof=1))
-            add(f"ts.vol.std:{c}", "标准差", c, sd, None, "sample_std", "sqrt(var)", group=g)
-            add(f"ts.vol.annualized:{c}", "年化波动", c, sd * math.sqrt(ppy), None,
-                "std_sqrt_ppy", f"std*sqrt({ppy:.1f})", group=g)
-            w = _rolling_window(len(s), int(plan.parameters.get("rolling_window", 24)))
-            roll = pd.to_numeric(sub[c], errors="coerce").rolling(w, min_periods=max(3, w // 2)).std()
-            if roll.notna().any():
-                add(f"ts.vol.rolling_mean:{c}", "滚动波动均值", c, float(roll.mean()), None,
-                    "rolling_std_mean", f"mean(rolling({w}).std())", window=str(w), group=g)
-                add(f"ts.vol.rolling_max:{c}", "滚动波动峰值", c, float(roll.max()), None,
-                    "rolling_std_max", f"max(rolling({w}).std())", window=str(w), group=g)
+            if not focused or "volatility" in analyses:
+                # 波动
+                sd = float(s.std(ddof=1))
+                add(f"ts.vol.std:{c}", "标准差", c, sd, None, "sample_std", "sqrt(var)", group=g)
+                add(f"ts.vol.annualized:{c}", "年化波动", c, sd * math.sqrt(ppy), None,
+                    "std_sqrt_ppy", f"std*sqrt({ppy:.1f})", group=g)
+                w = _rolling_window(len(s), int(plan.parameters.get("rolling_window", 24)))
+                roll = pd.to_numeric(sub[c], errors="coerce").rolling(w, min_periods=max(3, w // 2)).std()
+                if roll.notna().any():
+                    add(f"ts.vol.rolling_mean:{c}", "滚动波动均值", c, float(roll.mean()), None,
+                        "rolling_std_mean", f"mean(rolling({w}).std())", window=str(w), group=g)
+                    add(f"ts.vol.rolling_max:{c}", "滚动波动峰值", c, float(roll.max()), None,
+                        "rolling_std_max", f"max(rolling({w}).std())", window=str(w), group=g)
 
-            # 极值
-            q95 = float(s.quantile(0.95))
-            q05 = float(s.quantile(0.05))
-            hi_ex = int((s > q95).sum())
-            lo_ex = int((s < q05).sum())
-            add(f"ts.extreme.p95:{c}", "95 分位阈值", c, q95, None, "quantile", "quantile(x, 0.95)", group=g)
-            add(f"ts.extreme.p05:{c}", "5 分位阈值", c, q05, None, "quantile", "quantile(x, 0.05)", group=g)
-            add(f"ts.extreme.high_count:{c}", "超 95 分位次数", c, hi_ex, "次", "count", "count(x > p95)", group=g)
-            add(f"ts.extreme.low_count:{c}", "低于 5 分位次数", c, lo_ex, "次", "count", "count(x < p05)", group=g)
+            if not focused or "extreme" in analyses:
+                # 极值
+                q95 = float(s.quantile(0.95))
+                q05 = float(s.quantile(0.05))
+                hi_ex = int((s > q95).sum())
+                lo_ex = int((s < q05).sum())
+                add(f"ts.extreme.p95:{c}", "95 分位阈值", c, q95, None, "quantile", "quantile(x, 0.95)", group=g)
+                add(f"ts.extreme.p05:{c}", "5 分位阈值", c, q05, None, "quantile", "quantile(x, 0.05)", group=g)
+                add(f"ts.extreme.high_count:{c}", "超 95 分位次数", c, hi_ex, "次", "count", "count(x > p95)", group=g)
+                add(f"ts.extreme.low_count:{c}", "低于 5 分位次数", c, lo_ex, "次", "count", "count(x < p05)", group=g)
 
-            # 一阶自相关（自行实现，不依赖 pandas 版本相关的 autocorr）
-            vals = s.to_numpy(dtype=float)
-            if len(vals) > 10:
-                x0, x1 = vals[:-1], vals[1:]
-                if np.std(x0) > 0 and np.std(x1) > 0:
-                    ac1 = float(np.corrcoef(x0, x1)[0, 1])
-                    add(f"ts.acf.lag1:{c}", "一阶自相关", c, ac1, None, "pearson_lag1",
-                        "corr(x[:-1], x[1:])", group=g)
+            if not focused or "autocorr" in analyses:
+                # 一阶自相关（自行实现，不依赖 pandas 版本相关的 autocorr）
+                vals = s.to_numpy(dtype=float)
+                if len(vals) > 10:
+                    x0, x1 = vals[:-1], vals[1:]
+                    if np.std(x0) > 0 and np.std(x1) > 0:
+                        ac1 = float(np.corrcoef(x0, x1)[0, 1])
+                        add(f"ts.acf.lag1:{c}", "一阶自相关", c, ac1, None, "pearson_lag1",
+                            "corr(x[:-1], x[1:])", group=g)
 
     # 相关性矩阵（全样本）
     sub_all = frame
-    for i, a in enumerate(cols):
+    corr_cols = cols if not focused or analyses & {"corr", "lag"} else []
+    for i, a in enumerate(corr_cols):
         for b in cols[i + 1:]:
             sa = pd.to_numeric(sub_all[a], errors="coerce")
             sb = pd.to_numeric(sub_all[b], errors="coerce")
@@ -159,7 +178,7 @@ def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
                 "pearson", "cov/(sd_a*sd_b)")
             add(f"ts.corr.spearman:{a}~{b}", f"Spearman 相关 {a} × {b}", f"{a}~{b}", sp, None,
                 "spearman", "pearson(rank(a), rank(b))")
-            if "lag" in plan.analyses or "corr" in plan.analyses:
+            if "lag" in analyses or (not focused and "corr" in analyses):
                 l, c = lag_correlation(sa, sb, max_lag)
                 add(f"ts.corr.best_lag:{a}~{b}", f"最优滞后 {a} → {b}", f"{a}~{b}", l, "采样点",
                     "lag_scan", f"argmax_lag |corr(a[t], b[t+lag])|, lag∈[-{max_lag},{max_lag}]")

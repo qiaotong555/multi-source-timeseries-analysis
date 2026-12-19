@@ -25,7 +25,7 @@ FIX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 def _run(tmp_path):
     req = AnalysisRequest(request_id="a4",
                           input_path=os.path.join(FIX, "weather_v1.csv"),
-                          scene_id="weather", question="分析温度的趋势与异常",
+                          scene_id="weather", question="全面分析天气数据的趋势与异常",
                           output_dir=str(tmp_path), mode="pipeline", planner="rule")
     res = engine.run_analysis(req, verbose=False)
     assert res.status == "succeeded", res.error
