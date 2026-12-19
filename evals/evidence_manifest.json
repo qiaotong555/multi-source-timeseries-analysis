@@ -35,12 +35,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -89,6 +89,7 @@
     "tests/test_financial_golden.py": "6bf072d9df2179a63300545e84aeb6734db3cd88",
     "tests/test_financial_plan_trim.py": "c2f03b30cd25f697fb2f9d449dfb1c0369250e04",
     "tests/test_financial_scene.py": "b42af265648b23effbf0567e390f64515ae27077",
+    "tests/test_financial_v2.py": "a25ff7d3d3d92c1f5a6aa80df460c9cf82476644",
     "tests/test_forecast.py": "7d8236fb097fc0e5359c3e80d47d9a8cc9cf27b8",
     "tests/test_grouped_quality.py": "ae5690a4e29789afcf1f32e27adac5d92610d403",
     "tests/test_holdout.py": "8f7ba29c893d33bf191ad8fe93e296ca1d6409ab",
@@ -138,9 +139,9 @@
     "tests/test_viz_export.py": "5b57721907e43d66756b093c1c990659aefb78f9",
     "tests/test_viz_series.py": "8989f9fdfd27a08810f9e1f36cdcdeffd51fba26"
    },
-   "src_sha1": "6342d07fa29fff539ed778d575cd8b9a848ff583",
-   "artifact_sha1": "6ec352ba1a24bd8ff9e89af042baa306b53ba1b2",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "src_sha1": "228b32c0694e7e047d8b7653412df3a76e9423f6",
+   "artifact_sha1": "fda76cda8a81789cb2773ae3b522c3ea2f8d7c9e",
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/robustness_results.json": {
    "label": "鲁棒性 37/37",
@@ -171,7 +172,7 @@
     "evals/real_data_eval.py": "02102bf441879b2c2f34632ed97c07813b1c9968",
     "evals/repro_check.py": "50a162183034adde352d876046d088454531fb4a",
     "evals/robustness_eval.py": "834220e33edaf7d99df53b28a11d9534cb0995d7",
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "evals/run_evals.py": "09bb0f4f4e31623e76a9f19c61df036529e1b64f",
     "evals/split_eval.py": "1e1f819192c79cd133484e1e4af957af9802cd69",
     "evals/stability_eval.py": "d68a5f21bad6f21a90e08dd93465b130b5cb4466",
@@ -202,12 +203,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -219,9 +220,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "6dc40a325a9c6439d7d9cc363ff78adb561ec44c",
+   "src_sha1": "a2e7bcb904fb6d8bce6eed69ac131efa508f6b61",
    "artifact_sha1": "88a3bb3f3d065e1373561c576577b288e7976dd0",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/conclusion_gate_v2_results.json": {
    "label": "结论门禁 24/24",
@@ -252,7 +253,7 @@
     "evals/real_data_eval.py": "02102bf441879b2c2f34632ed97c07813b1c9968",
     "evals/repro_check.py": "50a162183034adde352d876046d088454531fb4a",
     "evals/robustness_eval.py": "834220e33edaf7d99df53b28a11d9534cb0995d7",
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "evals/run_evals.py": "09bb0f4f4e31623e76a9f19c61df036529e1b64f",
     "evals/split_eval.py": "1e1f819192c79cd133484e1e4af957af9802cd69",
     "evals/stability_eval.py": "d68a5f21bad6f21a90e08dd93465b130b5cb4466",
@@ -283,12 +284,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -300,9 +301,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "6dc40a325a9c6439d7d9cc363ff78adb561ec44c",
+   "src_sha1": "a2e7bcb904fb6d8bce6eed69ac131efa508f6b61",
    "artifact_sha1": "a271edc88ebd9d59129ceff3f23d3264748d8260",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/eval_results.json": {
    "label": "22 项规则指标",
@@ -333,7 +334,7 @@
     "evals/real_data_eval.py": "02102bf441879b2c2f34632ed97c07813b1c9968",
     "evals/repro_check.py": "50a162183034adde352d876046d088454531fb4a",
     "evals/robustness_eval.py": "834220e33edaf7d99df53b28a11d9534cb0995d7",
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "evals/run_evals.py": "09bb0f4f4e31623e76a9f19c61df036529e1b64f",
     "evals/split_eval.py": "1e1f819192c79cd133484e1e4af957af9802cd69",
     "evals/stability_eval.py": "d68a5f21bad6f21a90e08dd93465b130b5cb4466",
@@ -364,12 +365,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -381,9 +382,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "6dc40a325a9c6439d7d9cc363ff78adb561ec44c",
+   "src_sha1": "a2e7bcb904fb6d8bce6eed69ac131efa508f6b61",
    "artifact_sha1": "b8ab70be60791a698d0c6b0e30bcbcfb54594ec9",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/real_data_results.json": {
    "label": "真实数据 14 项验收",
@@ -424,7 +425,7 @@
     "evals/real_data_eval.py": "02102bf441879b2c2f34632ed97c07813b1c9968",
     "evals/repro_check.py": "50a162183034adde352d876046d088454531fb4a",
     "evals/robustness_eval.py": "834220e33edaf7d99df53b28a11d9534cb0995d7",
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "evals/run_evals.py": "09bb0f4f4e31623e76a9f19c61df036529e1b64f",
     "evals/split_eval.py": "1e1f819192c79cd133484e1e4af957af9802cd69",
     "evals/stability_eval.py": "d68a5f21bad6f21a90e08dd93465b130b5cb4466",
@@ -455,12 +456,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -472,9 +473,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "6dc40a325a9c6439d7d9cc363ff78adb561ec44c",
+   "src_sha1": "a2e7bcb904fb6d8bce6eed69ac131efa508f6b61",
    "artifact_sha1": "caaf6c20204dc8473a2b0b1deb80e9ec8450d6d5",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/mode_compare_results.json": {
    "label": "Agent 对照 13 用例",
@@ -506,7 +507,7 @@
     "evals/real_data_eval.py": "02102bf441879b2c2f34632ed97c07813b1c9968",
     "evals/repro_check.py": "50a162183034adde352d876046d088454531fb4a",
     "evals/robustness_eval.py": "834220e33edaf7d99df53b28a11d9534cb0995d7",
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "evals/run_evals.py": "09bb0f4f4e31623e76a9f19c61df036529e1b64f",
     "evals/split_eval.py": "1e1f819192c79cd133484e1e4af957af9802cd69",
     "evals/stability_eval.py": "d68a5f21bad6f21a90e08dd93465b130b5cb4466",
@@ -537,12 +538,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -554,9 +555,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "6dc40a325a9c6439d7d9cc363ff78adb561ec44c",
+   "src_sha1": "a2e7bcb904fb6d8bce6eed69ac131efa508f6b61",
    "artifact_sha1": "198d3cba0e1621e73e49d0f010c7c3d5aa4b661e",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/llm_eval_results.json": {
    "label": "LLM 计划指标",
@@ -570,13 +571,13 @@
     "src/mtsa/planner.py": "6560a22b9b62351b59c6387df10d9d3087e121af",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379"
    },
-   "src_sha1": "451a46f8469fdbe012aa9edc231740c6ad61747f",
+   "src_sha1": "35a102f103125d39f8fd8299e95386d065a39824",
    "artifact_sha1": "d3f1ae6e485ee5e672eac78f6ccd2c942864cd74",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/agent_eval_results.json": {
    "label": "Agent 指标",
@@ -589,14 +590,14 @@
     "src/mtsa/agent_runtime.py": "95bc12e1a059ffea23bb2da02e7637cd217dafaa",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/tools.py": "8a7a052aede2ecad1a6a1b0fe45133f52f466549"
    },
-   "src_sha1": "d32a07c41c44d09965a8fd9658377d0f02f022a9",
+   "src_sha1": "676ae11e09636c751c932879633b5e40e342accc",
    "artifact_sha1": "8660111a8032580ba6e2ff57d9c065059efcb3d6",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/agent_stock_results.json": {
    "label": "股票 Agent 门控",
@@ -614,7 +615,7 @@
    },
    "src_sha1": "78f4ec0adbb6cb165ce414c7fc32bdd30a825bc5",
    "artifact_sha1": "9e6f03b6e0d298d17b8055f9068c65cd764ad0b0",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/holdout_results.json": {
    "label": "holdout 三折",
@@ -655,12 +656,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -672,9 +673,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "7d217a709851d827e033a8d05226672e85c081ec",
+   "src_sha1": "cc8f483485bc3c5b89c4cf9cc2727d5bbf3a2098",
    "artifact_sha1": "19849b28cf438268f2c2edc38553fef540e7d10c",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/probe_eval_results.json": {
    "label": "探针",
@@ -710,12 +711,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -727,9 +728,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "2f47ce764858e76177db264e24d56d1ff030cd65",
+   "src_sha1": "be55513ddc7c8def343d2a2d6f1020bfc3d029fd",
    "artifact_sha1": "e3d067d48ba365f9f81af88e8d53c9592169116d",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/conclusion_eval_results.json": {
    "label": "结论评估",
@@ -765,12 +766,12 @@
     "src/mtsa/profiler.py": "6f62e6f532a86cf424e74501d5e637ac4dcf175d",
     "src/mtsa/quality.py": "f725c9783ff10798fe5bc7b4607e43b06c4e12fe",
     "src/mtsa/replay.py": "92ccb488abfeb9c84a88fec5eb66bf06f006bd0b",
-    "src/mtsa/report.py": "ba546eb8fa4d7db91a6c0d67ca59233f280e69c4",
+    "src/mtsa/report.py": "2fd37cfc7d201c2e01507acac94bbc7dcf59f935",
     "src/mtsa/review.py": "305a24b0ea3726fb7027e797e2c3cf7de4fcd5f3",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
     "src/mtsa/scenarios/__init__.py": "696dd9587b546dfa92c1fbcb46565744fc6ed41b",
     "src/mtsa/scenarios/base.py": "ab2b7e9da8cb00f6216a97f626114b16262a02e6",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52",
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c",
     "src/mtsa/scenarios/stock.py": "85f22408f87666c93f339b188524dd6c6dc64990",
     "src/mtsa/scenarios/weather.py": "0669d742417424c8b1f396d9c20732909d43b379",
     "src/mtsa/scope.py": "0fa99ffbd974cd221304c6dc46c1e7c7c4767b1d",
@@ -782,9 +783,9 @@
     "src/mtsa/viz.py": "1b77c034ec12e7114f699c1db11e0c44355459bf",
     "src/mtsa/worker.py": "8e2db596e065a14f074f2feeef7c4213d7a1ce53"
    },
-   "src_sha1": "25897c451a4862377eafe7ef7096d682c227c59d",
+   "src_sha1": "6b28dfa4a427c7c8b4f5f3bba7ea3a3a6a8e56ec",
    "artifact_sha1": "6ce47bd5612ab9c92620e9d76eefbdc3551c5e41",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/benchmark_results.json": {
    "label": "规模与性能",
@@ -799,13 +800,13 @@
     "evals/rule_eval.py"
    ],
    "files": {
-    "evals/rule_eval.py": "0b242e32927ee7cd18b4fc94c35a61ad852e5064",
+    "evals/rule_eval.py": "dae2c4d61d0221b5107ac64f57418b9716766187",
     "src/mtsa/rules.py": "dd2ccfbc44a59f0b77549f405c67d7b21c0d5220",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52"
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c"
    },
-   "src_sha1": "2798161c77bdf4f8339e4867b5ede95439bb2a89",
-   "artifact_sha1": "259b43e6d0634dffebf4c0e0b55cbde95ec37ad3",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "src_sha1": "38cf1d7dbb783c6b7da70e024d1fef1d3d327078",
+   "artifact_sha1": "a845bf6de67fa28c2ceddbd8ae2be3874b0fcd96",
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/agent_financial_results.json": {
    "label": "财务 Agent",
@@ -819,11 +820,11 @@
     "evals/agent_financial_eval.py": "8bc624ebf1e3fdfb3fc6345e4c5c17a1453e5209",
     "src/mtsa/agent_runtime.py": "95bc12e1a059ffea23bb2da02e7637cd217dafaa",
     "src/mtsa/engine.py": "19c53689700d8088baeea2dd1f2cc3ee4886e5a3",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52"
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c"
    },
-   "src_sha1": "5dcb0e4e3d84ff74074b07ccb4e69d7736212cb9",
-   "artifact_sha1": "64bc70fe9be90ff9dd46d835157503194a07b2cd",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "src_sha1": "4887058317766980656b739eb8bcacd2639eb383",
+   "artifact_sha1": "b7e0ef96593e9eb144573412c2e281e3eddbc020",
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   },
   "evals/financial_golden_results.json": {
    "label": "财务金标准（3 家 × 6 比率）",
@@ -837,11 +838,11 @@
     "evals/financial_golden_eval.py": "c77047b1075416c3fb7aacf83c2801837682db6b",
     "fixtures/financial_av_v1.csv": "8f7e0e5384866d3bca2a98e0703f44ff7466d4d1",
     "fixtures/financial_golden_v1.json": "5816c203dad26d35bb0a1b18f19c1b21dc49bf87",
-    "src/mtsa/scenarios/financial.py": "467f131a7cf56e73d701b71ef698051c855bba52"
+    "src/mtsa/scenarios/financial.py": "fd14f6fb10e3b54aeb8d7070e06f023e45ff111c"
    },
-   "src_sha1": "d3aec41d1f8b93a4c26528c99f569a83138e812d",
-   "artifact_sha1": "3be4d82e4c8f5e8565d9fc1f4564d15d951c5cef",
-   "stamped_at": "2026-12-19T23:26:50+08:00"
+   "src_sha1": "0782562aa8b61ae4d8081c5fd2d852a320fa23a0",
+   "artifact_sha1": "177a2f49650e9301b4841562d7214391de9d427b",
+   "stamped_at": "2026-12-19T23:45:13+08:00"
   }
  }
 }

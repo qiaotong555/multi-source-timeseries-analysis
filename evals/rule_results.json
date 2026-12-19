@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T23:17:00",
+  "generated_at": "2026-12-19T23:32:27",
   "registry_version": "1.0",
   "datasets": [
     {
@@ -17,13 +17,21 @@
       "metric_rows": 162,
       "hits": 4,
       "skipped": []
+    },
+    {
+      "name": "av_v2",
+      "file": "financial_av_v2.csv",
+      "entities": 12,
+      "metric_rows": 324,
+      "hits": 9,
+      "skipped": []
     }
   ],
   "totals": {
     "rules_enabled": 8,
     "rules_disabled": 4,
-    "hits": 8,
-    "hit_rules": 5
+    "hits": 17,
+    "hit_rules": 7
   },
   "rules": [
     {
@@ -36,7 +44,7 @@
       "op": "gt",
       "threshold": 0.2,
       "unit": "pct",
-      "evaluated": 12,
+      "evaluated": 23,
       "hit": 1,
       "hit_entities": [
         "WMT"
@@ -69,6 +77,24 @@
           "hit_entities": [
             "WMT"
           ]
+        },
+        "av_v2": {
+          "evaluated": 11,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
         }
       },
       "closest_miss": {
@@ -90,9 +116,10 @@
       "op": "lt",
       "threshold": 0.8,
       "unit": "ratio",
-      "evaluated": 12,
-      "hit": 2,
+      "evaluated": 24,
+      "hit": 4,
       "hit_entities": [
+        "HON",
         "NVDA",
         "XOM"
       ],
@@ -126,6 +153,28 @@
           "hit_entities": [
             "XOM"
           ]
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 2,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "HON",
+            "NVDA"
+          ]
         }
       },
       "closest_miss": {
@@ -147,7 +196,7 @@
       "op": "lt",
       "threshold": 0.0,
       "unit": "pct",
-      "evaluated": 12,
+      "evaluated": 24,
       "hit": 0,
       "hit_entities": [],
       "by_dataset": {
@@ -170,6 +219,25 @@
           "entities": [
             "AAPL",
             "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": []
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
             "MSFT",
             "NVDA",
             "WMT",
@@ -197,9 +265,12 @@
       "op": "gt",
       "threshold": 0.8,
       "unit": "pct",
-      "evaluated": 12,
-      "hit": 0,
-      "hit_entities": [],
+      "evaluated": 24,
+      "hit": 2,
+      "hit_entities": [
+        "HD",
+        "LOW"
+      ],
       "by_dataset": {
         "av": {
           "evaluated": 6,
@@ -226,14 +297,36 @@
             "XOM"
           ],
           "hit_entities": []
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 2,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "HD",
+            "LOW"
+          ]
         }
       },
       "closest_miss": {
-        "dataset": "av",
-        "entity": "AAPL",
-        "value": 0.7229179232130675,
+        "dataset": "av_v2",
+        "entity": "CAT",
+        "value": 0.7989386295779789,
         "threshold": 0.8,
-        "distance": 0.07708207678693257,
+        "distance": 0.0010613704220211462,
         "side": "低于阈值"
       }
     },
@@ -247,9 +340,10 @@
       "op": "lt",
       "threshold": 1.0,
       "unit": "ratio",
-      "evaluated": 12,
-      "hit": 2,
+      "evaluated": 24,
+      "hit": 4,
       "hit_entities": [
+        "HON",
         "WMT"
       ],
       "by_dataset": {
@@ -282,6 +376,28 @@
           "hit_entities": [
             "WMT"
           ]
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 2,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "HON",
+            "WMT"
+          ]
         }
       },
       "closest_miss": {
@@ -303,8 +419,8 @@
       "op": "gt",
       "threshold": 0.1,
       "unit": "pct",
-      "evaluated": 12,
-      "hit": 2,
+      "evaluated": 24,
+      "hit": 3,
       "hit_entities": [
         "NVDA",
         "XOM"
@@ -339,14 +455,35 @@
           "hit_entities": [
             "XOM"
           ]
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "NVDA"
+          ]
         }
       },
       "closest_miss": {
-        "dataset": "synthetic",
-        "entity": "NVDA",
-        "value": -0.007019179757296223,
+        "dataset": "av_v2",
+        "entity": "HON",
+        "value": 0.0732807984347233,
         "threshold": 0.1,
-        "distance": 0.10701917975729623,
+        "distance": 0.026719201565276712,
         "side": "低于阈值"
       }
     },
@@ -360,9 +497,11 @@
       "op": "lt",
       "threshold": -0.1,
       "unit": "pct",
-      "evaluated": 12,
-      "hit": 0,
-      "hit_entities": [],
+      "evaluated": 24,
+      "hit": 1,
+      "hit_entities": [
+        "HON"
+      ],
       "by_dataset": {
         "av": {
           "evaluated": 6,
@@ -389,6 +528,27 @@
             "XOM"
           ],
           "hit_entities": []
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "HON"
+          ]
         }
       },
       "closest_miss": {
@@ -410,8 +570,8 @@
       "op": "gt",
       "threshold": 0.15,
       "unit": "pct",
-      "evaluated": 12,
-      "hit": 1,
+      "evaluated": 24,
+      "hit": 2,
       "hit_entities": [
         "MSFT"
       ],
@@ -443,6 +603,27 @@
             "XOM"
           ],
           "hit_entities": []
+        },
+        "av_v2": {
+          "evaluated": 12,
+          "hit": 1,
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "hit_entities": [
+            "MSFT"
+          ]
         }
       },
       "closest_miss": {
@@ -456,9 +637,7 @@
     }
   ],
   "zero_hit_rules": [
-    "FIN-R003",
-    "FIN-R004",
-    "FIN-R007"
+    "FIN-R003"
   ],
   "disabled": [
     {

@@ -1,6 +1,6 @@
 # 判据命中评估（按规则 ID）
 
-> 生成于 2026-12-19T23:17:00；注册表 v1.0。零命中不判失败——它可能是数据情形缺失，本表给出最近观测供判断。
+> 生成于 2026-12-19T23:32:27；注册表 v1.0。零命中不判失败——它可能是数据情形缺失，本表给出最近观测供判断。
 
 ## 1. 数据
 
@@ -8,21 +8,22 @@
 | --- | --- | --- | --- | --- | --- |
 | av | financial_av_v1.csv | 6 | 162 | 4 | 0 |
 | synthetic | financial_us_v1.csv | 6 | 162 | 4 | 0 |
+| av_v2 | financial_av_v2.csv | 12 | 324 | 9 | 0 |
 
 ## 2. 逐条规则
 
 | 规则 | 级别 | 阈值 | 评估次数 | 命中 | 命中（按数据） | 最近未命中的观测 |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIN-R001 应收 TTM 增速显著高于收入增速 | high | 20.0% | 12 | 1 | av: —；synthetic: WMT | av/NVDA 16.5%（低于阈值，差 3.49%） |
-| FIN-R002 经营现金流对净利润的覆盖偏弱 | high | 0.80 | 12 | 2 | av: NVDA；synthetic: XOM | synthetic/NVDA 1.01（高于阈值，差 0.211） |
-| FIN-R003 净利润为负 | high | 0.0% | 12 | 0 | av: —；synthetic: — | synthetic/WMT 2.6%（高于阈值，差 2.58%） |
-| FIN-R004 资产负债率偏高 | medium | 80.0% | 12 | 0 | av: —；synthetic: — | av/AAPL 72.3%（低于阈值，差 7.71%） |
-| FIN-R005 流动比率低于 1 | medium | 1.00 | 12 | 2 | av: WMT；synthetic: WMT | synthetic/KO 1.00（高于阈值，差 0.000） |
-| FIN-R006 应计比率偏高 | medium | 10.0% | 12 | 2 | av: NVDA；synthetic: XOM | synthetic/NVDA -0.7%（低于阈值，差 10.70%） |
-| FIN-R007 营业收入显著收缩 | medium | -10.0% | 12 | 0 | av: —；synthetic: — | synthetic/XOM 1.1%（高于阈值，差 11.10%） |
-| FIN-R008 资本开支强度高 | info | 15.0% | 12 | 1 | av: MSFT；synthetic: — | av/XOM 7.1%（低于阈值，差 7.88%） |
+| FIN-R001 应收 TTM 增速显著高于收入增速 | high | 20.0% | 23 | 1 | av: —；synthetic: WMT；av_v2: — | av/NVDA 16.5%（低于阈值，差 3.49%） |
+| FIN-R002 经营现金流对净利润的覆盖偏弱 | high | 0.80 | 24 | 4 | av: NVDA；synthetic: XOM；av_v2: HON、NVDA | synthetic/NVDA 1.01（高于阈值，差 0.211） |
+| FIN-R003 净利润为负 | high | 0.0% | 24 | 0 | av: —；synthetic: —；av_v2: — | synthetic/WMT 2.6%（高于阈值，差 2.58%） |
+| FIN-R004 资产负债率偏高 | medium | 80.0% | 24 | 2 | av: —；synthetic: —；av_v2: HD、LOW | av_v2/CAT 79.9%（低于阈值，差 0.11%） |
+| FIN-R005 流动比率低于 1 | medium | 1.00 | 24 | 4 | av: WMT；synthetic: WMT；av_v2: HON、WMT | synthetic/KO 1.00（高于阈值，差 0.000） |
+| FIN-R006 应计比率偏高 | medium | 10.0% | 24 | 3 | av: NVDA；synthetic: XOM；av_v2: NVDA | av_v2/HON 7.3%（低于阈值，差 2.67%） |
+| FIN-R007 营业收入显著收缩 | medium | -10.0% | 24 | 1 | av: —；synthetic: —；av_v2: HON | synthetic/XOM 1.1%（高于阈值，差 11.10%） |
+| FIN-R008 资本开支强度高 | info | 15.0% | 24 | 2 | av: MSFT；synthetic: —；av_v2: MSFT | av/XOM 7.1%（低于阈值，差 7.88%） |
 
-零命中的规则：FIN-R003、FIN-R004、FIN-R007。逐条看「最近未命中的观测」：若距离很远，是数据里没有这种情形，不能据此说规则无效；若距离很近，才需要复核阈值。
+零命中的规则：FIN-R003。逐条看「最近未命中的观测」：若距离很远，是数据里没有这种情形，不能据此说规则无效；若距离很近，才需要复核阈值。
 
 ## 3. 显式关闭的规则
 

@@ -130,7 +130,7 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 
 | 维度 | 结论 | 关键数字 | 证据 | 证据生成 |
 | --- | --- | --- | --- | --- |
-| 工程基线 | **通过** | 84 个测试文件 / 804 项 / 0 失败 / **墙钟 383.1 s**（4 进程并行；文件耗时合计约 1499 s） | `evals/test_logs/summary.json` | 2026-12-19 23:26 |
+| 工程基线 | **通过** | 85 个测试文件 / 810 项 / 0 失败 / **墙钟 455.5 s**（4 进程并行；文件耗时合计约 1792 s） | `evals/test_logs/summary.json` | 2026-12-19 23:43 |
 | 异常检测准确性 | **通过** | 9 站数据集、**154 个 holdout 事件**：精确率 **0.7725**（95% CI 0.719–0.821）、召回 **0.9646**（0.933–0.988）；事件级 0.9551、集体异常 1.0000。三折阈值 5/5/5 一致；**fold2 精确率 0.686 仍低于 0.70 门线**（判定用逐折均值）。注：多站不再插值（#54）后重测，召回上升、精确率略降 | `evals/eval_results.json` 的 `_split_eval` | 2026-12-06 |
 | 鲁棒性 | **通过** | 37 个坏输入与边界用例 37/37，0 崩溃；失败均带错误码与出错节点 | `evals/robustness_results.json` | 2026-12-06 |
 | 结论级门禁（独立数据 v2） | **通过** | 24/24（10 pipeline + 10 agent + 4 非劣性）；事件级命中 R=0.9667、F1=0.9831；点级 P=1.000 / R=0.840 | `evals/conclusion_gate_v2_results.json` | 2026-12-06 |
@@ -149,11 +149,13 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 
 **证据时效**：`python scripts/evidence_freshness.py` 读 `evals/evidence_manifest.json`，比对「盖戳时记录的依赖源码内容指纹」与当前源码指纹，并校验产物自身哈希（SHA1，CRLF 归一为 LF；**不看 mtime**，新克隆/换机器结论一致）。评估批跑完后用 `python scripts/evidence_freshness.py --stamp` 重盖戳。
 
-2026-12-19 复核（P2 收口后重跑，哈希口径）：**15 新鲜 / 4 锁定基线 / 0 过期**（19 个产物）。14 项可重跑证据
+2026-12-19 复核（P1/P2 收口后重跑，哈希口径）：**15 新鲜 / 4 锁定基线 / 0 过期**（19 个产物）。14 项可重跑证据
 （测试汇总、22 项规则指标、鲁棒性 37/37、24 项结论门禁、预测 F3–F6、两模式对照 13 用例、结论级评估、
 LLM 计划、Agent 指标、稳定性、探针、判据命中、财务 Agent）与第 15 项财务金标准（#71）
 均在 2026-12-19 评估批重跑/复核并盖戳。22 项指标逐叶比对 **0 差异**；`rule_eval`、`forecast_results`
 数字与改前一致；`conclusion_gate_v2` 24/24。
+P1（#73）合并后重跑 `rule_eval`、财务金标准、财务 Agent、`run_evals`：22 项指标 1811 叶 **0 差异**、
+金标准 18/18、`rule_eval` R1–R5 通过；全量测试 85 文件 / 810 项 / 0 失败；15 项可重跑证据已重盖戳。
 
 剩下 4 项全部是**阶段基线或长基准**，在清单里登记为 `locked`：不重跑，也不参与过期判定：
 
@@ -168,7 +170,7 @@ LLM 计划、Agent 指标、稳定性、探针、判据命中、财务 Agent）�
 > 复现顺序：`python -m evals.mode_compare --out-root artifacts/t212_compare`
 > → `python -m evals.conclusion_eval` → `python -m evals.run_evals`。
 
-**规模数字**（2026-12-19 实测）：`src/mtsa` 42 个 py / 14,081 行；`tests` 目录 86 个 py（84 个测试文件，逐文件入口统计；用例数见 `evals/test_logs/summary.json`）；`evals` 27 个 py / 9,797 行；真实数据 registry 17 份（5 个来源：Open-Meteo / NOAA GHCN-Daily / DWD / ECCC / ASOS；2 种频率：hourly 14、daily 3）。
+**规模数字**（2026-12-19 实测）：`src/mtsa` 42 个 py / 14,145 行；`tests` 目录 87 个 py（85 个测试文件，逐文件入口统计；用例数见 `evals/test_logs/summary.json`）；`evals` 27 个 py / 9,800 行；真实数据 registry 17 份（5 个来源：Open-Meteo / NOAA GHCN-Daily / DWD / ECCC / ASOS；2 种频率：hourly 14、daily 3）。
 
 **评估指标**：29 项 = 22 项规则模式阈值指标 + 3 项 LLM 模式指标（合法率、回退率、覆盖率）+ 4 项 Agent 指标（后 7 项仅在对应评估缓存存在时纳入判定）。LLM 覆盖率只统计合法计划，回退时不计入平均——否则「模型全挂」会被算成高覆盖。
 
@@ -275,7 +277,7 @@ python -m mtsa.cli run --scene weather --input fixtures/weather_v1.csv \
 src/mtsa/            引擎：导入 / 摘要 / 质量 / 预处理 / 指标 / 频域 / 检验 / 异常 / 图表 / 报告 / 编排
   scenarios/         场景适配器（weather 主场景；stock、financial 均已接入 Agent）
 scripts/             一键 demo、真实数据抓取与标注、Word/PDF 文档生成
-tests/               84 个测试文件
+tests/               85 个测试文件
 evals/               22 个评估脚本与工具 + 结果 JSON + 评估记录
 fixtures/            固定样例、真实数据 registry、标签与真值
 artifacts/           运行产物（按 run_id 隔离，不入库）

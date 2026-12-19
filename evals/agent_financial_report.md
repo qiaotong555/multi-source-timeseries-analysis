@@ -1,6 +1,6 @@
 # 财务 Agent 评估（W6）
 
-> 生成于 2026-12-19T23:19:53；模型 `deepseek-chat`；数据 `financial_av_v1.csv`。
+> 生成于 2026-12-19T23:35:44；模型 `deepseek-chat`；数据 `financial_av_v1.csv`。
 > 本评估**不证明 Agent 增加了分析**：比率由 `extra_metrics` 恒算，Agent 只决定检验是否执行。
 
 ## 1. 逐用例
