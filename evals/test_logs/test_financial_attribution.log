@@ -1,5 +1,5 @@
 # test_financial_attribution
-# status=PASS exit=0 duration=16.2s passed=6 failed=0 errors=0
+# status=PASS exit=0 duration=12.92s passed=6 failed=0 errors=0
 ......                                                                   [100%]
 ============================== warnings summary ===============================
 tests/test_financial_attribution.py::test_roe_attribution_matches_hand_calc
@@ -8,5 +8,5 @@ tests/test_financial_attribution.py::test_short_history_has_no_attribution
     parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-6 passed, 2 warnings in 13.60s
+6 passed, 2 warnings in 10.60s
 

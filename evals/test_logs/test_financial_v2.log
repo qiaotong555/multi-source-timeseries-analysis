@@ -1,5 +1,5 @@
 # test_financial_v2
-# status=PASS exit=0 duration=26.36s passed=6 failed=0 errors=0
+# status=PASS exit=0 duration=22.67s passed=6 failed=0 errors=0
 ......                                                                   [100%]
 ============================== warnings summary ===============================
 tests/test_financial_v2.py::test_mixed_calendar_baseline_uses_own_quarters
@@ -10,5 +10,5 @@ tests/test_financial_v2.py::test_report_core_ratio_matrix_lists_all_twelve
     parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-6 passed, 4 warnings in 24.00s
+6 passed, 4 warnings in 20.58s
 
