@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T23:16:48",
+  "generated_at": "2026-12-20T00:46:08",
   "params": {
     "methods": [
       "seasonal_naive",
@@ -5105,9 +5105,9 @@
     "beats_baseline_share": 0.4255,
     "missing_reason": [],
     "selected_counts": {
-      "drift": 7,
       "moving_average": 33,
-      "seasonal_naive": 54
+      "seasonal_naive": 54,
+      "drift": 7
     },
     "conditional": {
       "judged": 13,

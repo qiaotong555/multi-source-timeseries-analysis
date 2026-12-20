@@ -1,0 +1,615 @@
+{
+  "generated_at": "2026-12-20T00:51:44",
+  "dataset": {
+    "file": "fixtures/financial_edgar_v1.csv",
+    "n_companies": 47,
+    "n_rows": 2984,
+    "n_excluded": 14,
+    "csv_sha1": "fdccdc5010271da1c07ccc5078c1c95360b79022"
+  },
+  "industry_map": "fixtures/financial_edgar_v1_meta.json",
+  "min_group_size": 20,
+  "groups": [
+    {
+      "sic": "3571",
+      "sic_description": "Electronic Computers",
+      "n_companies": 3,
+      "eligible": false,
+      "n_medians": 0,
+      "reason": "n=3 < 20（组内公司数不足，不计算同行中位数）",
+      "ratio_notes": {},
+      "tickers": [
+        "AAPL",
+        "DELL",
+        "SMCI"
+      ]
+    },
+    {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "n_companies": 23,
+      "eligible": true,
+      "n_medians": 10,
+      "reason": null,
+      "ratio_notes": {},
+      "tickers": [
+        "ADI",
+        "AMAT",
+        "AMBA",
+        "AMD",
+        "AVGO",
+        "CRUS",
+        "DIOD",
+        "FORM",
+        "INTC",
+        "IPGP",
+        "KLIC",
+        "LSCC",
+        "MCHP",
+        "MPWR",
+        "MTSI",
+        "MU",
+        "NVDA",
+        "ON",
+        "POWI",
+        "RMBS",
+        "SWKS",
+        "TXN",
+        "UCTT"
+      ]
+    },
+    {
+      "sic": "7372",
+      "sic_description": "Services-Prepackaged Software",
+      "n_companies": 21,
+      "eligible": true,
+      "n_medians": 9,
+      "reason": null,
+      "ratio_notes": {
+        "gross_margin": "有效值 15 家 < 20，6 家无值"
+      },
+      "tickers": [
+        "ADBE",
+        "ADSK",
+        "APPF",
+        "BLKB",
+        "BOX",
+        "CDNS",
+        "CRM",
+        "GWRE",
+        "HUBS",
+        "INTU",
+        "MANH",
+        "MSFT",
+        "NOW",
+        "ORCL",
+        "PAYC",
+        "PCTY",
+        "QLYS",
+        "SNPS",
+        "SSNC",
+        "TYL",
+        "VEEV"
+      ]
+    }
+  ],
+  "medians": [
+    {
+      "sic": "3674",
+      "ratio": "gross_margin",
+      "metric_id": "fin.industry_median.gross_margin@3674",
+      "name": "毛利率",
+      "n": 23,
+      "value": 0.5393429211255311
+    },
+    {
+      "sic": "3674",
+      "ratio": "operating_margin",
+      "metric_id": "fin.industry_median.operating_margin@3674",
+      "name": "营业利润率",
+      "n": 23,
+      "value": 0.1831800150189369
+    },
+    {
+      "sic": "3674",
+      "ratio": "net_margin",
+      "metric_id": "fin.industry_median.net_margin@3674",
+      "name": "净利率",
+      "n": 23,
+      "value": 0.16768641605775156
+    },
+    {
+      "sic": "3674",
+      "ratio": "roe",
+      "metric_id": "fin.industry_median.roe@3674",
+      "name": "净资产收益率 ROE",
+      "n": 23,
+      "value": 0.14808407372406984
+    },
+    {
+      "sic": "3674",
+      "ratio": "roa",
+      "metric_id": "fin.industry_median.roa@3674",
+      "name": "总资产收益率 ROA",
+      "n": 23,
+      "value": 0.10204481896130026
+    },
+    {
+      "sic": "3674",
+      "ratio": "asset_turnover",
+      "metric_id": "fin.industry_median.asset_turnover@3674",
+      "name": "总资产周转率",
+      "n": 23,
+      "value": 0.5862003260432325
+    },
+    {
+      "sic": "3674",
+      "ratio": "current_ratio",
+      "metric_id": "fin.industry_median.current_ratio@3674",
+      "name": "流动比率",
+      "n": 23,
+      "value": 3.37044071379615
+    },
+    {
+      "sic": "3674",
+      "ratio": "debt_to_assets",
+      "metric_id": "fin.industry_median.debt_to_assets@3674",
+      "name": "资产负债率",
+      "n": 23,
+      "value": 0.3200584915575662
+    },
+    {
+      "sic": "3674",
+      "ratio": "ocf_to_net_income",
+      "metric_id": "fin.industry_median.ocf_to_net_income@3674",
+      "name": "经营现金流/净利润",
+      "n": 23,
+      "value": 1.2377464394162996
+    },
+    {
+      "sic": "3674",
+      "ratio": "accrual_ratio",
+      "metric_id": "fin.industry_median.accrual_ratio@3674",
+      "name": "应计比率",
+      "n": 23,
+      "value": -0.04631931268907641
+    },
+    {
+      "sic": "7372",
+      "ratio": "operating_margin",
+      "metric_id": "fin.industry_median.operating_margin@7372",
+      "name": "营业利润率",
+      "n": 21,
+      "value": 0.23827827049339695
+    },
+    {
+      "sic": "7372",
+      "ratio": "net_margin",
+      "metric_id": "fin.industry_median.net_margin@7372",
+      "name": "净利率",
+      "n": 21,
+      "value": 0.18411444035673988
+    },
+    {
+      "sic": "7372",
+      "ratio": "roe",
+      "metric_id": "fin.industry_median.roe@7372",
+      "name": "净资产收益率 ROE",
+      "n": 21,
+      "value": 0.24029935161987503
+    },
+    {
+      "sic": "7372",
+      "ratio": "roa",
+      "metric_id": "fin.industry_median.roa@7372",
+      "name": "总资产收益率 ROA",
+      "n": 21,
+      "value": 0.08750065443387486
+    },
+    {
+      "sic": "7372",
+      "ratio": "asset_turnover",
+      "metric_id": "fin.industry_median.asset_turnover@7372",
+      "name": "总资产周转率",
+      "n": 21,
+      "value": 0.5268508326026635
+    },
+    {
+      "sic": "7372",
+      "ratio": "current_ratio",
+      "metric_id": "fin.industry_median.current_ratio@7372",
+      "name": "流动比率",
+      "n": 21,
+      "value": 1.1323249367580694
+    },
+    {
+      "sic": "7372",
+      "ratio": "debt_to_assets",
+      "metric_id": "fin.industry_median.debt_to_assets@7372",
+      "name": "资产负债率",
+      "n": 21,
+      "value": 0.5885642475651901
+    },
+    {
+      "sic": "7372",
+      "ratio": "ocf_to_net_income",
+      "metric_id": "fin.industry_median.ocf_to_net_income@7372",
+      "name": "经营现金流/净利润",
+      "n": 21,
+      "value": 1.884675551546263
+    },
+    {
+      "sic": "7372",
+      "ratio": "accrual_ratio",
+      "metric_id": "fin.industry_median.accrual_ratio@7372",
+      "name": "应计比率",
+      "n": 21,
+      "value": -0.08574565204830416
+    }
+  ],
+  "golden_cells": [
+    {
+      "symbol": "AAPL",
+      "metric": "gross_margin",
+      "metric_id": "fin.gross_margin@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 0.48785591666423017,
+      "edgar": 0.48785591666423017,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "net_margin",
+      "metric_id": "fin.net_margin@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 0.27603511864236874,
+      "edgar": 0.27603511864236874,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "roe",
+      "metric_id": "fin.roe@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 1.2761468908552864,
+      "edgar": 1.2761468908552864,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "current_ratio",
+      "metric_id": "fin.current_ratio@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 1.0231998352117235,
+      "edgar": 1.0231998352117235,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "debt_to_assets",
+      "metric_id": "fin.debt_to_assets@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 0.7229179232130675,
+      "edgar": 0.7229179232130675,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "AAPL",
+      "metric": "ocf_to_net_income",
+      "metric_id": "fin.ocf_to_net_income@AAPL",
+      "period_last": "2026-09-26",
+      "golden": 1.09776432759599,
+      "edgar": 1.09776432759599,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "gross_margin",
+      "metric_id": "fin.gross_margin@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 0.6765691523907114,
+      "edgar": 0.6765691523907114,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "net_margin",
+      "metric_id": "fin.net_margin@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 0.4116988266535814,
+      "edgar": 0.4116988266535814,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "roe",
+      "metric_id": "fin.roe@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 0.3320594736860485,
+      "edgar": 0.3320594736860485,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "current_ratio",
+      "metric_id": "fin.current_ratio@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 1.2248433880817013,
+      "edgar": 1.2248433880817013,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "debt_to_assets",
+      "metric_id": "fin.debt_to_assets@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 0.3963212869337172,
+      "edgar": 0.3963212869337172,
+      "diff_pp": 0.0,
+      "passed": true
+    },
+    {
+      "symbol": "MSFT",
+      "metric": "ocf_to_net_income",
+      "metric_id": "fin.ocf_to_net_income@MSFT",
+      "period_last": "2026-09-30",
+      "golden": 1.3733199655053951,
+      "edgar": 1.3733199655053951,
+      "diff_pp": 0.0,
+      "passed": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "G1",
+      "name": "数据契约（47 家 / 3 个 SIC / ≥40 连续季）",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "n_companies": 47,
+        "n_rows": 2984,
+        "industry_sizes": {
+          "3674": 23,
+          "7372": 21,
+          "3571": 3
+        },
+        "min_quarters": 40,
+        "columns_match_av": true,
+        "n_excluded": 14
+      }
+    },
+    {
+      "id": "G2",
+      "name": "行业分组与门槛（3674: 10/10；7372: 9/10；3571: 0/10）",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "3571": {
+          "n_companies": 3,
+          "eligible": false,
+          "reason": "n=3 < 20（组内公司数不足，不计算同行中位数）",
+          "n_medians": 0,
+          "ratio_notes": {}
+        },
+        "3674": {
+          "n_companies": 23,
+          "eligible": true,
+          "reason": null,
+          "n_medians": 10,
+          "ratio_notes": {}
+        },
+        "7372": {
+          "n_companies": 21,
+          "eligible": true,
+          "reason": null,
+          "n_medians": 9,
+          "ratio_notes": {
+            "gross_margin": "有效值 15 家 < 20，6 家无值"
+          }
+        }
+      }
+    },
+    {
+      "id": "G3",
+      "name": "中位数可由 pandas groupby.median 独立复算（≤1e-12）",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "cells": 19,
+        "expected_rows": 19,
+        "actual_rows": 19,
+        "max_diff": 0.0
+      }
+    },
+    {
+      "id": "G4",
+      "name": "门槛探针（真实数据截到 19 / 20 家）",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "n=19": {
+          "eligible": false,
+          "medians": 0,
+          "reason": "n=19 < 20（组内公司数不足，不计算同行中位数）"
+        },
+        "n=20": {
+          "eligible": true,
+          "medians": 10,
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "G5",
+      "name": "EDGAR 面板的 AAPL/MSFT 与金标准 12 格一致（±0.5pp）",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "cells": 12,
+        "max_abs_diff_pp": 0.0,
+        "tolerance_pp": 0.5,
+        "by_cell": [
+          {
+            "symbol": "AAPL",
+            "metric": "gross_margin",
+            "metric_id": "fin.gross_margin@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 0.48785591666423017,
+            "edgar": 0.48785591666423017,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "AAPL",
+            "metric": "net_margin",
+            "metric_id": "fin.net_margin@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 0.27603511864236874,
+            "edgar": 0.27603511864236874,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "AAPL",
+            "metric": "roe",
+            "metric_id": "fin.roe@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 1.2761468908552864,
+            "edgar": 1.2761468908552864,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "AAPL",
+            "metric": "current_ratio",
+            "metric_id": "fin.current_ratio@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 1.0231998352117235,
+            "edgar": 1.0231998352117235,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "AAPL",
+            "metric": "debt_to_assets",
+            "metric_id": "fin.debt_to_assets@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 0.7229179232130675,
+            "edgar": 0.7229179232130675,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "AAPL",
+            "metric": "ocf_to_net_income",
+            "metric_id": "fin.ocf_to_net_income@AAPL",
+            "period_last": "2026-09-26",
+            "golden": 1.09776432759599,
+            "edgar": 1.09776432759599,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "gross_margin",
+            "metric_id": "fin.gross_margin@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 0.6765691523907114,
+            "edgar": 0.6765691523907114,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "net_margin",
+            "metric_id": "fin.net_margin@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 0.4116988266535814,
+            "edgar": 0.4116988266535814,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "roe",
+            "metric_id": "fin.roe@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 0.3320594736860485,
+            "edgar": 0.3320594736860485,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "current_ratio",
+            "metric_id": "fin.current_ratio@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 1.2248433880817013,
+            "edgar": 1.2248433880817013,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "debt_to_assets",
+            "metric_id": "fin.debt_to_assets@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 0.3963212869337172,
+            "edgar": 0.3963212869337172,
+            "diff_pp": 0.0,
+            "passed": true
+          },
+          {
+            "symbol": "MSFT",
+            "metric": "ocf_to_net_income",
+            "metric_id": "fin.ocf_to_net_income@MSFT",
+            "period_last": "2026-09-30",
+            "golden": 1.3733199655053951,
+            "edgar": 1.3733199655053951,
+            "diff_pp": 0.0,
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "name": "报告 / 结论 / caveat / 复现脚本与指标同源",
+      "passed": true,
+      "problems": [],
+      "detail": {
+        "checks": {
+          "报告有行业小节": true,
+          "表头含 3674（23 家）": true,
+          "表头含 7372（21 家）": true,
+          "3571 在拒绝段而非表头": true,
+          "毛利拒绝原因入报告": true,
+          "caveat 非全行业分位": true,
+          "caveat 财季末不同": true,
+          "表格数字与指标同源": true,
+          "结论层有「行业对比」": true,
+          "结论数字与指标同源": true,
+          "结论写明 3571 不计算": true,
+          "结论 caveat 非全行业分位": true,
+          "复现脚本带 --industry-map": true,
+          "dataset 记录行业映射路径": true,
+          "无未映射告警": true
+        },
+        "conclusion": "按 SIC 分组的样本内同行中位数：SIC 3674 Semiconductors & Related Devices（23 家）TTM 净利率中位数 16.8%（n=23）；SIC 7372 Services-Prepackaged Software（21 家）TTM 净利率中位数 18.4%（n=21）。低于 20 家门槛、不计算同行中位数：SIC 3571（3 家）。达标组内有效样本不足 20 的比率不计算：SIC 7372 毛利率（有效值 15 家 < 20，6 家无值）。",
+        "report_section_excerpt": "\n\n| 指标 | SIC 3674（23 家） | SIC 7372（21 家） |\n|---|---|---|\n| 毛利率 | 0.539343（n=23） | —（有效样本 <20） |\n| 营业利润率 | 0.18318（n=23） | 0.238278（n=21） |\n| 净利率 | 0.167686（n=23） | 0.184114（n=21） |\n| 净资产收益率 ROE | 0.148084（n=23） | 0.240299（n=21） |\n| 总资产收益率 ROA | 0.102045（n=23） | 0.0875007（n=21） |\n| 总资产周转率 | 0.5862（n=23） | 0.526851（n=21） |\n| 流动比率 | 3.37044（n=23） | 1.13232（n=21） |\n| 资产负债率 | 0.320058（n=23） | 0.588564（n=21） |\n| 经营现金流/净利润 | 1.23775（n=23） | 1.88468（n=21） |\n| 应计比率 | -0.0463193（n=23） | -0.0857457（n=21） |\n\n低于 20 家门槛、**不计算**同行中位数：SIC 3571 Electronic Computers（3 家）。\n\n达标组内有效样本不足 20 的比率不计算：SIC 7372 毛利率（有效值 15 家 < 20，6 家无值）。\n\n> **样本内同行中位数**：样本是预选的大公司子集，**不是全行业分位**；每家公司取各自最新 TTM、财季末不同（不是同一时点截面）；组内公司数 ≥20 且该比率有效值 ≥20 才计算，未达标组不给数字。比率为小数（`0.2760` = 27.60%）。\n\n> 通用指标 17743 行未在报告展开（场景指标已占满版面），完整内容见 `metrics.csv`。\n\n> 共 19031 行：`metrics.csv` 17743 行 + `scenario_metrics.csv` 1288 行，两份 CSV 的列与 `result.json` 里的行逐字段一致，可直接用于复算。\n\n## 6. 频域分析\n\n未执行：本次计划未包含 `spectrum`（该场景不适用或未选），不能解读为「没有周期成分」。\n\n## 7. 统计检验结果\n\n共 4 行检验（其中 0 行有 p 值）；下表按列展开，同一列的多种检验相邻排列。\n\n| 检验 | 列 | 统计量 | p 值 | 校正 p | 族大小 | 校正后拒绝原假设 | 结论 | 假设前提 |\n|---|---|---|---|---|---|---|---|---|\n| 样本不足 | gross_profit@APPF | — | — | — | — | — | 有效样本少于 8，未执行任何检验 | — "
+      }
+    }
+  ],
+  "passed": true,
+  "result_dir": "artifacts/industry_eval/edgar"
+}

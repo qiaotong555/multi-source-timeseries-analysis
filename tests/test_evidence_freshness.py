@@ -113,8 +113,23 @@ def test_render_flags_each_status():
     assert "a.json" in text and "f.json" in text
 
 
+def _declared_pending() -> set[str]:
+    """清单里显式登记的「待重跑」项（外部依赖不可用时用，例如模型余额不足）。
+
+    没有登记时返回空集——此时判据与原来一样严：任何阻塞状态都会让本测试失败。
+    """
+    import json
+    path = _PATH.resolve().parents[1] / "evals" / "evidence_manifest.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    pending = (doc.get("pending_rerun") or {}).get("entries") or []
+    return {str(x) for x in pending}
+
+
 def test_repo_manifest_covers_evidence():
-    """H5 仓库态：清单覆盖全部 19 项；非锁定 15 项新鲜、4 项锁定、无阻塞状态。"""
+    """H5 仓库态：清单覆盖全部 20 项；除显式登记的「待重跑」项外全部新鲜，4 项锁定。
+
+    登记了 pending_rerun 时，阻塞状态必须**恰好落在**登记的那几项里——不能借登记掩盖别的过期。
+    """
     listed = {rel for rel, _, _ in EF.EVIDENCE}
     for must in ("evals/test_logs/summary.json",
                  "evals/robustness_results.json",
@@ -123,11 +138,16 @@ def test_repo_manifest_covers_evidence():
                  "evals/real_data_results.json",
                  "evals/forecast_results.json",
                  "evals/agent_stock_results.json",
-                 "evals/mode_compare_results.json"):
+                 "evals/mode_compare_results.json",
+                 "evals/industry_results.json"):
         assert must in listed, must
     rows = EF.check()
     status = {r["file"]: r["status"] for r in rows}
-    assert len(rows) == len(listed) == 19
+    assert len(rows) == len(listed) == 20
     assert {k for k, v in status.items() if v == "locked"} == set(EF.LOCKED)
-    assert {k for k, v in status.items() if v == "fresh"} == listed - set(EF.LOCKED)
-    assert not EF.has_blocking(rows)
+    pending = _declared_pending()
+    assert pending <= listed, pending - listed
+    blocking = {r["file"] for r in rows if EF.has_blocking([r])}
+    assert blocking <= pending, blocking - pending
+    assert {k for k, v in status.items() if v == "fresh"} == listed - set(EF.LOCKED) - blocking
+    assert not EF.has_blocking([r for r in rows if r["file"] not in pending])

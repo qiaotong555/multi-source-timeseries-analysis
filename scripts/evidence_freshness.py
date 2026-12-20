@@ -68,7 +68,13 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str]] = [
     ("evals/conclusion_eval_results.json", (SRC, "evals/conclusion_eval.py"), "结论评估"),
     ("evals/benchmark_results.json", (SRC, "evals/benchmark.py"), "规模与性能"),
     ("evals/rule_results.json", ("src/mtsa/rules.py", "src/mtsa/scenarios/financial.py",
-                                "evals/rule_eval.py"), "判据命中（按规则 ID）"),
+                                "src/mtsa/industry.py", "evals/rule_eval.py",
+                                "fixtures/financial_av_v1.csv",
+                                "fixtures/financial_us_v1.csv",
+                                "fixtures/financial_av_v2.csv",
+                                "fixtures/financial_edgar_v1.csv",
+                                "fixtures/financial_edgar_v1_meta.json"),
+     "判据命中（按规则 ID；4 份数据 + 按行业）"),
     ("evals/agent_financial_results.json", ("src/mtsa/agent_runtime.py", "src/mtsa/engine.py",
                                             "src/mtsa/scenarios/financial.py",
                                             "evals/agent_financial_eval.py"), "财务 Agent"),
@@ -76,6 +82,12 @@ EVIDENCE: list[tuple[str, tuple[str, ...], str]] = [
      ("src/mtsa/scenarios/financial.py", "evals/financial_golden_eval.py",
       "fixtures/financial_golden_v1.json", "fixtures/financial_av_v1.csv"),
      "财务金标准（3 家 × 6 比率）"),
+    ("evals/industry_results.json",
+     ("src/mtsa/industry.py", "src/mtsa/scenarios/financial.py", "src/mtsa/engine.py",
+      "src/mtsa/report.py", "evals/industry_eval.py", "scripts/import_edgar_financials.py",
+      "fixtures/financial_edgar_v1.csv", "fixtures/financial_edgar_v1_meta.json",
+      "fixtures/financial_golden_v1.json"),
+     "行业分组与 EDGAR 面板（#75）"),
 ]
 
 # 锁定基线：阶段基线或长基准，设计上不重跑。登记为 locked，不参与「过期」判定。

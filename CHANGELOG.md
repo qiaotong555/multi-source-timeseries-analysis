@@ -6,6 +6,31 @@
 
 ## 未发布 — 2026-12-19
 
+**新增：EDGAR 财务扩样（47 家 × 3 个 SIC 行业）与行业分组（改进 #75，步骤 3′）**
+
+- 新增 `scripts/import_edgar_financials.py` + 候选池 `fixtures/edgar_universe_v1.json`：从 SEC EDGAR XBRL
+  companyfacts 抽季度面板（单季优先 / YTD 差分 Q2=6M−Q1、Q3=9M−6M、Q4=FY−9M / 同键取 filed 最晚 /
+  缺 `Liabilities` 用权益恒等式推导 / 只取以最新季结尾的连续尾段）。候选 61 家 → 纳入 **47 家 × 2,984 行**
+  （SIC 3674 半导体 23、7372 预包装软件 21、3571 电子计算机 3），排除 14 家（季度数 <40）。
+- 产出 `fixtures/financial_edgar_v1.csv`（与 AV 同列、百万美元）与 `fixtures/financial_edgar_v1_meta.json`
+  （标签策略、逐家标签使用、重述键数、YTD 差分季度数、负债来源、覆盖率、原始 JSON 的 URL/字节/SHA1/抓取时间）；
+  同一批原始 JSON 两次导入逐字节相同；`.gitattributes` 锁 `text eol=lf`（字节哈希断言不被 autocrlf 破坏）。
+  `financial_av_v1.csv`、`financial_av_v2.csv`、`financial_us_v1.csv` 不换源。
+- 财务场景行业分组：`--industry-map` / `AnalysisRequest.industry_map_path` / API 同名字段 →
+  `src/mtsa/industry.py` 按 SIC 分组；**组内公司数 ≥20 且该比率有效值 ≥20** 才产出 `fin.industry_median.<ratio>@<SIC>`
+  （10 个有方向比率）；不满足不给数字并写原因。落盘 `data.industry`、报告第 5 节「行业对比（同行中位数）」表、
+  结论「行业对比」、`reproduce.py` 带 `--industry-map`。不传时输出不变。
+- 修扩样暴露的旧假设：① 申报季度轴判据由「收入非空」放宽为「任一字段非空」（四份夹具数值 0 变化，
+  但不再把「已申报、收入缺失」的季度踢出时间轴）；② 「数据口径」季度数写区间（实测 40–77）；
+  ③ 公司数 >12 时比率同比表不再逐公司展开；④ 权益乘数 ≤0 的公司不参与 ROE 归因的极值选取（DELL）。
+  基准错位与缺失窗口补位是 #74 的成果，本版不重复实现。
+- 评估：新增 `evals/industry_eval.py`（G1–G6 全过：19 格中位数 pandas 复算差 0；19 vs 20 家探针；EDGAR 面板
+  AAPL/MSFT 最新 4 季 × 6 比率 12 格与金标准 **0.0000pp**）；`evals/rule_eval.py` 增 EDGAR 数据集与「规则 × 行业」表
+  （四份数据、每规则 71 次评估、总命中 48，按行业：R005 软件 6/21 vs 半导体 0/23）。
+- 新增测试 25 项（`tests/test_edgar_import.py` 11、`tests/test_industry_group.py` 8、`tests/test_financial_alignment.py` 5、
+  `tests/test_rule_eval.py` +1）；全量 88 文件 / 835 项 / 0 失败；22 项规则指标逐叶 0 差异。
+- 证据清单 19 → 20 条（新增 `evals/industry_results.json`）：13 项在集成后的源码上重跑并盖戳；稳定性 / 探针 / 股票 Agent 三项因 DeepSeek 余额不足（HTTP 402）未能重跑，在清单里登记为 `pending_rerun`、故意不盖戳（`evidence_freshness.py` 退出码 1，直至重跑）。
+
 **改进：证据时效改为内容哈希（改进 #70）**
 
 - `scripts/evidence_freshness.py` 不再比对 mtime：读 `evals/evidence_manifest.json`，盖戳时记录每个证据依赖源码文件的 SHA1（CRLF 归一为 LF）汇总成 `src_sha1`，并记录产物 `artifact_sha1`。

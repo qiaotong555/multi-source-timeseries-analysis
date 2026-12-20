@@ -78,6 +78,9 @@ class AnalysisRequest(MtsaModel):
     # 只写进 `datasets[0].dataset_note` 与报告第 1 节。给调用方一个地方交代
     # 「这份数据是怎么来的」，避免说明只活在提问里、下一手无从追溯。
     dataset_note: Optional[str] = None
+    # 行业映射 JSON（仅 financial 场景，#75）：按 SIC 分组、算样本内同行中位数。
+    # 组内公司数 ≥20 且该比率有效值 ≥20 才给中位数；schema 见 industry.load_industry_map。
+    industry_map_path: Optional[str] = None
     # 覆盖场景适配器给出的计划参数（如 anomaly_threshold）。键必须是计划中已存在的参数，
     # 未知键直接报错——静默忽略会让「调参」变成假象。
     param_overrides: dict[str, Any] = Field(default_factory=dict)

@@ -1,0 +1,4 @@
+# 导入器按 LF 写出，且 tests/test_edgar_import.py 对 CSV 做字节哈希断言；
+# Windows 的 core.autocrlf=true 检出成 CRLF 会让断言失败（#75 实测）。
+fixtures/financial_edgar_v1.csv text eol=lf
+fixtures/financial_edgar_v1_meta.json text eol=lf

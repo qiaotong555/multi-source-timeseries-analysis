@@ -87,6 +87,8 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--group-column", default=None)
     r.add_argument("--dataset-note", default=None,
                    help="数据说明（来源/采集方式/已知缺陷）。原样记入 datasets[0]，不参与计算")
+    r.add_argument("--industry-map", default=None, metavar="PATH",
+                   help="行业映射 JSON（仅 financial）：按 SIC 分组，组内 >=20 家才给同行中位数")
     r.add_argument("--seed", type=int, default=DEFAULT_SEED)
     r.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
                    help="覆盖计划参数，可重复，如 --param anomaly_threshold=7.5")
@@ -258,6 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         value_columns=args.value_columns.split(",") if args.value_columns else None,
         group_column=args.group_column,
         dataset_note=args.dataset_note,
+        industry_map_path=args.industry_map,
         param_overrides=_parse_overrides(args.param),
         analyses=[a.strip() for a in args.analyses.split(",")] if args.analyses is not None else None,
         seed=args.seed,

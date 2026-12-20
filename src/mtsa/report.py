@@ -334,7 +334,7 @@ def _append_rule_hits(lines: list[str], ctx: ScenarioContext) -> None:
     lines.append("")
 
 
-def _append_ratio_baseline(lines: list[str], scenario) -> None:
+def _append_ratio_baseline(lines: list[str], scenario, has_industry: bool = False) -> None:
     """比率同比表（W4）：指标为行、公司为列，只列有优劣方向的比率。
 
     单元格写「改善 +0.0121」而不是只写数字：资产负债率与应计比率是低者优，
@@ -355,28 +355,119 @@ def _append_ratio_baseline(lines: list[str], scenario) -> None:
     for r in rows:
         if (r.group or "") not in entities:
             entities.append(r.group or "—")
-    cell: dict[tuple[str, str], str] = {}
-    for r in rows:
-        base = r.metric_id.split("@", 1)[0]
-        verdict = "改善" if r.beats_baseline else "恶化"
-        delta = r.baseline_delta
-        cell[(base, r.group or "—")] = f"{verdict} {delta:+.4f}" if delta is not None else verdict
     name_of = {r.metric_id.split("@", 1)[0]: r.name for r in rows}
-    body = [[f"{name_of[b]}（{b}）"] + [cell.get((b, e), "—") for e in entities]
-            for b in order]
+    improved = sum(1 for r in rows if r.beats_baseline)
     lines.append("### 比率同比（基准＝上年同期）")
     lines.append("")
-    lines.append(_md_table(["指标"] + entities, body))
-    lines.append("")
-    improved = sum(1 for r in rows if r.beats_baseline)
+    if len(entities) > 12:
+        # 公司数多时（EDGAR 47 家）逐公司矩阵每行是一百多列，Markdown 里读不了；
+        # 改给按比率的汇总，逐公司明细在 scenario_metrics.csv（value / baseline /
+        # beats_baseline / baseline_delta 四列与指标行同源）。
+        per: dict[str, list[bool]] = {}
+        for r in rows:
+            per.setdefault(r.metric_id.split("@", 1)[0], []).append(bool(r.beats_baseline))
+        body = [[f"{name_of[b]}（{b}）", str(len(per[b])), str(sum(per[b])),
+                 str(len(per[b]) - sum(per[b]))] for b in order]
+        lines.append(f"公司数 {len(entities)} > 12：不逐公司展开矩阵，按比率汇总如下；"
+                     "逐公司的取值、基准与改善/恶化见 `scenario_metrics.csv`。")
+        lines.append("")
+        lines.append(_md_table(["指标", "有基准公司数", "改善", "恶化"], body))
+        lines.append("")
+    else:
+        cell: dict[tuple[str, str], str] = {}
+        for r in rows:
+            base = r.metric_id.split("@", 1)[0]
+            verdict = "改善" if r.beats_baseline else "恶化"
+            delta = r.baseline_delta
+            cell[(base, r.group or "—")] = f"{verdict} {delta:+.4f}" if delta is not None else verdict
+        body = [[f"{name_of[b]}（{b}）"] + [cell.get((b, e), "—") for e in entities]
+                for b in order]
+        lines.append(_md_table(["指标"] + entities, body))
+        lines.append("")
     lines.append(f"有方向的 {len(rows)} 项比率中，{improved} 项较上年同期改善、"
                  f"{len(rows) - improved} 项恶化。")
     lines.append("")
-    lines.append("> 基准是**同一公式用截至上年同期的数据重算**，不是行业中位数——"
-                 "本项目没有同业数据。改善/恶化只表示方向（利润率、ROE、周转、现金覆盖"
-                 "高者优；资产负债率、应计比率低者优），**不表示幅度显著**；"
-                 "未给方向的比率（权益乘数、资本开支强度、增速类）不参与判定，"
-                 "其基准值见 `scenario_metrics.csv` 的 `baseline` 列。")
+    if has_industry:
+        lines.append("> 基准是**同一公式用截至上年同期的数据重算**，衡量的是公司自身的变化，"
+                     "不是行业对比（样本内同行中位数见「行业对比（同行中位数）」一节）。改善/恶化只表示方向（利润率、"
+                     "ROE、周转、现金覆盖高者优；资产负债率、应计比率低者优），**不表示幅度显著**；"
+                     "未给方向的比率（权益乘数、资本开支强度、增速类）不参与判定，"
+                     "其基准值见 `scenario_metrics.csv` 的 `baseline` 列。")
+    else:
+        lines.append("> 基准是**同一公式用截至上年同期的数据重算**，不是行业中位数——"
+                     "本项目没有同业数据。改善/恶化只表示方向（利润率、ROE、周转、现金覆盖"
+                     "高者优；资产负债率、应计比率低者优），**不表示幅度显著**；"
+                     "未给方向的比率（权益乘数、资本开支强度、增速类）不参与判定，"
+                     "其基准值见 `scenario_metrics.csv` 的 `baseline` 列。")
+    lines.append("")
+
+
+def _append_industry(lines: list[str], scenario, industry) -> None:
+    """行业对比（#75）：样本内同行中位数。
+
+    只读已落盘的 `fin.industry_median.*` 指标行与 `data.industry`（拒绝原因、组规模），
+    不在报告里重算中位数。未达标组不出现数字：低于 20 家时给「中位数」本身就是误导。
+    """
+    if not industry:
+        return
+    med = [r for r in scenario
+           if str(r.metric_id).startswith("fin.industry_median.") and r.value is not None]
+    groups = list(industry.get("groups") or [])
+    eligible = [g for g in groups if g.get("eligible")]
+    refused = [g for g in groups if not g.get("eligible")]
+    lines.append("### 行业对比（同行中位数）")
+    lines.append("")
+    if not med:
+        lines.append("未计算同行中位数：没有任何 SIC 组同时满足「组内公司数 ≥20 且该比率有效值 ≥20」。"
+                     + ("样本不足：" + "；".join(
+                         f"SIC {g['sic']}（{g['n_companies']} 家）" for g in refused) + "。" if refused else ""))
+        lines.append("")
+        return
+    by_ratio: dict[str, dict[str, object]] = {}
+    names: dict[str, str] = {}
+    order: list[str] = []
+    for r in med:
+        base = str(r.metric_id).split("@", 1)[0]                 # fin.industry_median.<ratio>
+        key = base.split(".", 2)[-1]
+        sic = str(r.metric_id).rsplit("@", 1)[-1]
+        if key not in names:
+            names[key] = str(r.name).split("·SIC", 1)[0]
+            order.append(key)
+        by_ratio.setdefault(key, {})[sic] = r
+    headers = ["指标"] + [f"SIC {g['sic']}（{g['n_companies']} 家）" for g in eligible]
+    body = []
+    for key in order:
+        cells = [names[key]]
+        for g in eligible:
+            r = by_ratio.get(key, {}).get(g["sic"])
+            if r is None:
+                cells.append("—（有效样本 <20）")
+            else:
+                n_valid = ((g.get("medians") or {}).get(key) or {}).get("n")
+                cells.append(f"{_fmt(r.value)}（n={n_valid}）")
+        body.append(cells)
+    lines.append(_md_table(headers, body))
+    lines.append("")
+    if refused:
+        lines.append("低于 20 家门槛、**不计算**同行中位数：" + "；".join(
+            f"SIC {g['sic']} {g.get('sic_description') or ''}（{g['n_companies']} 家）"
+            for g in refused) + "。")
+        lines.append("")
+    ratio_names = industry.get("ratio_names") or {}
+    thin = [f"SIC {g['sic']} {ratio_names.get(key, key)}（{(g.get('ratio_notes') or {}).get(key)}）"
+            for g in eligible for key in (g.get("ratio_notes") or {})]
+    if thin:
+        lines.append("达标组内有效样本不足 20 的比率不计算：" + "；".join(thin) + "。")
+        lines.append("")
+    if industry.get("unmapped_symbols"):
+        lines.append(f"> {len(industry['unmapped_symbols'])} 家公司未映射 SIC、未参与分组："
+                     + "、".join(industry["unmapped_symbols"][:12])
+                     + ("…" if len(industry["unmapped_symbols"]) > 12 else "") + "。")
+        lines.append("")
+    lines.append("> **样本内同行中位数**：样本是预选的大公司子集，**不是全行业分位**；"
+                 "每家公司取各自最新 TTM、财季末不同（不是同一时点截面）；"
+                 "组内公司数 ≥20 且该比率有效值 ≥20 才计算，未达标组不给数字。"
+                 "比率为小数（`0.2760` = 27.60%）。")
     lines.append("")
 
 
@@ -664,8 +755,10 @@ def render_report(
                 lines.append("> 财务比率为小数（`0.2760` = 27.60%）；金额单位为百万美元。"
                              "比率不做展示换算，以保证与 `scenario_metrics.csv` 一致。")
                 lines.append("")
-                _append_ratio_baseline(lines, scenario)
+                _append_ratio_baseline(lines, scenario,
+                                       has_industry=bool(dataset_info.get("industry")))
                 _append_attribution(lines, scenario)
+                _append_industry(lines, scenario, dataset_info.get("industry"))
             budget -= len(shown)
         # 只剩不到 30 行就不放通用指标了：只列某家公司前 11 行均值/标准差，
         # 既不成体系，又会让人以为「通用指标只有这些」。
@@ -1218,6 +1311,12 @@ def write_repro_script(dataset_info: dict, outdir: str,
     if dataset_info.get("analyses_override"):
         analyses_args = ('\n        "--analyses", "%s",'
                          % ",".join(dataset_info["analyses_override"]))
+    # 行业映射也要进脚本，否则复现出来的报告少了行业对比一节（#75）
+    industry_args = ""
+    if dataset_info.get("industry_map_path"):
+        imp = (str(dataset_info["industry_map_path"]).replace("\\", "\\\\")
+               .replace('"', '\\"'))
+        industry_args = '\n        "--industry-map", r"%s",' % imp
     content = f'''# -*- coding: utf-8 -*-
 """复现脚本：与本次运行完全相同的参数。"""
 import sys, os
@@ -1231,7 +1330,7 @@ if __name__ == "__main__":
         "--scene", "{dataset_info.get("scene_id")}",
         "--input", r"{dataset_info.get("input_path")}",
         "--question", "{dataset_info.get("question")}",
-        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}{analyses_args}
+        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}{analyses_args}{industry_args}
     ]
     raise SystemExit(main())
 '''

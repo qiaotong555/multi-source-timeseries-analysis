@@ -148,6 +148,9 @@ class AnalysisIn(BaseModel):
     # 原文记录到 datasets[0].dataset_note 与报告第 1 节；不参与任何计算
     dataset_note: Optional[str] = Field(
         default=None, description="数据说明（来源/采集方式/已知缺陷），原样记录")
+    # 行业映射 JSON（仅 financial；#75）：按 SIC 分组，组内 >=20 家才给同行中位数
+    industry_map_path: Optional[str] = Field(
+        default=None, description="行业映射 JSON 路径（仅 financial 场景）")
     mode: Mode = "pipeline"
     # 请求级计划器；None = 跟随服务端 MTSA_PLANNER。见 models.AnalysisRequest.planner
     planner: Optional[Literal["auto", "rule", "llm"]] = Field(
@@ -435,7 +438,8 @@ def create_app(token: Optional[str] = None,
                               question=body.question, scene_id=body.scene_id,
                               time_column=body.time_column,
                               value_columns=body.value_columns,
-                              group_column=body.group_column, mode=body.mode,
+                              group_column=body.group_column,
+                              industry_map_path=body.industry_map_path, mode=body.mode,
                               planner=body.planner,
                               seed=body.seed, param_overrides=body.param_overrides,
                               analyses=body.analyses,

@@ -8,7 +8,7 @@
     "mean_steps": 5,
     "mean_conclusions": 51,
     "mean_evidence": 51,
-    "mean_wall_ms": 19667.46,
+    "mean_wall_ms": 14502,
     "mean_rule_plan_coverage": 1.0,
     "mean_need_coverage": 1.0,
     "tokens_total": 0
@@ -18,16 +18,16 @@
     "mean_steps": 2.77,
     "mean_conclusions": 41.08,
     "mean_evidence": 41.08,
-    "mean_wall_ms": 17405.85,
+    "mean_wall_ms": 13427.69,
     "mean_rule_plan_coverage": 0.7,
     "mean_need_coverage": 1.0,
-    "tokens_total": 54052,
-    "tokens_avg_per_run": 4157.8
+    "tokens_total": 54037,
+    "tokens_avg_per_run": 4156.7
   },
   "deltas": {
     "mean_conclusions": -9.92,
     "mean_evidence": -9.92,
-    "mean_wall_ms": -2261.6,
+    "mean_wall_ms": -1074.3,
     "mean_rule_plan_coverage": -0.3
   },
   "checks": {
@@ -51,7 +51,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 20160,
+        "wall_ms": 14437,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -65,20 +65,20 @@
         "evidence": 44,
         "rule_plan_coverage": 0.5,
         "need_coverage": 1.0,
-        "wall_ms": 13145,
+        "wall_ms": 10222,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1281,
+          "max_call_tokens": 1278,
           "prompt_tokens": 3182,
-          "completion_tokens": 138,
-          "total_tokens": 3320,
+          "completion_tokens": 130,
+          "total_tokens": 3312,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -7,
         "evidence": -7,
-        "wall_ms": -7015,
+        "wall_ms": -4215,
         "steps": -3
       }
     },
@@ -95,7 +95,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 16311,
+        "wall_ms": 14271,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -109,20 +109,20 @@
         "evidence": 41,
         "rule_plan_coverage": 0.9167,
         "need_coverage": 1.0,
-        "wall_ms": 20015,
+        "wall_ms": 17200,
         "tokens": {
           "calls": 5,
-          "max_call_tokens": 1252,
+          "max_call_tokens": 1245,
           "prompt_tokens": 5386,
-          "completion_tokens": 250,
-          "total_tokens": 5636,
+          "completion_tokens": 236,
+          "total_tokens": 5622,
           "cached_tokens": 3840
         }
       },
       "delta": {
         "conclusions": -10,
         "evidence": -10,
-        "wall_ms": 3704,
+        "wall_ms": 2929,
         "steps": -1
       }
     },
@@ -139,7 +139,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 18275,
+        "wall_ms": 20236,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -153,20 +153,20 @@
         "evidence": 34,
         "rule_plan_coverage": 0.75,
         "need_coverage": 1.0,
-        "wall_ms": 19501,
+        "wall_ms": 15858,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1092,
+          "max_call_tokens": 1095,
           "prompt_tokens": 3005,
-          "completion_tokens": 140,
-          "total_tokens": 3145,
+          "completion_tokens": 143,
+          "total_tokens": 3148,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -17,
         "evidence": -17,
-        "wall_ms": 1226,
+        "wall_ms": -4378,
         "steps": -3
       }
     },
@@ -183,7 +183,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 19512,
+        "wall_ms": 13942,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -197,20 +197,20 @@
         "evidence": 44,
         "rule_plan_coverage": 0.8333,
         "need_coverage": 1.0,
-        "wall_ms": 23476,
+        "wall_ms": 16101,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1179,
+          "max_call_tokens": 1184,
           "prompt_tokens": 4191,
-          "completion_tokens": 193,
-          "total_tokens": 4384,
+          "completion_tokens": 202,
+          "total_tokens": 4393,
           "cached_tokens": 2816
         }
       },
       "delta": {
         "conclusions": -7,
         "evidence": -7,
-        "wall_ms": 3964,
+        "wall_ms": 2159,
         "steps": -2
       }
     },
@@ -226,7 +226,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 19037,
+        "wall_ms": 14154,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -240,20 +240,20 @@
         "evidence": 44,
         "rule_plan_coverage": 0.8333,
         "need_coverage": 1.0,
-        "wall_ms": 19920,
+        "wall_ms": 15567,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1293,
+          "max_call_tokens": 1299,
           "prompt_tokens": 4369,
-          "completion_tokens": 198,
-          "total_tokens": 4567,
-          "cached_tokens": 3328
+          "completion_tokens": 201,
+          "total_tokens": 4570,
+          "cached_tokens": 2944
         }
       },
       "delta": {
         "conclusions": -7,
         "evidence": -7,
-        "wall_ms": 883,
+        "wall_ms": 1413,
         "steps": -2
       }
     },
@@ -269,7 +269,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 19730,
+        "wall_ms": 14202,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -283,20 +283,20 @@
         "evidence": 41,
         "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
-        "wall_ms": 13247,
+        "wall_ms": 10156,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1230,
-          "prompt_tokens": 4274,
-          "completion_tokens": 190,
-          "total_tokens": 4464,
+          "max_call_tokens": 1236,
+          "prompt_tokens": 4271,
+          "completion_tokens": 183,
+          "total_tokens": 4454,
           "cached_tokens": 2816
         }
       },
       "delta": {
         "conclusions": -10,
         "evidence": -10,
-        "wall_ms": -6483,
+        "wall_ms": -4046,
         "steps": -2
       }
     },
@@ -312,7 +312,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 21537,
+        "wall_ms": 13977,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -326,20 +326,20 @@
         "evidence": 40,
         "rule_plan_coverage": 0.5,
         "need_coverage": 1.0,
-        "wall_ms": 10383,
+        "wall_ms": 9122,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1159,
+          "max_call_tokens": 1154,
           "prompt_tokens": 3060,
-          "completion_tokens": 139,
-          "total_tokens": 3199,
+          "completion_tokens": 135,
+          "total_tokens": 3195,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": -11154,
+        "wall_ms": -4855,
         "steps": -3
       }
     },
@@ -355,7 +355,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 18893,
+        "wall_ms": 14059,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -369,20 +369,20 @@
         "evidence": 40,
         "rule_plan_coverage": 0.8333,
         "need_coverage": 1.0,
-        "wall_ms": 21517,
+        "wall_ms": 16836,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1105,
+          "max_call_tokens": 1118,
           "prompt_tokens": 4048,
-          "completion_tokens": 199,
-          "total_tokens": 4247,
+          "completion_tokens": 210,
+          "total_tokens": 4258,
           "cached_tokens": 2816
         }
       },
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": 2624,
+        "wall_ms": 2777,
         "steps": -2
       }
     },
@@ -396,7 +396,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": null,
-        "wall_ms": 20818,
+        "wall_ms": 14162,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -410,20 +410,20 @@
         "evidence": 40,
         "rule_plan_coverage": 0.5,
         "need_coverage": null,
-        "wall_ms": 12469,
+        "wall_ms": 10322,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1157,
+          "max_call_tokens": 1155,
           "prompt_tokens": 3069,
-          "completion_tokens": 152,
-          "total_tokens": 3221,
+          "completion_tokens": 149,
+          "total_tokens": 3218,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": -8349,
+        "wall_ms": -3840,
         "steps": -3
       }
     },
@@ -443,7 +443,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 21655,
+        "wall_ms": 13692,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -457,20 +457,20 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 23731,
+        "wall_ms": 17380,
         "tokens": {
           "calls": 6,
           "max_call_tokens": 1341,
           "prompt_tokens": 6782,
-          "completion_tokens": 269,
-          "total_tokens": 7051,
+          "completion_tokens": 262,
+          "total_tokens": 7044,
           "cached_tokens": 4608
         }
       },
       "delta": {
         "conclusions": 0,
         "evidence": 0,
-        "wall_ms": 2076,
+        "wall_ms": 3688,
         "steps": 0
       }
     },
@@ -486,7 +486,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 20364,
+        "wall_ms": 13879,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -500,20 +500,20 @@
         "evidence": 41,
         "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
-        "wall_ms": 14421,
+        "wall_ms": 10545,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1248,
+          "max_call_tokens": 1243,
           "prompt_tokens": 4290,
-          "completion_tokens": 184,
-          "total_tokens": 4474,
+          "completion_tokens": 183,
+          "total_tokens": 4473,
           "cached_tokens": 3072
         }
       },
       "delta": {
         "conclusions": -10,
         "evidence": -10,
-        "wall_ms": -5943,
+        "wall_ms": -3334,
         "steps": -2
       }
     },
@@ -529,7 +529,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": 1.0,
-        "wall_ms": 20588,
+        "wall_ms": 13764,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -543,20 +543,20 @@
         "evidence": 34,
         "rule_plan_coverage": 0.75,
         "need_coverage": 1.0,
-        "wall_ms": 20149,
+        "wall_ms": 15397,
         "tokens": {
           "calls": 3,
           "max_call_tokens": 1095,
           "prompt_tokens": 3011,
-          "completion_tokens": 133,
-          "total_tokens": 3144,
+          "completion_tokens": 134,
+          "total_tokens": 3145,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -17,
         "evidence": -17,
-        "wall_ms": -439,
+        "wall_ms": 1633,
         "steps": -3
       }
     },
@@ -570,7 +570,7 @@
         "evidence": 51,
         "rule_plan_coverage": 1.0,
         "need_coverage": null,
-        "wall_ms": 18797,
+        "wall_ms": 13751,
         "metrics": 360,
         "tests": 50,
         "anomalies": 136,
@@ -584,26 +584,26 @@
         "evidence": 40,
         "rule_plan_coverage": 0.5,
         "need_coverage": null,
-        "wall_ms": 14302,
+        "wall_ms": 9854,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1155,
+          "max_call_tokens": 1158,
           "prompt_tokens": 3063,
-          "completion_tokens": 137,
-          "total_tokens": 3200,
+          "completion_tokens": 142,
+          "total_tokens": 3205,
           "cached_tokens": 2048
         }
       },
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": -4495,
+        "wall_ms": -3897,
         "steps": -3
       }
     }
   ],
   "scope_note": "同批 13 个天气用例、同一份 12 项规则计划；覆盖率为「分析是否执行」，不代表检出结果的正确性",
-  "generated_at": "2026-12-19T23:13:39",
+  "generated_at": "2026-12-20T00:36:20",
   "thresholds": {
     "pipeline_success": 1.0,
     "agent_success": 1.0,

@@ -9,14 +9,16 @@
 2. 命中了几家、是谁；
 3. 未命中时，**最近的观测**是哪家、数值多少、离阈值多远——零命中不等于规则失效。
 
-数据：三份财务夹具各跑一次固定流水线（planner=rule）。
+数据：四份财务夹具各跑一次固定流水线（planner=rule）。
 - `fixtures/financial_av_v1.csv`：6 家真实公司（Alpha Vantage，81 季，2026-12-04 抓取）；
 - `fixtures/financial_us_v1.csv`：6 家合成公司（40 季，注入两条红旗）；
 - `fixtures/financial_av_v2.csv`：12 家真实公司（v1 的 6 家 + 2026-12-19 新增 6 家，各 81 季）。
-  v1 保留不动（历史数字与 README 引用不换源），v2 是新增的第三份数据。
+  v1 保留不动（历史数字与 README 引用不换源），v2 是新增的一份数据。
+- `fixtures/financial_edgar_v1.csv`：47 家（SEC EDGAR XBRL，3 个 SIC 行业，每家 ≥40 连续季；#75），
+  带 `--industry-map fixtures/financial_edgar_v1_meta.json` 跑，额外输出「规则 × 行业」的评估与命中。
 
 判定：
-- R1 每条启用规则在三份数据上都能评估（指标行非空），否则 FAIL；
+- R1 每条启用规则在每份数据上都能评估（指标行非空），否则 FAIL；
 - R2 两次运行的 `rules.skipped` 均为空，否则 FAIL；
 - R3 合成数据的注入红旗必须命中：`FIN-R001@WMT`、`FIN-R002@XOM`，否则 FAIL；
 - R4 用 `rules.evaluate_detailed` 在落盘指标上二次复算，命中集合必须与引擎逐条一致，否则 FAIL。
@@ -53,7 +55,10 @@ DATASETS = (
     ("av", "financial_av_v1.csv", "真实 6 家（Alpha Vantage，81 季）"),
     ("synthetic", "financial_us_v1.csv", "合成 6 家（40 季，注入两条红旗）"),
     ("av_v2", "financial_av_v2.csv", "真实 12 家（v1 6 家 + 2026-12-19 新增 6 家）"),
+    ("edgar", "financial_edgar_v1.csv", "EDGAR 47 家（3 个 SIC 行业，>=40 连续季）"),
 )
+# 带行业映射跑的数据集（EDGAR 才有 SIC）；其余数据集没有 industry 块，by_industry 为空。
+INDUSTRY_MAP = {"edgar": "financial_edgar_v1_meta.json"}
 
 QUESTION = "分析盈利能力、成长性与现金流质量，并检查财务红旗"
 
@@ -66,7 +71,9 @@ def _run(name: str, filename: str) -> dict:
     req = AnalysisRequest(request_id=f"rule_eval_{name}",
                           input_path=os.path.join(FIX, filename),
                           scene_id="financial", question=QUESTION,
-                          output_dir=outdir, mode="pipeline", planner="rule")
+                          output_dir=outdir, mode="pipeline", planner="rule",
+                          industry_map_path=(os.path.join(FIX, INDUSTRY_MAP[name])
+                                             if name in INDUSTRY_MAP else None))
     res = run_analysis(req, verbose=False)
     if res.status != "succeeded":
         raise RuntimeError(f"{name}: {res.status} {res.error}")
@@ -79,6 +86,7 @@ def _run(name: str, filename: str) -> dict:
         "skipped": (res.data.get("rules") or {}).get("skipped") or [],
         "evaluated": (res.data.get("rules") or {}).get("evaluated") or [],
         "disabled": (res.data.get("rules") or {}).get("disabled") or [],
+        "industry": res.data.get("industry"),
     }
 
 
@@ -93,6 +101,7 @@ def _side(rule: rules_mod.Rule, value: float) -> str:
 def _per_rule(rule: rules_mod.Rule, runs: list[dict]) -> dict:
     prefix = rule.metric.split("*", 1)[0]
     per: dict[str, dict] = {}
+    by_industry: dict[str, dict] = {}
     closest = None
     total_eval = total_hit = 0
     for run in runs:
@@ -105,6 +114,19 @@ def _per_rule(rule: rules_mod.Rule, runs: list[dict]) -> dict:
         per[run["name"]] = {"evaluated": len(rows), "hit": len(hits),
                             "entities": entities,
                             "hit_entities": sorted(hit_entities)}
+        # 按行业（SIC）分组：只有带 industry 块的数据集（EDGAR）才有
+        ind = run.get("industry")
+        if ind:
+            group_rows: dict[str, dict] = {}
+            for g in ind.get("groups") or []:
+                members = set(g.get("tickers") or [])
+                sub_rows = [r for r in rows if str(r.get("group") or "") in members]
+                sub_hits = sorted(e for e in hit_entities if e in members)
+                group_rows[g["sic"]] = {"sic_description": g.get("sic_description") or "",
+                                        "n_companies": g.get("n_companies"),
+                                        "evaluated": len(sub_rows), "hit": len(sub_hits),
+                                        "hit_entities": sub_hits}
+            by_industry[run["name"]] = group_rows
         total_eval += len(rows)
         total_hit += len(hits)
         # 最近观测只取**未命中**的行：命中行说明规则在工作，不是「零命中的原因」。
@@ -124,7 +146,7 @@ def _per_rule(rule: rules_mod.Rule, runs: list[dict]) -> dict:
             "threshold": rule.threshold, "unit": rule.unit,
             "evaluated": total_eval, "hit": total_hit,
             "hit_entities": sorted({e for d in per.values() for e in d["hit_entities"]}),
-            "by_dataset": per, "closest_miss": closest}
+            "by_dataset": per, "by_industry": by_industry, "closest_miss": closest}
 
 
 def _recompute(runs: list[dict]) -> tuple[bool, list[str]]:
@@ -178,7 +200,11 @@ def main() -> int:
         "datasets": [{"name": run["name"], "file": run["file"],
                       "entities": len({r.get("group") for r in run["rows"] if r.get("group")}),
                       "metric_rows": len(run["rows"]), "hits": len(run["hits"]),
-                      "skipped": run["skipped"]} for run in runs],
+                      "skipped": run["skipped"],
+                      "industries": [{"sic": g["sic"], "sic_description": g.get("sic_description"),
+                                      "n_companies": g.get("n_companies")}
+                                     for g in ((run.get("industry") or {}).get("groups") or [])]}
+                     for run in runs],
         "totals": {"rules_enabled": len(enabled), "rules_disabled": len(disabled),
                    "hits": hit_total, "hit_rules": len([r for r in per_rule if r["hit"]])},
         "rules": per_rule,
@@ -235,6 +261,27 @@ def _render_md(doc: dict) -> str:
         lines.append(f"| {r['rule_id']} {r['name']} | {r['severity']} | "
                      f"{_fmt_rule_value(r['threshold'], r['unit'])} | {r['evaluated']} | "
                      f"{r['hit']} | {who} | {near} |")
+    # 按行业（SIC）的评估与命中：只有带行业映射的数据集（EDGAR）有
+    ind_ds = [d for d in doc["datasets"] if d.get("industries")]
+    if ind_ds:
+        d = ind_ds[0]
+        sics = [g for g in d["industries"]]
+        lines += ["", f"### 按行业（{d['name']}，SIC）", "",
+                  "单元格为「命中 / 评估」；评估数为该行业里该规则有可比指标的公司数。"
+                  "小样本行业（n<20）的命中只作描述，不据此判定阈值好坏。", ""]
+        lines.append("| 规则 | " + " | ".join(
+            f"SIC {g['sic']} {g['sic_description']}（{g['n_companies']} 家）" for g in sics) + " |")
+        lines.append("|" + "|".join(["---"] * (len(sics) + 1)) + "|")
+        for r in doc["rules"]:
+            cells = []
+            for g in sics:
+                cell = ((r.get("by_industry") or {}).get(d["name"]) or {}).get(g["sic"])
+                if not cell:
+                    cells.append("—")
+                else:
+                    who = "、".join(cell["hit_entities"]) or "—"
+                    cells.append(f"{cell['hit']} / {cell['evaluated']}" + (f"（{who}）" if cell["hit"] else ""))
+            lines.append(f"| {r['rule_id']} {r['name']} | " + " | ".join(cells) + " |")
     if doc["zero_hit_rules"]:
         lines += ["", "零命中的规则：" + "、".join(doc["zero_hit_rules"]) +
                   "。逐条看「最近未命中的观测」：若距离很远，是数据里没有这种情形，"

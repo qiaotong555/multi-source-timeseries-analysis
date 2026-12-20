@@ -17,6 +17,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from .. import industry as industry_mod
 from ..models import (
     AnalysisPlan,
     CleanDataset,
@@ -283,8 +284,11 @@ class FinancialAdapter(ScenarioAdapter):
             # 别家公司的季末在本公司名下是整行空值。若在这条并集轴上按行号切「近 4 行 /
             # 往前 4 行」：窗口会混进空行、或用更早的季度补位——#73 实测 v1 里 AAPL
             # 的「上年同期」取到的是 2026-03-31，而不是 2025-09-30。所以先取出
-            # 本公司自己的申报季度（以收入非空为标志），所有窗口只在它上面取。
-            own = df[df["revenue"].notna()] if "revenue" in df else df
+            # 本公司自己的申报季度，所有窗口只在它上面取。
+            # #75：判据从「收入非空」放宽为「该行任一字段非空」。两者在现有四份夹具上
+            # 完全等价（0 行「收入缺、其他字段有值」），但后者不会把「已申报、只是收入
+            # 缺失」的季度整行踢出时间轴——那会让「近 4 季」悄悄变成「近 5 个申报季里的 4 个」。
+            own = df[df.notna().any(axis=1)]
             if len(own) < 5:
                 continue
 
@@ -503,6 +507,27 @@ class FinancialAdapter(ScenarioAdapter):
 
         for sym, mid, name, value, unit, method, formula in attr_pending:
             add(mid, name, symbols[sym], value, unit, method, formula, group=sym)
+        # ---- 行业分组：样本内同行中位数（#75）----
+        # 中位数只由上面的公司比率行汇总（industry.summarize 是纯函数，不重算公司比率）；
+        # 组内公司数 ≥20 且该比率有效值 ≥20 才产出指标行，未达标的拒绝原因落在 data.industry。
+        industry_map = p.get("industry_map")
+        if industry_map:
+            block = industry_mod.summarize(rows, industry_map)
+            first_row: dict[str, MetricRow] = {}
+            for r in rows:
+                if r.value is not None:
+                    first_row.setdefault(r.metric_id.split("@", 1)[0], r)
+            for g in block["groups"]:
+                for key in industry_mod.MEDIAN_RATIOS:
+                    med = (g.get("medians") or {}).get(key)
+                    if not med:
+                        continue
+                    ref = first_row.get(f"fin.{key}")
+                    add(med["metric_id"], f"{med['name']}·SIC {g['sic']} 同行中位数", "",
+                        med["value"], ref.unit if ref else None, "industry_median",
+                        f"median(fin.{key}) over {med['n']} companies with SIC {g['sic']} "
+                        f"(n>={block['min_group_size']})",
+                        window=med.get("window") or (ref.window if ref else "TTM"), group=None)
         return MetricTable(rows=rows, generated_by="mtsa.scenarios.financial.extra_metrics",
                            code_ref="src/mtsa/scenarios/financial.py::FinancialAdapter.extra_metrics")
 
@@ -596,9 +621,11 @@ class FinancialAdapter(ScenarioAdapter):
                         f"{fmt_pct(best.value)}，最低 {worst.group} {fmt_pct(worst.value)}。")
             else:
                 text = f"TTM 净利率 {fmt_pct(margins[0].value)}。"
+            caveat = "TTM 口径；净利率受一次性损益影响，未做非经常性项目剔除"
+            if ctx.plan.parameters.get("industry_map"):
+                caveat += "；这是跨行业混合中位数，同行业对比见「行业对比」"
             add("盈利能力", text, [r.metric_id for r in margins], ["art_fig_fin_margin"],
-                "src/mtsa/scenarios/financial.py::extra_metrics",
-                "TTM 口径；净利率受一次性损益影响，未做非经常性项目剔除")
+                "src/mtsa/scenarios/financial.py::extra_metrics", caveat)
 
         growth = rows("fin.revenue_yoy@")
         if growth:
@@ -701,6 +728,18 @@ class FinancialAdapter(ScenarioAdapter):
             for g in roe_delta:
                 if all(g in roe_eff[k] for k in labels):
                     per[g] = {k: roe_eff[k][g].value for k in labels}
+            # 净资产为负（权益乘数 ≤0）时 ROE 与三项效应没有经济含义：DELL 实测 ROE −1077%、
+            # 「杠杆效应 −637pp」，若参与「变化最大」选取会把最显眼的位置让给一个无意义的数。
+            # 它们仍留在指标表与归因表里，只是不参与主导项分布与极值选取。
+            em_rows = {r.group: r for r in ctx.extra.rows
+                       if r.metric_id.startswith("fin.equity_multiplier@") and r.value is not None}
+            bad_equity = [g for g in per
+                          if g not in em_rows or em_rows[g].value <= 0
+                          or em_rows[g].baseline is None or em_rows[g].baseline <= 0]
+            if bad_equity:
+                for g in bad_equity:
+                    per.pop(g, None)
+                    roe_delta.pop(g, None)
             if per:
                 def dominant(g):
                     return max(per[g], key=lambda k: abs(per[g][k]))
@@ -719,6 +758,10 @@ class FinancialAdapter(ScenarioAdapter):
                 else:
                     text = (f"ROE 同比变化 {roe_delta[top].value * 100:+.1f} 个百分点，"
                             f"其中{eff_text}；主导项为{labels[dominant(top)]}。")
+                if bad_equity:
+                    text += (f"另有 {len(bad_equity)} 家（{'、'.join(bad_equity[:6])}）"
+                             "期末或上年同期净资产为负、权益乘数非正，ROE 与归因无经济含义，"
+                             "未参与上述比较（数值仍见指标表与归因表）。")
                 add("归因", text,
                     [r.metric_id for r in roe_delta.values()]
                     + [roe_eff[k][g].metric_id for k in labels for g in per],
@@ -726,6 +769,41 @@ class FinancialAdapter(ScenarioAdapter):
                     "代数分解，不是因果；顺序固定为净利率→周转→杠杆，换顺序各项数值会变、"
                     "合计不变；净资产为负时杠杆效应无经济含义",
                     data_refs=[])
+
+        # 行业对比（#75）：只消费落盘的中位数指标（fin.industry_median.*）与同源汇总，
+        # 不在这里重算中位数。门槛写死在 industry.py：组 ≥20 家且有效值 ≥20。
+        industry_map = ctx.plan.parameters.get("industry_map")
+        if industry_map:
+            block = industry_mod.summarize(ctx.extra.rows, industry_map)
+            eligible = [g for g in block["groups"] if g["eligible"]]
+            refused = [g for g in block["groups"] if not g["eligible"]]
+            parts, med_ids = [], []
+            for g in eligible:
+                nm = (g.get("medians") or {}).get("net_margin")
+                if nm:
+                    parts.append(f"SIC {g['sic']} {g['sic_description']}（{g['n_companies']} 家）"
+                                 f"TTM 净利率中位数 {fmt_pct(nm['value'])}（n={nm['n']}）")
+                    med_ids.append(nm["metric_id"])
+            if parts:
+                text = "按 SIC 分组的样本内同行中位数：" + "；".join(parts) + "。"
+            else:
+                text = "按 SIC 分组后没有达标组，未计算样本内同行中位数。"
+            if refused:
+                text += ("低于 20 家门槛、不计算同行中位数："
+                         + "、".join(f"SIC {g['sic']}（{g['n_companies']} 家）" for g in refused) + "。")
+            ratio_names = block.get("ratio_names") or {}
+            thin = [f"SIC {g['sic']} {ratio_names.get(key, key)}（{(g.get('ratio_notes') or {}).get(key)}）"
+                    for g in eligible for key in industry_mod.MEDIAN_RATIOS
+                    if key in (g.get("ratio_notes") or {})]
+            if thin:
+                text += "达标组内有效样本不足 20 的比率不计算：" + "；".join(thin) + "。"
+            if block["unmapped_symbols"]:
+                text += (f"另有 {len(block['unmapped_symbols'])} 家公司未映射 SIC，"
+                         "未参与行业分组。")
+            add("行业对比", text, med_ids, [],
+                "src/mtsa/industry.py::summarize",
+                "样本内同行中位数：预选大公司子集，不是全行业分位；各公司取各自最新 TTM、"
+                "财季末不同；组内公司数 ≥20 且该比率有效值 ≥20 才计算")
 
         # 红旗 = 所有高优先级判据的命中，不再单独写死「应收」一条。
         high = [h for h in hits if h.severity == "high"]
@@ -743,13 +821,33 @@ class FinancialAdapter(ScenarioAdapter):
                 "判据是核查线索，不是造假认定；阈值未按行业校准",
                 data_refs=hit_refs(high))
 
-        # 每家公司的实际季度数：写死「40 期」在真实数据（81 期）上就是错的。
-        periods = 0
-        for col in ctx.plan.target_columns:
-            try:
-                periods = max(periods, int(ctx.clean.frame[col].notna().sum()))
-            except (KeyError, TypeError, ValueError):
-                continue
+        # 每家公司的实际季度数：写死「40 期」在真实数据（81 期）上就是错的；
+        # 多公司财历不同时各家的季度数还可以不同（EDGAR 实测 40–77），写单一最大值也是错的。
+        entities = list(ctx.plan.parameters.get("symbols") or [])
+        counts: list[int] = []
+        if entities:
+            for sym in entities:
+                n_sym = 0
+                for col in ctx.plan.target_columns:
+                    if str(col).endswith(f"@{sym}") and col in ctx.clean.frame:
+                        n_sym = max(n_sym, int(ctx.clean.frame[col].notna().sum()))
+                counts.append(n_sym)
+            counts = [c for c in counts if c > 0]
+        else:
+            for col in ctx.plan.target_columns:
+                try:
+                    counts.append(int(ctx.clean.frame[col].notna().sum()))
+                except (KeyError, TypeError, ValueError):
+                    continue
+        periods = max(counts) if counts else 0
+        if not counts:
+            periods_text = "季度数未知"
+        elif len(counts) == 1:
+            periods_text = f"{counts[0]} 个季度"
+        elif min(counts) == max(counts):
+            periods_text = f"每家公司 {counts[0]} 个季度（{len(counts)} 家）"
+        else:
+            periods_text = f"每家公司 {min(counts)}–{max(counts)} 个季度（{len(counts)} 家）"
         # 判据「未能评估」要单独说：它和「命中 0 条」在报告里长得一样，
         # 但含义相反——一个是查过没超线，一个是根本没查成。
         skipped = list(getattr(ctx, "rule_skipped", []) or [])
@@ -765,7 +863,7 @@ class FinancialAdapter(ScenarioAdapter):
                 support_reason=f"{len(skipped)} 条判据没有可用指标")
 
         add("数据口径",
-            f"本场景为季度频率（每家公司 {periods} 个季度）：频谱、季节分解、异常点与变化点"
+            f"本场景为季度频率（{periods_text}）：频谱、季节分解、异常点与变化点"
             "均已关闭——这个长度上这些方法给不出可用结果；"
             "利润表与现金流用 TTM，资产负债表用最近 4 季均值。",
             [], [], "src/mtsa/scenarios/financial.py::plan",

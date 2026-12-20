@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-11-04T13:02:18",
+  "generated_at": "2026-12-20T00:36:23",
   "source": "existing_results",
   "result_root": "artifacts\\t212_compare",
   "n_cases": 13,
   "summary": {
     "pipeline_total": 663,
-    "agent_total": 522,
-    "missing_total": 141,
-    "mean_missing_per_case": 10.8462,
+    "agent_total": 534,
+    "missing_total": 129,
+    "mean_missing_per_case": 9.9231,
     "extra_total": 0,
     "reasons": {
-      "tool_not_run": 141
+      "tool_not_run": 129
     },
-    "reason_total": 141,
+    "reason_total": 129,
     "unattributed": 0,
     "unattributed_rate": 0.0,
     "attribution_complete": true
@@ -50,9 +50,9 @@
     },
     "异常检测": {
       "pipeline": 39,
-      "agent": 18,
-      "missing": 21,
-      "tool_not_run": 21,
+      "agent": 24,
+      "missing": 15,
+      "tool_not_run": 15,
       "no_detection": 0,
       "plan_or_parameter_diff": 0,
       "unattributed": 0,
@@ -70,9 +70,9 @@
     },
     "极端值": {
       "pipeline": 39,
-      "agent": 18,
-      "missing": 21,
-      "tool_not_run": 21,
+      "agent": 24,
+      "missing": 15,
+      "tool_not_run": 15,
       "no_detection": 0,
       "plan_or_parameter_diff": 0,
       "unattributed": 0,
@@ -221,12 +221,13 @@
     {
       "case": "wx_change",
       "pipeline_total": 51,
-      "agent_total": 35,
-      "missing": 16,
+      "agent_total": 41,
+      "missing": 10,
       "extra": 0,
       "unattributed": 0,
       "executed_tools": [
         "compute_metrics",
+        "detect_anomalies",
         "detect_change_points"
       ],
       "categories": [
@@ -263,12 +264,12 @@
         {
           "category": "异常检测",
           "pipeline": 3,
-          "agent": 0,
-          "missing": 3,
+          "agent": 3,
+          "missing": 0,
           "extra": 0,
           "tool": "detect_anomalies",
-          "reason": "tool_not_run",
-          "detail": "agent 未执行 detect_anomalies"
+          "reason": "",
+          "detail": ""
         },
         {
           "category": "数据口径",
@@ -283,12 +284,12 @@
         {
           "category": "极端值",
           "pipeline": 3,
-          "agent": 0,
-          "missing": 3,
+          "agent": 3,
+          "missing": 0,
           "extra": 0,
           "tool": "detect_anomalies",
-          "reason": "tool_not_run",
-          "detail": "agent 未执行 detect_anomalies"
+          "reason": "",
+          "detail": ""
         },
         {
           "category": "滞后关系",
@@ -755,12 +756,13 @@
     {
       "case": "wx_normal",
       "pipeline_total": 51,
-      "agent_total": 34,
-      "missing": 17,
+      "agent_total": 40,
+      "missing": 11,
       "extra": 0,
       "unattributed": 0,
       "executed_tools": [
         "compute_metrics",
+        "detect_anomalies",
         "run_stat_tests"
       ],
       "categories": [
@@ -797,12 +799,12 @@
         {
           "category": "异常检测",
           "pipeline": 3,
-          "agent": 0,
-          "missing": 3,
+          "agent": 3,
+          "missing": 0,
           "extra": 0,
           "tool": "detect_anomalies",
-          "reason": "tool_not_run",
-          "detail": "agent 未执行 detect_anomalies"
+          "reason": "",
+          "detail": ""
         },
         {
           "category": "数据口径",
@@ -817,12 +819,12 @@
         {
           "category": "极端值",
           "pipeline": 3,
-          "agent": 0,
-          "missing": 3,
+          "agent": 3,
+          "missing": 0,
           "extra": 0,
           "tool": "detect_anomalies",
-          "reason": "tool_not_run",
-          "detail": "agent 未执行 detect_anomalies"
+          "reason": "",
+          "detail": ""
         },
         {
           "category": "滞后关系",

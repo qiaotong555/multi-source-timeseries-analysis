@@ -75,3 +75,42 @@ def test_render_md_mentions_zero_hit_and_disabled():
     assert "零命中的规则：FIN-R003" in md
     assert "FIN-X001" in md
     assert "x/A 2.0%" in md
+
+
+def test_by_industry_breakdown_for_edgar_and_report_section():
+    """EDGAR 数据集按 SIC 分组统计「命中 / 评估」，报告有对应小节（#75）。"""
+    rule = rules.get("FIN-R003")          # 净利率 < 0
+    run = {
+        "name": "edgar",
+        "rows": [
+            {"metric_id": "fin.net_margin@A", "value": -0.05, "group": "A"},
+            {"metric_id": "fin.net_margin@B", "value": 0.20, "group": "B"},
+            {"metric_id": "fin.net_margin@C", "value": 0.30, "group": "C"},
+            {"metric_id": "fin.net_margin@D", "value": None, "group": "D"},
+            {"metric_id": "fin.industry_median.net_margin@3674", "value": 0.1, "group": None},
+        ],
+        "hits": [{"rule_id": "FIN-R003", "entity": "A"}],
+        "industry": {"groups": [
+            {"sic": "3674", "sic_description": "Semis", "n_companies": 2, "tickers": ["A", "B"]},
+            {"sic": "7372", "sic_description": "Software", "n_companies": 2, "tickers": ["C", "D"]},
+        ]},
+    }
+    out = rule_eval._per_rule(rule, [run])
+    assert out["by_industry"]["edgar"]["3674"] == {
+        "sic_description": "Semis", "n_companies": 2, "evaluated": 2, "hit": 1, "hit_entities": ["A"]}
+    assert out["by_industry"]["edgar"]["7372"]["evaluated"] == 1      # D 的值为 null，不算可评估
+    assert out["by_industry"]["edgar"]["7372"]["hit"] == 0
+    # 行业中位数指标行不匹配规则模式（fin.net_margin@*），不会被算进评估次数
+    assert out["evaluated"] == 3
+
+    doc = {"generated_at": "2026-12-19T00:00:00", "registry_version": "1.0",
+           "datasets": [{"name": "edgar", "file": "financial_edgar_v1.csv", "entities": 4,
+                         "metric_rows": 5, "hits": 1, "skipped": [],
+                         "industries": [{"sic": "3674", "sic_description": "Semis", "n_companies": 2},
+                                        {"sic": "7372", "sic_description": "Software", "n_companies": 2}]}],
+           "rules": [out], "zero_hit_rules": [], "disabled": [],
+           "checks": {"R1": True}, "passed": True}
+    md = rule_eval._render_md(doc)
+    assert "### 按行业（edgar，SIC）" in md
+    assert "| SIC 3674 Semis（2 家） | SIC 7372 Software（2 家） |" in md
+    assert "| 1 / 2（A） | 0 / 1 |" in md

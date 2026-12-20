@@ -59,6 +59,7 @@ from . import needs as needs_mod
 from . import review as review_mod
 from . import rules as rules_mod
 from . import viz as viz_mod
+from . import industry as industry_mod
 from .planner import TOOL_SPECS, build_planner
 
 # 规模上限。实测（10 列、含全部统计检验）：1e5 行 37 s、2e5 行 124 s、5e5 行 736 s，
@@ -558,6 +559,21 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             summary={"applied": request.param_overrides},
         ))
 
+    # ---- 4b′. 行业映射（财务场景可选，#75）----
+    # 给了才生效：读文件 → 严格校验 → 挂到计划参数（随 result.json 落盘，重放可直接复现）。
+    # 重放使用记录里的计划快照，不重新读文件。
+    if request.industry_map_path and replay_source is None:
+        if plan.scene_id != "financial":
+            return fail(ERR_INTERNAL_ERROR,
+                        f"--industry-map 只适用于 financial 场景（当前 {plan.scene_id}）",
+                        reason="industry_map_scene_unsupported", scene=plan.scene_id)
+        try:
+            plan.parameters["industry_map"] = industry_mod.load_industry_map(
+                request.industry_map_path)
+        except industry_mod.IndustryMapError as exc:
+            return fail(ERR_INTERNAL_ERROR, f"行业映射不可用：{exc}",
+                        reason="industry_map_invalid", path=request.industry_map_path)
+
     timer.run("plan", lambda: {"scene": plan.scene_id, "confidence": plan.scene_confidence,
                                 "analyses": len(plan.analyses),
                                 "overrides": len(request.param_overrides),
@@ -876,6 +892,17 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     # 判据在结论之前跑：结论要引用命中的规则编号，报告要列同一批命中。
     scene_rules = rules_mod.rules_for(plan.scene_id)
     rule_hits, rule_skipped = rules_mod.evaluate_detailed(plan.scene_id, extra.rows)
+    # 行业分组（#75）：财务场景且给了行业映射时，从已落盘的公司比率行汇总同行中位数。
+    # 与 extra_metrics 里的中位数指标行同一函数、同一份行 → data.industry 与指标表不会各说各话。
+    industry_block = None
+    if plan.scene_id == "financial" and (plan.parameters or {}).get("industry_map"):
+        industry_block = industry_mod.summarize(extra.rows, plan.parameters["industry_map"])
+        if industry_block["unmapped_symbols"]:
+            warnings.append(
+                "行业映射缺少 %d 家公司：%s；这些公司不参与行业分组与同行中位数"
+                % (len(industry_block["unmapped_symbols"]),
+                   "、".join(industry_block["unmapped_symbols"][:8])
+                   + ("…" if len(industry_block["unmapped_symbols"]) > 8 else "")))
     ctx = ScenarioContext(clean, plan, mtab, spectra, tests, anomalies, change_points, extra, qrep,
                           executed_tools=executed_tools, extremes=extremes,
                           forecast=forecast_res, conclusion_anomalies=conclusion_anomalies,
@@ -944,6 +971,10 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     # 数据说明：给了才写，没给时 datasets[0] 的字段集合与改动前完全一致。
     if request.dataset_note:
         dataset_info["dataset_note"] = request.dataset_note
+    # 行业分组（#75）：给了映射才有这两个键；不给时报告与数据集字段集不变。
+    if industry_block is not None:
+        dataset_info["industry"] = industry_block
+        dataset_info["industry_map_path"] = request.industry_map_path
     # 只在开启预测时才写这两个键：关闭时 datasets[0] 的字段集合保持不变（F5）
     if forecast_res is not None:
         dataset_info["forecast"] = True
@@ -1031,6 +1062,8 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         "change_points": [c.model_dump(mode="json") for c in change_points],
         "extremes": extremes,
         "lookahead": leak,
+        # 行业分组（#75）：只在财务场景且给了行业映射时出现，其余场景不新增键。
+        **({"industry": industry_block} if industry_block is not None else {}),
         # 股票场景把泄漏判据一起落盘：结论里写「低于 0.80」，这个 0.80 必须有出处。
         # 只在 stock 场景出现，避免给天气结果平白加一个从未用到的键。
         **({"lookahead_threshold": stock_scene.LOOKAHEAD_CORR_THRESHOLD}

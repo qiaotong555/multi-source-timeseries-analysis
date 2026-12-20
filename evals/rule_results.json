@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T23:32:27",
+  "generated_at": "2026-12-20T00:51:22",
   "registry_version": "1.0",
   "datasets": [
     {
@@ -8,7 +8,8 @@
       "entities": 6,
       "metric_rows": 162,
       "hits": 4,
-      "skipped": []
+      "skipped": [],
+      "industries": []
     },
     {
       "name": "synthetic",
@@ -16,7 +17,8 @@
       "entities": 6,
       "metric_rows": 162,
       "hits": 4,
-      "skipped": []
+      "skipped": [],
+      "industries": []
     },
     {
       "name": "av_v2",
@@ -24,14 +26,40 @@
       "entities": 12,
       "metric_rows": 324,
       "hits": 9,
-      "skipped": []
+      "skipped": [],
+      "industries": []
+    },
+    {
+      "name": "edgar",
+      "file": "financial_edgar_v1.csv",
+      "entities": 47,
+      "metric_rows": 1288,
+      "hits": 31,
+      "skipped": [],
+      "industries": [
+        {
+          "sic": "3571",
+          "sic_description": "Electronic Computers",
+          "n_companies": 3
+        },
+        {
+          "sic": "3674",
+          "sic_description": "Semiconductors & Related Devices",
+          "n_companies": 23
+        },
+        {
+          "sic": "7372",
+          "sic_description": "Services-Prepackaged Software",
+          "n_companies": 21
+        }
+      ]
     }
   ],
   "totals": {
     "rules_enabled": 8,
     "rules_disabled": 4,
-    "hits": 17,
-    "hit_rules": 7
+    "hits": 48,
+    "hit_rules": 8
   },
   "rules": [
     {
@@ -44,9 +72,16 @@
       "op": "gt",
       "threshold": 0.2,
       "unit": "pct",
-      "evaluated": 23,
-      "hit": 1,
+      "evaluated": 69,
+      "hit": 8,
       "hit_entities": [
+        "APPF",
+        "AVGO",
+        "CDNS",
+        "DELL",
+        "INTC",
+        "MPWR",
+        "SMCI",
         "WMT"
       ],
       "by_dataset": {
@@ -95,14 +130,110 @@
             "XOM"
           ],
           "hit_entities": []
+        },
+        "edgar": {
+          "evaluated": 46,
+          "hit": 7,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "APPF",
+            "AVGO",
+            "CDNS",
+            "DELL",
+            "INTC",
+            "MPWR",
+            "SMCI"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 2,
+            "hit_entities": [
+              "DELL",
+              "SMCI"
+            ]
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 3,
+            "hit_entities": [
+              "AVGO",
+              "INTC",
+              "MPWR"
+            ]
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 20,
+            "hit": 2,
+            "hit_entities": [
+              "APPF",
+              "CDNS"
+            ]
+          }
         }
       },
       "closest_miss": {
-        "dataset": "av",
-        "entity": "NVDA",
-        "value": 0.1651336459397139,
+        "dataset": "edgar",
+        "entity": "PAYC",
+        "value": 0.18558431422560395,
         "threshold": 0.2,
-        "distance": 0.0348663540602861,
+        "distance": 0.014415685774396059,
         "side": "低于阈值"
       }
     },
@@ -116,11 +247,16 @@
       "op": "lt",
       "threshold": 0.8,
       "unit": "ratio",
-      "evaluated": 24,
-      "hit": 4,
+      "evaluated": 71,
+      "hit": 10,
       "hit_entities": [
+        "AMBA",
         "HON",
+        "INTC",
+        "KLIC",
         "NVDA",
+        "SMCI",
+        "UCTT",
         "XOM"
       ],
       "by_dataset": {
@@ -175,14 +311,108 @@
             "HON",
             "NVDA"
           ]
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 6,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "AMBA",
+            "INTC",
+            "KLIC",
+            "NVDA",
+            "SMCI",
+            "UCTT"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 1,
+            "hit_entities": [
+              "SMCI"
+            ]
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 5,
+            "hit_entities": [
+              "AMBA",
+              "INTC",
+              "KLIC",
+              "NVDA",
+              "UCTT"
+            ]
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 0,
+            "hit_entities": []
+          }
         }
       },
       "closest_miss": {
-        "dataset": "synthetic",
-        "entity": "NVDA",
-        "value": 1.010594441695922,
+        "dataset": "edgar",
+        "entity": "AMAT",
+        "value": 0.8790642347343378,
         "threshold": 0.8,
-        "distance": 0.210594441695922,
+        "distance": 0.07906423473433777,
         "side": "高于阈值"
       }
     },
@@ -196,9 +426,12 @@
       "op": "lt",
       "threshold": 0.0,
       "unit": "pct",
-      "evaluated": 24,
-      "hit": 0,
-      "hit_entities": [],
+      "evaluated": 71,
+      "hit": 2,
+      "hit_entities": [
+        "AMBA",
+        "INTC"
+      ],
       "by_dataset": {
         "av": {
           "evaluated": 6,
@@ -244,14 +477,99 @@
             "XOM"
           ],
           "hit_entities": []
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 2,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "AMBA",
+            "INTC"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 2,
+            "hit_entities": [
+              "AMBA",
+              "INTC"
+            ]
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 0,
+            "hit_entities": []
+          }
         }
       },
       "closest_miss": {
-        "dataset": "synthetic",
-        "entity": "WMT",
-        "value": 0.02582830712210116,
+        "dataset": "edgar",
+        "entity": "UCTT",
+        "value": 0.010882461236345784,
         "threshold": 0.0,
-        "distance": 0.02582830712210116,
+        "distance": 0.010882461236345784,
         "side": "高于阈值"
       }
     },
@@ -265,11 +583,15 @@
       "op": "gt",
       "threshold": 0.8,
       "unit": "pct",
-      "evaluated": 24,
-      "hit": 2,
+      "evaluated": 71,
+      "hit": 6,
       "hit_entities": [
+        "BLKB",
+        "BOX",
+        "DELL",
         "HD",
-        "LOW"
+        "LOW",
+        "PAYC"
       ],
       "by_dataset": {
         "av": {
@@ -319,6 +641,96 @@
             "HD",
             "LOW"
           ]
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 4,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "BLKB",
+            "BOX",
+            "DELL",
+            "PAYC"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 1,
+            "hit_entities": [
+              "DELL"
+            ]
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 3,
+            "hit_entities": [
+              "BLKB",
+              "BOX",
+              "PAYC"
+            ]
+          }
         }
       },
       "closest_miss": {
@@ -340,10 +752,16 @@
       "op": "lt",
       "threshold": 1.0,
       "unit": "ratio",
-      "evaluated": 24,
-      "hit": 4,
+      "evaluated": 71,
+      "hit": 10,
       "hit_entities": [
+        "ADBE",
+        "ADSK",
+        "BLKB",
+        "CRM",
         "HON",
+        "NOW",
+        "ORCL",
         "WMT"
       ],
       "by_dataset": {
@@ -398,6 +816,99 @@
             "HON",
             "WMT"
           ]
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 6,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "ADBE",
+            "ADSK",
+            "BLKB",
+            "CRM",
+            "NOW",
+            "ORCL"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 6,
+            "hit_entities": [
+              "ADBE",
+              "ADSK",
+              "BLKB",
+              "CRM",
+              "NOW",
+              "ORCL"
+            ]
+          }
         }
       },
       "closest_miss": {
@@ -419,10 +930,11 @@
       "op": "gt",
       "threshold": 0.1,
       "unit": "pct",
-      "evaluated": 24,
-      "hit": 3,
+      "evaluated": 71,
+      "hit": 5,
       "hit_entities": [
         "NVDA",
+        "SMCI",
         "XOM"
       ],
       "by_dataset": {
@@ -476,14 +988,100 @@
           "hit_entities": [
             "NVDA"
           ]
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 2,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": [
+            "NVDA",
+            "SMCI"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 1,
+            "hit_entities": [
+              "SMCI"
+            ]
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 1,
+            "hit_entities": [
+              "NVDA"
+            ]
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 0,
+            "hit_entities": []
+          }
         }
       },
       "closest_miss": {
-        "dataset": "av_v2",
-        "entity": "HON",
-        "value": 0.0732807984347233,
+        "dataset": "edgar",
+        "entity": "KLIC",
+        "value": 0.0874230181904854,
         "threshold": 0.1,
-        "distance": 0.026719201565276712,
+        "distance": 0.012576981809514609,
         "side": "低于阈值"
       }
     },
@@ -497,7 +1095,7 @@
       "op": "lt",
       "threshold": -0.1,
       "unit": "pct",
-      "evaluated": 24,
+      "evaluated": 71,
       "hit": 1,
       "hit_entities": [
         "HON"
@@ -549,14 +1147,93 @@
           "hit_entities": [
             "HON"
           ]
+        },
+        "edgar": {
+          "evaluated": 47,
+          "hit": 0,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "hit_entities": []
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 21,
+            "hit": 0,
+            "hit_entities": []
+          }
         }
       },
       "closest_miss": {
-        "dataset": "synthetic",
-        "entity": "XOM",
-        "value": 0.011025578203098574,
+        "dataset": "edgar",
+        "entity": "SWKS",
+        "value": -0.03114830311483019,
         "threshold": -0.1,
-        "distance": 0.11102557820309858,
+        "distance": 0.06885169688516982,
         "side": "高于阈值"
       }
     },
@@ -570,10 +1247,13 @@
       "op": "gt",
       "threshold": 0.15,
       "unit": "pct",
-      "evaluated": 24,
-      "hit": 2,
+      "evaluated": 70,
+      "hit": 6,
       "hit_entities": [
-        "MSFT"
+        "INTC",
+        "MSFT",
+        "MU",
+        "ORCL"
       ],
       "by_dataset": {
         "av": {
@@ -624,21 +1304,108 @@
           "hit_entities": [
             "MSFT"
           ]
+        },
+        "edgar": {
+          "evaluated": 46,
+          "hit": 4,
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT"
+          ],
+          "hit_entities": [
+            "INTC",
+            "MSFT",
+            "MU",
+            "ORCL"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "sic_description": "Electronic Computers",
+            "n_companies": 3,
+            "evaluated": 3,
+            "hit": 0,
+            "hit_entities": []
+          },
+          "3674": {
+            "sic_description": "Semiconductors & Related Devices",
+            "n_companies": 23,
+            "evaluated": 23,
+            "hit": 2,
+            "hit_entities": [
+              "INTC",
+              "MU"
+            ]
+          },
+          "7372": {
+            "sic_description": "Services-Prepackaged Software",
+            "n_companies": 21,
+            "evaluated": 20,
+            "hit": 2,
+            "hit_entities": [
+              "MSFT",
+              "ORCL"
+            ]
+          }
         }
       },
       "closest_miss": {
-        "dataset": "av",
-        "entity": "XOM",
-        "value": 0.07115590677739084,
+        "dataset": "edgar",
+        "entity": "TXN",
+        "value": 0.1241452374073004,
         "threshold": 0.15,
-        "distance": 0.07884409322260916,
+        "distance": 0.0258547625926996,
         "side": "低于阈值"
       }
     }
   ],
-  "zero_hit_rules": [
-    "FIN-R003"
-  ],
+  "zero_hit_rules": [],
   "disabled": [
     {
       "rule_id": "FIN-X001",

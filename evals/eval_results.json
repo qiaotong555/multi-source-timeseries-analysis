@@ -1128,7 +1128,7 @@
   "1e5行峰值内存": 849.1,
   "_llm_eval": {
     "available": true,
-    "generated_at": "2026-12-19T22:33:48",
+    "generated_at": "2026-12-20T00:42:17",
     "model": "deepseek-chat",
     "base_url": "https://api.deepseek.com/v1",
     "planner_version": "v1",
@@ -1140,7 +1140,7 @@
       "valid_rate": 1.0,
       "fallback_rate": 0.0,
       "mean_tool_recall": 1.0,
-      "plan_consistency": 0.7812,
+      "plan_consistency": 1.0,
       "consistency_samples": 32,
       "checks": {
         "合法率>=0.9": true,
@@ -1214,15 +1214,15 @@
         "question": "分析股价的趋势与波动特征",
         "selected": [
           "trend",
-          "stationarity",
-          "autocorr",
-          "extreme"
+          "extreme",
+          "changepoint",
+          "anomaly"
         ],
         "valid": true,
         "source": "llm",
         "tool_recall": 1.0,
         "missing": [],
-        "consistent": false
+        "consistent": true
       },
       {
         "id": "st_anomaly",
@@ -1275,8 +1275,8 @@
         "selected": [
           "anomaly",
           "changepoint",
-          "trend",
-          "extreme"
+          "extreme",
+          "trend"
         ],
         "valid": true,
         "source": "llm",
@@ -1293,7 +1293,7 @@
     "available": true,
     "judged": true,
     "source": "real",
-    "generated_at": "2026-12-19T22:41:22",
+    "generated_at": "2026-12-20T00:41:43",
     "model": "deepseek-chat",
     "planner": "rule",
     "summary": {
@@ -1303,16 +1303,16 @@
       "n_runs": 13,
       "n_succeeded": 13,
       "success_rate": 1.0,
-      "avg_steps": 2.6923,
+      "avg_steps": 2.7692,
       "median_steps": 3,
       "max_steps_observed": 5,
       "terminate_distribution": {
-        "budget_exhausted": 9,
-        "model_finished": 4
+        "budget_exhausted": 8,
+        "model_finished": 5
       },
-      "mean_tool_coverage": 0.5385,
-      "mean_analysis_coverage": 0.6731,
-      "mean_rule_plan_coverage": 0.6731,
+      "mean_tool_coverage": 0.5538,
+      "mean_analysis_coverage": 0.6987,
+      "mean_rule_plan_coverage": 0.6987,
       "min_rule_plan_coverage": 0.5,
       "mean_need_coverage": 1.0,
       "all_needs_covered_rate": 1.0,
@@ -1321,15 +1321,15 @@
       "replay_pool_size": 13,
       "guard_violations_total": 0,
       "guard_violations_per_run": 0.0,
-      "rejects_total": 9,
+      "rejects_total": 8,
       "mean_tool_failure_rate": 0.0,
-      "mean_elapsed_ms": 9772.1,
-      "p90_elapsed_ms": 18646.0,
+      "mean_elapsed_ms": 7391.7,
+      "p90_elapsed_ms": 11344.0,
       "tokens_available_runs": 13,
-      "tokens_total": 52885,
-      "tokens_avg_per_run": 4068.1,
-      "tokens_prompt_total": 50652,
-      "tokens_completion_total": 2233,
+      "tokens_total": 54063,
+      "tokens_avg_per_run": 4158.7,
+      "tokens_prompt_total": 51727,
+      "tokens_completion_total": 2336,
       "checks": {
         "成功率>=0.9": true,
         "需求覆盖率>=0.8": true,
@@ -1353,37 +1353,37 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4091,
+        "elapsed_ms": 4132,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1281,
+          "max_call_tokens": 1271,
           "prompt_tokens": 3182,
-          "completion_tokens": 141,
-          "total_tokens": 3323,
-          "cached_tokens": 1024
+          "completion_tokens": 128,
+          "total_tokens": 3310,
+          "cached_tokens": 2048
         }
       },
       {
         "case": "wx_anomaly",
         "status": "succeeded",
-        "steps": 3,
+        "steps": 4,
         "terminate_reason": "model_finished",
-        "tool_coverage": 0.6,
-        "analysis_coverage": 0.5833,
-        "rule_plan_coverage": 0.5833,
+        "tool_coverage": 0.8,
+        "analysis_coverage": 0.9167,
+        "rule_plan_coverage": 0.9167,
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4703,
+        "elapsed_ms": 11172,
         "replay_ok": true,
         "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1198,
-          "prompt_tokens": 4311,
-          "completion_tokens": 173,
-          "total_tokens": 4484,
-          "cached_tokens": 1920
+          "calls": 5,
+          "max_call_tokens": 1249,
+          "prompt_tokens": 5386,
+          "completion_tokens": 250,
+          "total_tokens": 5636,
+          "cached_tokens": 3840
         }
       },
       {
@@ -1397,15 +1397,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 11873,
+        "elapsed_ms": 10617,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1086,
+          "max_call_tokens": 1092,
           "prompt_tokens": 3005,
-          "completion_tokens": 118,
-          "total_tokens": 3123,
-          "cached_tokens": 1408
+          "completion_tokens": 140,
+          "total_tokens": 3145,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1419,15 +1419,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 14136,
+        "elapsed_ms": 12633,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
           "max_call_tokens": 1179,
           "prompt_tokens": 4191,
-          "completion_tokens": 186,
-          "total_tokens": 4377,
-          "cached_tokens": 1920
+          "completion_tokens": 193,
+          "total_tokens": 4384,
+          "cached_tokens": 2816
         }
       },
       {
@@ -1441,37 +1441,37 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 18646,
+        "elapsed_ms": 10045,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1297,
+          "max_call_tokens": 1300,
           "prompt_tokens": 4369,
-          "completion_tokens": 200,
-          "total_tokens": 4569,
-          "cached_tokens": 1920
+          "completion_tokens": 216,
+          "total_tokens": 4585,
+          "cached_tokens": 2944
         }
       },
       {
         "case": "wx_change",
         "status": "succeeded",
         "steps": 3,
-        "terminate_reason": "budget_exhausted",
+        "terminate_reason": "model_finished",
         "tool_coverage": 0.6,
         "analysis_coverage": 0.5833,
         "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 5925,
+        "elapsed_ms": 3612,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1226,
+          "max_call_tokens": 1231,
           "prompt_tokens": 4271,
-          "completion_tokens": 188,
-          "total_tokens": 4459,
-          "cached_tokens": 1920
+          "completion_tokens": 202,
+          "total_tokens": 4473,
+          "cached_tokens": 2816
         }
       },
       {
@@ -1485,15 +1485,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4054,
+        "elapsed_ms": 3119,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1159,
+          "max_call_tokens": 1153,
           "prompt_tokens": 3060,
-          "completion_tokens": 141,
-          "total_tokens": 3201,
-          "cached_tokens": 1408
+          "completion_tokens": 137,
+          "total_tokens": 3197,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1507,15 +1507,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 13260,
+        "elapsed_ms": 10115,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
-          "max_call_tokens": 1118,
+          "max_call_tokens": 1108,
           "prompt_tokens": 4048,
-          "completion_tokens": 214,
-          "total_tokens": 4262,
-          "cached_tokens": 1920
+          "completion_tokens": 205,
+          "total_tokens": 4253,
+          "cached_tokens": 2816
         }
       },
       {
@@ -1529,15 +1529,15 @@
         "need_coverage": null,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 5711,
+        "elapsed_ms": 3340,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1170,
+          "max_call_tokens": 1155,
           "prompt_tokens": 3069,
-          "completion_tokens": 159,
-          "total_tokens": 3228,
-          "cached_tokens": 1408
+          "completion_tokens": 149,
+          "total_tokens": 3218,
+          "cached_tokens": 2048
         }
       },
       {
@@ -1551,15 +1551,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 15789,
+        "elapsed_ms": 11344,
         "replay_ok": true,
         "tokens": {
           "calls": 6,
           "max_call_tokens": 1331,
           "prompt_tokens": 6782,
-          "completion_tokens": 260,
-          "total_tokens": 7042,
-          "cached_tokens": 2944
+          "completion_tokens": 257,
+          "total_tokens": 7039,
+          "cached_tokens": 4608
         }
       },
       {
@@ -1573,15 +1573,15 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 5180,
+        "elapsed_ms": 3920,
         "replay_ok": true,
         "tokens": {
           "calls": 4,
           "max_call_tokens": 1244,
           "prompt_tokens": 4290,
-          "completion_tokens": 179,
-          "total_tokens": 4469,
-          "cached_tokens": 1920
+          "completion_tokens": 175,
+          "total_tokens": 4465,
+          "cached_tokens": 3072
         }
       },
       {
@@ -1595,7 +1595,7 @@
         "need_coverage": 1.0,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 19121,
+        "elapsed_ms": 8999,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
@@ -1603,7 +1603,7 @@
           "prompt_tokens": 3011,
           "completion_tokens": 133,
           "total_tokens": 3144,
-          "cached_tokens": 1408
+          "cached_tokens": 2048
         }
       },
       {
@@ -1617,30 +1617,30 @@
         "need_coverage": null,
         "tool_failure_rate": 0.0,
         "guard_violations": 0,
-        "elapsed_ms": 4548,
+        "elapsed_ms": 3044,
         "replay_ok": true,
         "tokens": {
           "calls": 3,
-          "max_call_tokens": 1161,
+          "max_call_tokens": 1165,
           "prompt_tokens": 3063,
-          "completion_tokens": 141,
-          "total_tokens": 3204,
-          "cached_tokens": 1408
+          "completion_tokens": 151,
+          "total_tokens": 3214,
+          "cached_tokens": 2432
         }
       }
     ]
   },
   "Agent成功率": 1.0,
   "Agent需求覆盖率": 1.0,
-  "Agent规则计划覆盖率": 0.6731,
+  "Agent规则计划覆盖率": 0.6987,
   "Agent可重放率": 1.0,
   "Agent工具失败率": 0.0,
-  "Agent平均步数": 2.6923,
+  "Agent平均步数": 2.7692,
   "Agent越界拒绝总数": 0,
   "_conclusion_eval": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_eval_results.json",
-    "generated_at": "2026-12-19T23:13:43",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_eval_results.json",
+    "generated_at": "2026-12-20T00:36:23",
     "result_root": "artifacts\\t212_compare",
     "source": "existing_results",
     "pipeline": {
@@ -1934,18 +1934,18 @@
   },
   "_conclusion_diff": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_diff_results.json",
-    "generated_at": "2026-11-04T13:02:18",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_diff_results.json",
+    "generated_at": "2026-12-20T00:36:23",
     "summary": {
       "pipeline_total": 663,
-      "agent_total": 522,
-      "missing_total": 141,
-      "mean_missing_per_case": 10.8462,
+      "agent_total": 534,
+      "missing_total": 129,
+      "mean_missing_per_case": 9.9231,
       "extra_total": 0,
       "reasons": {
-        "tool_not_run": 141
+        "tool_not_run": 129
       },
-      "reason_total": 141,
+      "reason_total": 129,
       "unattributed": 0,
       "unattributed_rate": 0.0,
       "attribution_complete": true
@@ -1983,9 +1983,9 @@
       },
       "异常检测": {
         "pipeline": 39,
-        "agent": 18,
-        "missing": 21,
-        "tool_not_run": 21,
+        "agent": 24,
+        "missing": 15,
+        "tool_not_run": 15,
         "no_detection": 0,
         "plan_or_parameter_diff": 0,
         "unattributed": 0,
@@ -2003,9 +2003,9 @@
       },
       "极端值": {
         "pipeline": 39,
-        "agent": 18,
-        "missing": 21,
-        "tool_not_run": 21,
+        "agent": 24,
+        "missing": 15,
+        "tool_not_run": 15,
         "no_detection": 0,
         "plan_or_parameter_diff": 0,
         "unattributed": 0,
@@ -2051,7 +2051,7 @@
   },
   "_short_repro": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\short_repro_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\short_repro_results.json",
     "generated_at": "2026-10-23T22:57:14",
     "identical": true,
     "diffs": [],
@@ -2064,7 +2064,7 @@
     "available": true,
     "judged": true,
     "source": "real",
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\agent_eval_short_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\agent_eval_short_results.json",
     "generated_at": "2026-10-23T22:59:50",
     "input_path": "fixtures\\weather_short_v1.csv",
     "model": "deepseek-chat",
@@ -2116,7 +2116,7 @@
   },
   "_short_conclusion": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_eval_short_agent_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_eval_short_agent_results.json",
     "generated_at": "2026-10-23T23:02:30",
     "result_root": "artifacts\\c_short_agent_eval",
     "source": "existing_results",
@@ -2345,7 +2345,7 @@
   "结论级趋势正确率(agent)": 0.5,
   "结论级季节正确率(agent)": 1.0,
   "结论级结论需求覆盖率(agent)": 1.0,
-  "结论差异总数": 141,
+  "结论差异总数": 129,
   "结论差异无法归因率": 0.0,
   "结论差异归因完整": true,
   "短数据复现一致": 1.0,

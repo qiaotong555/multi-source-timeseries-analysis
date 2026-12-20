@@ -51,8 +51,10 @@
 原始 JSON 不入库的理由：18 个文件共 2.8 MB，且重新抓取的内容可能随申报更新而变化；
 入库的是导入后的 CSV（56 KB），字段、单位与行数固定，便于对照报告复算。
 
-SEC EDGAR 的 `data.sec.gov` 对本机出口 IP 返回 403（"Undeclared Automated Tool"），
-因此走 Alpha Vantage 聚合层；若以后要直连，需换网络出口或申请 SEC 的自动化访问许可。
+2026-12-19 复核（#75）：带可联系的 `User-Agent` 直连 `data.sec.gov` 返回 200——此前的 403
+（"Undeclared Automated Tool"）是请求没带合规 User-Agent 所致，不是 IP 封锁。SEC 的自动化
+访问政策要求声明身份与联系方式、不超过 10 请求/秒；`scripts/import_edgar_financials.py --fetch`
+强制校验 User-Agent 含 `@`，每次请求间隔 0.15 s。
 
 ### 1.2.1 财务报表扩样 v2（2026-12-19，`fixtures/financial_av_v2.csv`）
 
@@ -121,8 +123,31 @@ PY
 | 覆盖 | 3 家（AAPL / KO / MSFT）× 最新 4 季 × 9 个原始科目；金标准 18 格比率 |
 | 抓取时间 | 2026-12-19；页面标注数据最后更新 2026-11-03 |
 | 与 AV 的关系 | 同季度 9 个关键科目与 `financial_av_v1.csv` 逐项核对，差 ≤0.5 百万美元才纳入；来源、选择规则与差异记在 JSON 的 `sources` / `selection_rule` / `caveats` |
-| 抽查 | SEC EDGAR XBRL `companyconcept` 对 AAPL 季度收入抽查一致（本机直连 `data.sec.gov` 仍 403，经 fetch 代理可读） |
+| 抽查 | SEC EDGAR XBRL `companyconcept` 对 AAPL 季度收入抽查一致（本机直连 `data.sec.gov` 需带可联系 User-Agent（2026-12-19 复核 200；旧记录称 403）） |
 | 许可 | 数据来自公开申报、经 S&P Global 整理；仅用于本项目内部评估与复算，不再分发原始数据 |
+
+### 1.4 EDGAR 财务面板（#75，2026-12-19，`fixtures/financial_edgar_v1.csv`）
+
+| 项 | 值 |
+| --- | --- |
+| 来源 | SEC EDGAR XBRL `companyfacts` 与 `submissions`（`data.sec.gov`，官方公开申报） |
+| 抓取时间 | 2026-12-19（UTC 14:18–14:22）；原始 JSON 在 `data/raw/edgar/`，**不入库** |
+| 候选池 | `fixtures/edgar_universe_v1.json`：61 家 × 3 个 SIC 四位码（3674 半导体 31 / 7372 预包装软件 27 / 3571 电子计算机 3） |
+| 覆盖 | **47 家 × 2,984 行**：3674 半导体 23 家、7372 预包装软件 21 家、3571 电子计算机 3 家；排除 14 家（季度数不足 40，原因逐家写在 meta.excluded） |
+| 区间 | 各公司不同（每家 ≥40 个连续季度，40–77 季；相邻财季末间隔 75–110 天） |
+| 落盘 | `fixtures/financial_edgar_v1.csv` + `fixtures/financial_edgar_v1_meta.json`（每家标签使用、负债来源、覆盖率、原始文件 URL/字节/SHA1/抓取时间）+ `fixtures/edgar_universe_v1.json` |
+| 许可 | 公开申报（SEC 不主张版权）；使用需遵守 `data.sec.gov` 的自动化访问政策（声明 User-Agent 与联系方式、礼貌频率）。SIC 分类来自 EDGAR submissions |
+| 复现 | `python scripts/import_edgar_financials.py`（从本地原始 JSON 可重放，两次输出字节一致）；`--fetch` 只补缺失文件 |
+
+字段与 `financial_av_v1.csv` 同列、单位百万美元。口径要点（完整见 meta）：
+单季事实优先，10-Q 只有 YTD 时按同一起点差分（Q2=6M−Q1、Q3=9M−6M、Q4=FY−9M）；
+同一 `(start,end)` 多份申报取 `filed` 最晚（as-restated）；标签优先级按字段写明；
+`Liabilities` 标签缺失时用 `LiabilitiesAndStockholdersEquity − 权益` 推导（逐家记录）；
+缺失留空、不插值。最新 8 季核心 9 字段 47/47 完整；`gross_profit` 41/47、`receivables` 46/47、
+`capex` 46/47、`inventory` 30/47（软件公司多不披露存货）。
+
+> 行尾：这两个文件由导入器按 LF 写出，且 `tests/test_edgar_import.py` 对 CSV 做内容哈希断言，
+> `.gitattributes` 已把它们锁成 `text eol=lf`（Windows `core.autocrlf=true` 检出成 CRLF 会让断言假失败）。
 
 ## 2. 必须原样保留的署名文本
 

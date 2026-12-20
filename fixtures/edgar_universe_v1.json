@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "EDGAR 财务扩样候选池 v1（3 个 SIC 行业）",
+  "created_at": "2026-12-19",
+  "source": "SEC EDGAR submissions（sic / sicDescription）",
+  "selection_rule": "在美股常见半导体、预包装软件、电子计算机公司中，按 EDGAR submissions 的 SIC 四位码事前列出候选池（3674 半导体 31 家 / 7372 预包装软件 27 家 / 3571 电子计算机 3 家，共 61 家）；纳入条件只看数据可得性：SIC 精确等于组码、>=40 个连续季度（相邻财季末间隔 75–110 天）、最近 8 季 revenue 与 net_income 非空。不按财务结果、规则命中或比率好坏筛选。",
+  "notes": [
+    "行业口径是 EDGAR submissions 的 SIC 四位码，不是主观行业归属：QCOM（3663 通信设备）、LRCX（3559 特种机械）、KLAC（3827 光学仪器）、TER（3825 测量仪器）、PANW（3577 计算机外围设备）等不属于这三个码，不在候选池内。",
+    "3571 组只有 3 家（AAPL / DELL / SMCI），低于 20 家门槛：保留它是为了现场验证「样本不足不计算行业中位数」，不是拿来代表行业。",
+    "候选池按 ticker 字典序固定；排除原因写进 fixtures/financial_edgar_v1_meta.json 的 excluded。"
+  ],
+  "min_quarters": 40,
+  "max_gap_days": 110,
+  "min_gap_days": 75,
+  "groups": [
+    {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "tickers": [
+        "ADI", "ALGM", "AMAT", "AMBA", "AMD", "AOSL", "AVGO", "CRUS", "DIOD", "FORM",
+        "INTC", "IPGP", "KLIC", "LSCC", "MCHP", "MPWR", "MTSI", "MU", "NVDA", "ON",
+        "POWI", "RMBS", "SITM", "SLAB", "SMTC", "SWKS", "SYNA", "TXN", "UCTT", "WOLF", "MRVL"
+      ]
+    },
+    {
+      "sic": "7372",
+      "sic_description": "Services-Prepackaged Software",
+      "tickers": [
+        "ADBE", "ADSK", "APPF", "BLKB", "BOX", "CDNS", "CRM", "CRWD", "DBX", "DDOG",
+        "GWRE", "HUBS", "INTU", "MANH", "MDB", "MSFT", "NOW", "OKTA", "ORCL", "PAYC",
+        "PCTY", "QLYS", "SNPS", "SSNC", "TEAM", "TYL", "VEEV"
+      ]
+    },
+    {
+      "sic": "3571",
+      "sic_description": "Electronic Computers",
+      "tickers": ["AAPL", "DELL", "SMCI"]
+    }
+  ]
+}
