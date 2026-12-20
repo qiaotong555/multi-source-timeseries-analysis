@@ -15,6 +15,29 @@
   token free 162,721 → 166,144、guided 19,999 → 20,054；agent_stock 除 `generated_at` 外逐键不变；其余 12 项证据产物内容未变。
 - 文档同步：README、`doc/交接说明.md`、`spec/当前开发任务.md` 的证据时效与测试数字改为收口后状态。
 
+**改进：#76 财务数据可信度门禁、证据生成时侧车与输出确定化（#76 ①–③，2026-12-20）**
+
+- **① 盖戳不再丢登记**：`stamp()` 保留清单未知顶层键（`pending_rerun` 等），且不给已登记待重跑的产物盖戳
+  （`tests/test_evidence_freshness.py::test_stamp_preserves_unknown_top_level_keys`、`test_stamp_does_not_stamp_declared_pending_entries`）。
+- **③ 导入期可信度校验**：新增 `src/mtsa/datacheck.py`（会计恒等式缺口 / 负权益 / 单季净利>收入 / 期末晚于抓取日 / 收入环比跳变）
+  与两个导入器 `--strict`；违规写入 `<out>_meta.json` 的 `violations`；报告与行业小节补 caveat（`doc/评估设计.md` 6.28）。
+  四份夹具违规统计与实测一致（AV v1 181、v2 191、EDGAR 246、合成 0）。
+- **② 生成时侧车（B-minimal）**：新增 `src/mtsa/evidence.py`（证据清单 / 依赖模式 / 内容指纹 / 侧车单一来源）。
+  15 个评估脚本与 `run_tests.py` 在写出产物时写 `<artifact>.run.json`（`generated_at`、`src_sha1` 生成时依赖源码指纹、
+  `artifact_sha1`、`model`、`tool_versions`）；产物内部不新增时间戳字段。
+  `scripts/evidence_freshness.py` 判定改为两把钥匙：门禁清单 + 侧车；改源码只盖戳判 `stale`（`only_stamped`），
+  缺侧车/侧车无效判 `unverified`（阻塞）。
+- **输出确定化（阶段 A）**：24 个评估脚本 34 处 `json.dump` 补 `sort_keys=True`；3 处本机绝对路径改仓库相对
+  （`conclusion_cache._load` 的 path、`agent_eval.replay_source`、`robustness_eval` 输入输出）；
+  产物不含本机绝对路径、键按字母序。
+- **收口实测**：16 条非锁定证据全部重跑并重写侧车；门禁 **16 新鲜 / 4 锁定基线 / 0 阻塞**（默认退出码 0）；
+  22 项规则指标逐叶 0 差异；金标准 18 格最大偏差 0.0000pp；鲁棒性 37/37；全量测试 **90 文件 / 863 项 / 0 失败 / 墙钟 379.3 s**（4 进程）。
+  `rule_eval` 连跑两次，产物除 `generated_at` 外逐行一致（1444 行），侧车 `generated_at` 不同（76-7）。
+- **测试**：`tests/test_evidence_freshness.py` 增/改写 4 项（仅盖戳仍 stale、缺侧车 unverified、替换产物后重盖戳仍 stale、
+  侧车字段与独立复算）；新增 `src/mtsa/evidence.py` 与 16 个 `.run.json` 侧车。
+- **边界**：B-minimal 保留产物内既有 `generated_at`（B-full 需动 18 写 / 13 读 / 6 夹具，不是验收必需）；
+  侧车 `artifact_sha1` 随每次重跑的 `generated_at` 变化，属预期。侧车只证明「产物由当前源码产出」，不证明数值口径正确。
+
 ## 0.11.0 — 2026-12-20
 
 **发布说明（v0.11.0，2026-12-20）**
