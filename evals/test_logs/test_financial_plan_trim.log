@@ -1,5 +1,5 @@
 # test_financial_plan_trim
-# status=PASS exit=0 duration=39.54s passed=34 failed=0 errors=0
+# status=PASS exit=0 duration=44.24s passed=34 failed=0 errors=0
 ..................................                                       [100%]
 ============================== warnings summary ===============================
 tests/test_financial_plan_trim.py::test_pure_ratio_pipeline_runs_no_tests
@@ -22,5 +22,5 @@ tests/test_financial_plan_trim.py: 16 warnings
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-34 passed, 106 warnings in 37.35s
+34 passed, 106 warnings in 41.77s
 

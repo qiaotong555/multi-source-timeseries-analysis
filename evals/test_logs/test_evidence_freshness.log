@@ -1,5 +1,5 @@
 # test_evidence_freshness
-# status=PASS exit=0 duration=2.67s passed=9 failed=0 errors=0
-.........                                                                [100%]
-9 passed in 0.42s
+# status=PASS exit=0 duration=3.4s passed=11 failed=0 errors=0
+...........                                                              [100%]
+11 passed in 0.57s
 

@@ -1,5 +1,5 @@
 # test_industry_group
-# status=PASS exit=0 duration=15.81s passed=8 failed=0 errors=0
+# status=PASS exit=0 duration=24.7s passed=8 failed=0 errors=0
 ........                                                                 [100%]
 ============================== warnings summary ===============================
 tests/test_industry_group.py::test_engine_end_to_end_small_multi_company
@@ -11,5 +11,5 @@ tests/test_industry_group.py::test_engine_rejects_bad_map_and_wrong_scene
     parsed = pd.to_datetime(non_null, errors="coerce", utc=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-8 passed, 5 warnings in 13.59s
+8 passed, 5 warnings in 22.03s
 

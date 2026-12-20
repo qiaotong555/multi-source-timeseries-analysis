@@ -139,7 +139,8 @@ def _manifest_path(root: str, manifest: str | None) -> str:
     return manifest if manifest else os.path.join(root, MANIFEST)
 
 
-def _load_manifest(path: str) -> dict:
+def _read_manifest_doc(path: str) -> dict:
+    """读清单全文（保留未知顶层键）；文件不存在返回 {}，schema 不支持则报错。"""
     if not os.path.isfile(path):
         return {}
     with open(path, encoding="utf-8") as f:
@@ -147,18 +148,39 @@ def _load_manifest(path: str) -> dict:
     if not isinstance(doc, dict) or doc.get("schema") != MANIFEST_SCHEMA:
         raise ValueError("证据清单 schema 不支持：%r（期望 %r）" % (
             doc.get("schema") if isinstance(doc, dict) else None, MANIFEST_SCHEMA))
-    entries = doc.get("entries")
+    return doc
+
+
+def _load_manifest(path: str) -> dict:
+    entries = _read_manifest_doc(path).get("entries")
     return entries if isinstance(entries, dict) else {}
+
+
+def _pending_entries(doc: Mapping) -> set[str]:
+    """清单顶层 `pending_rerun.entries` 声明的「待重跑」产物。"""
+    entries = (doc.get("pending_rerun") or {}).get("entries") or []
+    return {str(x) for x in entries}
 
 
 # ---------------------------------------------------------------- 盖戳与检查
 
 def stamp(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
           root: str = ROOT, manifest: str | None = None) -> dict:
-    """盖戳：记录当前源码指纹与产物哈希。产物不存在的条目跳过并告警（不静默）。"""
+    """盖戳：记录当前源码指纹与产物哈希。产物不存在的条目跳过并告警（不静默）。
+
+    两条不变量（#76 ①）：
+    - **保留清单里的未知顶层键**（尤其 `pending_rerun`）：旧实现重建清单时只写
+      schema/note/entries，任何一次 `--stamp` 都会静默删掉登记。
+    - **不给已登记「待重跑」的产物盖戳**：登记的含义是「外部依赖不可用，产物保持旧版本」，
+      若照旧盖戳，登记还在、门禁却转绿——那就是假新鲜。这类条目保持未盖戳，由
+      `--allow-pending` 显式放行。
+    """
     mpath = _manifest_path(root, manifest)
+    previous = _read_manifest_doc(mpath)
+    pending = _pending_entries(previous)
     entries: dict = {}
     n_stamped = n_locked = 0
+    skipped_pending: list[str] = []
     for rel, patterns, label in evidence:
         if rel in LOCKED:
             entries[rel] = {"label": label, "locked": True, "reason": LOCKED[rel]}
@@ -167,6 +189,10 @@ def stamp(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
         art = os.path.join(root, rel)
         if not os.path.isfile(art):
             print("[跳过] 产物不存在：%s" % rel, file=sys.stderr)
+            continue
+        if rel in pending:
+            skipped_pending.append(rel)
+            print("[跳过] 已登记为待重跑，不盖戳：%s" % rel, file=sys.stderr)
             continue
         files = snapshot(patterns, root)
         entries[rel] = {
@@ -183,14 +209,21 @@ def stamp(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
         "note": "由 `python scripts/evidence_freshness.py --stamp` 生成。"
                 "files = 盖戳时各依赖源码文件的内容 SHA1（CRLF 归一为 LF）；"
                 "src_sha1 = files 的汇总指纹；artifact_sha1 = 产物内容 SHA1；"
-                "locked 条目为锁定基线（不重跑、不参与判定）。",
+                "locked 条目为锁定基线（不重跑、不参与判定）。"
+                "未知顶层键（如 pending_rerun）原样保留；已登记待重跑的产物不盖戳。",
         "entries": entries,
     }
+    # 保留未知顶层键：按原顺序写回，不静默丢弃任何登记。
+    for key, value in previous.items():
+        if key not in doc:
+            doc[key] = value
     os.makedirs(os.path.dirname(mpath), exist_ok=True)
     with open(mpath, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, ensure_ascii=False, indent=1))
         f.write("\n")
-    return {"path": mpath, "stamped": n_stamped, "locked": n_locked, "entries": entries}
+    return {"path": mpath, "stamped": n_stamped, "locked": n_locked,
+            "entries": entries, "skipped_pending": skipped_pending,
+            "preserved_keys": sorted(k for k in previous if k not in ("schema", "note", "entries"))}
 
 
 def check(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
@@ -236,13 +269,7 @@ def declared_pending(root: str = ROOT, manifest: str | None = None) -> set[str]:
     外部依赖不可用（例如模型余额不足）时评估无法重跑，产物只能保持旧版本；这类条目由清单
     显式登记，供发布模式（--allow-pending）放行。状态判定不变：未登记的阻塞状态照样阻塞。
     """
-    mpath = _manifest_path(root, manifest)
-    if not os.path.isfile(mpath):
-        return set()
-    with open(mpath, encoding="utf-8") as f:
-        doc = json.load(f)
-    entries = (doc.get("pending_rerun") or {}).get("entries") or []
-    return {str(x) for x in entries}
+    return _pending_entries(_read_manifest_doc(_manifest_path(root, manifest)))
 
 
 def _fmt(iso: str | None) -> str:
@@ -284,6 +311,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.stamp:
         res = stamp()
         print("已盖戳 %d 条 / 锁定 %d 条 → %s" % (res["stamped"], res["locked"], res["path"]))
+        if res["skipped_pending"]:
+            print("已登记为待重跑、本次不盖戳 %d 条：%s"
+                  % (len(res["skipped_pending"]), "、".join(res["skipped_pending"])))
+        if res["preserved_keys"]:
+            print("已保留清单中的未知顶层键：%s" % "、".join(res["preserved_keys"]))
         print("注意：盖戳只记录「此刻」的源码指纹与产物哈希，不等于重跑评估；应在评估批全部跑完后执行。")
         return 0
 

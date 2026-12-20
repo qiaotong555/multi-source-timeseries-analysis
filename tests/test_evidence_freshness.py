@@ -155,6 +155,49 @@ def test_allow_pending_only_forgives_declared_entries(monkeypatch):
     assert rows[0]["status"] == "unstamped"                # 判定本身没被改
 
 
+def test_stamp_preserves_unknown_top_level_keys(tmp_path):
+    """76-5：盖戳保留清单里的未知顶层键（尤其 pending_rerun），不静默删除登记。
+
+    旧实现重建清单时只写 schema/note/entries，任何一次 `--stamp` 都会把登记删掉。
+    """
+    import json
+    _setup(tmp_path)
+    EF.stamp(EV, root=str(tmp_path))
+    m = tmp_path / "evals" / "evidence_manifest.json"
+    doc = json.loads(m.read_text(encoding="utf-8"))
+    doc["pending_rerun"] = {"entries": ["evals/other.json"], "reason": "外部依赖不可用"}
+    doc["future_key"] = {"keep": "me"}
+    m.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+
+    res = EF.stamp(EV, root=str(tmp_path))
+    after = json.loads(m.read_text(encoding="utf-8"))
+    assert after["pending_rerun"] == {"entries": ["evals/other.json"], "reason": "外部依赖不可用"}
+    assert after["future_key"] == {"keep": "me"}
+    assert set(res["preserved_keys"]) == {"future_key", "pending_rerun"}
+    assert EF.declared_pending(root=str(tmp_path)) == {"evals/other.json"}
+    # 本次仍正常盖戳了未被登记的条目
+    assert _check(tmp_path)["status"] == "fresh"
+
+
+def test_stamp_does_not_stamp_declared_pending_entries(tmp_path):
+    """76-5 配套：已登记「待重跑」的产物**不盖戳**——否则登记还在、门禁却转绿（假新鲜）。"""
+    import json
+    _setup(tmp_path)
+    m = tmp_path / "evals" / "evidence_manifest.json"
+    m.parent.mkdir(parents=True, exist_ok=True)
+    m.write_text(json.dumps({"schema": 1, "entries": {},
+                             "pending_rerun": {"entries": ["evals/e.json"]}}),
+                 encoding="utf-8")
+
+    res = EF.stamp(EV, root=str(tmp_path))
+    assert res["stamped"] == 0
+    assert res["skipped_pending"] == ["evals/e.json"]
+    doc = json.loads(m.read_text(encoding="utf-8"))
+    assert "evals/e.json" not in doc["entries"]          # 没有被盖成 fresh
+    assert doc["pending_rerun"]["entries"] == ["evals/e.json"]   # 登记仍在
+    assert _check(tmp_path)["status"] == "unstamped"     # 判定不变：仍是阻塞状态
+
+
 def test_repo_manifest_covers_evidence():
     """H5 仓库态：清单覆盖全部 20 项；除显式登记的「待重跑」项外全部新鲜，4 项锁定。
 

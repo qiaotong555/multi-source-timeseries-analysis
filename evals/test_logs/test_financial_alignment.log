@@ -1,5 +1,5 @@
 # test_financial_alignment
-# status=PASS exit=0 duration=24.39s passed=5 failed=0 errors=0
+# status=PASS exit=0 duration=26.58s passed=5 failed=0 errors=0
 .....                                                                    [100%]
 ============================== warnings summary ===============================
 tests/test_financial_alignment.py::test_baseline_and_attribution_survive_misaligned_calendars
@@ -35,5 +35,5 @@ tests/test_financial_alignment.py::test_negative_equity_company_not_picked_as_la
     sp = float(stats.spearmanr(sa[mask], sb[mask]).statistic)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-5 passed, 20 warnings in 21.90s
+5 passed, 20 warnings in 23.75s
 
