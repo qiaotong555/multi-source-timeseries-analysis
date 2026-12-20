@@ -131,7 +131,7 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 
 | 维度 | 结论 | 关键数字 | 证据 | 证据生成 |
 | --- | --- | --- | --- | --- |
-| 工程基线 | **通过** | 88 个测试文件 / 835 项 / 0 失败 / **墙钟 388.0 s**（4 进程并行；文件耗时合计约 1520 s） | `evals/test_logs/summary.json` | 2026-12-20 09:06 |
+| 工程基线 | **通过** | 88 个测试文件 / 837 项 / 0 失败 / **墙钟 370.6 s**（4 进程并行；文件耗时合计约 1455 s） | `evals/test_logs/summary.json` | 2026-12-20 09:58 |
 | 异常检测准确性 | **通过** | 9 站数据集、**154 个 holdout 事件**：精确率 **0.7725**（95% CI 0.719–0.821）、召回 **0.9646**（0.933–0.988）；事件级 0.9551、集体异常 1.0000。三折阈值 5/5/5 一致；**fold2 精确率 0.686 仍低于 0.70 门线**（判定用逐折均值）。注：多站不再插值（#54）后重测，召回上升、精确率略降 | `evals/eval_results.json` 的 `_split_eval` | 2026-12-06 |
 | 鲁棒性 | **通过** | 37 个坏输入与边界用例 37/37，0 崩溃；失败均带错误码与出错节点 | `evals/robustness_results.json` | 2026-12-06 |
 | 结论级门禁（独立数据 v2） | **通过** | 24/24（10 pipeline + 10 agent + 4 非劣性）；事件级命中 R=0.9333、F1=0.918；变化点 F1=1.0000；点级 P=0.9841 / R=0.62 | `evals/conclusion_gate_v2_results.json` | 2026-12-20 00:45 |
@@ -152,13 +152,15 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 **证据时效**：`python scripts/evidence_freshness.py` 读 `evals/evidence_manifest.json`，比对「盖戳时记录的依赖源码内容指纹」与当前源码指纹，并校验产物自身哈希（SHA1，CRLF 归一为 LF；**不看 mtime**，新克隆/换机器结论一致）。评估批跑完后用 `python scripts/evidence_freshness.py --stamp` 重盖戳。
 
 2026-12-20 复核（#75 集成后，哈希口径）：**13 新鲜 / 4 锁定基线 / 3 未盖戳**（20 个产物）。
-13 项在集成后的源码上重跑并盖戳：测试汇总（88 文件 / 835 项 / 0 失败）、22 项规则指标、鲁棒性 37/37、
+13 项在集成后的源码上重跑并盖戳：测试汇总（88 文件 / 837 项 / 0 失败）、22 项规则指标、鲁棒性 37/37、
 24 项结论门禁、预测 F3–F6、两模式对照 13 用例、结论级评估、LLM 计划、Agent 指标、判据命中（四份数据）、
 财务 Agent、财务金标准、行业分组（#75 新增）。22 项指标逐叶比对 **0 差异**；`conclusion_gate_v2` 24/24。
 **3 项未重跑**：稳定性、探针、股票 Agent 依赖真实模型，2026-12-20 00:46 起 DeepSeek 返回
 HTTP 402 `insufficient_balance_error`，评估无法运行（全部用例 `decision_error`、步数 0）。
 它们的产物已恢复为 2026-12-19 远端版本，但**不是当前源码产出的**，因此在清单里登记为 `pending_rerun`、
-故意不盖戳——`evidence_freshness.py` 会报「未盖戳」并以退出码 1 阻塞，直到余额恢复后重跑并 `--stamp`。
+故意不盖戳——`evidence_freshness.py` 默认会报「未盖戳」并以退出码 1 阻塞，直到余额恢复后重跑并 `--stamp`。
+发布时用 `python scripts/evidence_freshness.py --allow-pending`：只把**已登记**的待重跑项排除在退出码之外，
+状态判定不变（那三项仍显示「未盖戳」），未登记的阻塞状态照样阻塞。
 
 剩下 4 项全部是**阶段基线或长基准**，在清单里登记为 `locked`：不重跑，也不参与过期判定：
 
@@ -315,6 +317,10 @@ python -m evals.d3_expansion_eval
 
 # 预测评估（17 份 / 94 列）
 python -m evals.forecast_eval
+
+# 证据时效（默认严格：任何阻塞都返回 1；发布模式只放过清单里已登记的 pending_rerun）
+PYTHONPATH=src python scripts/evidence_freshness.py
+PYTHONPATH=src python scripts/evidence_freshness.py --allow-pending
 
 # EDGAR 财务面板导入（可重放；首次 --fetch 需要带联系方式的 User-Agent）与行业分组评估
 python scripts/import_edgar_financials.py --fetch --user-agent "your-name you@example.com"

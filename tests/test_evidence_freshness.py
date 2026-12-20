@@ -125,6 +125,36 @@ def _declared_pending() -> set[str]:
     return {str(x) for x in pending}
 
 
+def test_declared_pending_reads_manifest_top_level(tmp_path):
+    """H6：`pending_rerun.entries` 声明的条目可读出；没有清单 / 没有该段时为空集。"""
+    import json
+    assert EF.declared_pending(root=str(tmp_path)) == set()
+    m = tmp_path / "evals" / "evidence_manifest.json"
+    m.parent.mkdir(parents=True, exist_ok=True)
+    m.write_text(json.dumps({"schema": 1, "entries": {},
+                             "pending_rerun": {"entries": ["evals/a.json"]}}),
+                 encoding="utf-8")
+    assert EF.declared_pending(root=str(tmp_path)) == {"evals/a.json"}
+    m.write_text(json.dumps({"schema": 1, "entries": {}}), encoding="utf-8")
+    assert EF.declared_pending(root=str(tmp_path)) == set()
+
+
+def test_allow_pending_only_forgives_declared_entries(monkeypatch):
+    """H7：`--allow-pending` 只放过**已登记**的待重跑项；未登记的阻塞状态照样返回 1。
+
+    状态判定不变：`rows` 里那一条仍是 `unstamped`，只是不计入退出码。
+    """
+    rows = [{"file": "evals/a.json", "label": "甲", "status": "unstamped"},
+            {"file": "evals/b.json", "label": "乙", "status": "fresh"}]
+    monkeypatch.setattr(EF, "check", lambda *a, **k: rows)
+    monkeypatch.setattr(EF, "declared_pending", lambda *a, **k: {"evals/a.json"})
+    assert EF.main(["--quiet"]) == 1                       # 默认严格：任何阻塞都失败
+    assert EF.main(["--quiet", "--allow-pending"]) == 0    # 已登记项放行
+    monkeypatch.setattr(EF, "declared_pending", lambda *a, **k: set())
+    assert EF.main(["--quiet", "--allow-pending"]) == 1    # 未登记不放过
+    assert rows[0]["status"] == "unstamped"                # 判定本身没被改
+
+
 def test_repo_manifest_covers_evidence():
     """H5 仓库态：清单覆盖全部 20 项；除显式登记的「待重跑」项外全部新鲜，4 项锁定。
 

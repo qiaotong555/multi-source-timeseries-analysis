@@ -28,8 +28,10 @@
   AAPL/MSFT 最新 4 季 × 6 比率 12 格与金标准 **0.0000pp**）；`evals/rule_eval.py` 增 EDGAR 数据集与「规则 × 行业」表
   （四份数据、每规则 71 次评估、总命中 48，按行业：R005 软件 6/21 vs 半导体 0/23）。
 - 新增测试 25 项（`tests/test_edgar_import.py` 11、`tests/test_industry_group.py` 8、`tests/test_financial_alignment.py` 5、
-  `tests/test_rule_eval.py` +1）；全量 88 文件 / 835 项 / 0 失败；22 项规则指标逐叶 0 差异。
-- 证据清单 19 → 20 条（新增 `evals/industry_results.json`）：13 项在集成后的源码上重跑并盖戳；稳定性 / 探针 / 股票 Agent 三项因 DeepSeek 余额不足（HTTP 402）未能重跑，在清单里登记为 `pending_rerun`、故意不盖戳（`evidence_freshness.py` 退出码 1，直至重跑）。
+  `tests/test_rule_eval.py` +1）；全量 88 文件 / 837 项 / 0 失败；22 项规则指标逐叶 0 差异。
+- 证据清单 19 → 20 条（新增 `evals/industry_results.json`）：13 项在集成后的源码上重跑并盖戳；稳定性 / 探针 / 股票 Agent 三项因 DeepSeek 余额不足（HTTP 402）未能重跑，在清单里登记为 `pending_rerun`、故意不盖戳（默认退出码 1，直至重跑）。
+- `scripts/evidence_freshness.py` 新增发布模式 `--allow-pending`：只把清单里**已登记**的待重跑项排除在退出码之外，状态判定不变（那三项仍显示「未盖戳」），未登记的阻塞状态照样阻塞；新增 2 项测试（H6/H7）。
+- 文档更正（评审补丁）：`doc/评估设计.md` 6.22 的 R002「最近未命中观测」由「差 7.91pp」改为「差 0.08」（R002 是现金覆盖比率，不是百分点；产物 `closest_miss.distance = 0.079`）；6.22 读数注意补两条——会计恒等式缺口（AV v1 181/486、v2 191/972、EDGAR 246/2984，30/47 家，最大相对误差 200%）与负权益样本（AV v2 的 HD/LOW 31 行、EDGAR 10 家 80 行；#75 起权益乘数 ≤0 的公司已从归因结论的主导项分布与极值选取中剔除，但指标表、归因表与行业中位数仍计入）；R005 的 6/21 vs 0/23 补统计口径（Fisher 双侧 p=0.0077，24 次比较 Bonferroni≈0.002，校正后不显著）。
 
 **改进：证据时效改为内容哈希（改进 #70）**
 

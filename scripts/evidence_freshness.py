@@ -230,6 +230,21 @@ def has_blocking(rows: list[dict]) -> bool:
     return any(r["status"] in BLOCKING for r in rows)
 
 
+def declared_pending(root: str = ROOT, manifest: str | None = None) -> set[str]:
+    """清单顶层 pending_rerun.entries 声明的「待重跑」产物。
+
+    外部依赖不可用（例如模型余额不足）时评估无法重跑，产物只能保持旧版本；这类条目由清单
+    显式登记，供发布模式（--allow-pending）放行。状态判定不变：未登记的阻塞状态照样阻塞。
+    """
+    mpath = _manifest_path(root, manifest)
+    if not os.path.isfile(mpath):
+        return set()
+    with open(mpath, encoding="utf-8") as f:
+        doc = json.load(f)
+    entries = (doc.get("pending_rerun") or {}).get("entries") or []
+    return {str(x) for x in entries}
+
+
 def _fmt(iso: str | None) -> str:
     return iso.replace("T", " ")[:16] if iso else "—"
 
@@ -261,6 +276,8 @@ def main(argv: list[str] | None = None) -> int:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--stamp", action="store_true",
                    help="盖戳：记录当前源码指纹与产物哈希（评估批全部跑完后执行）")
+    g.add_argument("--allow-pending", action="store_true",
+                   help="发布模式：已登记在清单 pending_rerun 的阻塞状态不计入退出码（状态判定不变）")
     ap.add_argument("--quiet", action="store_true", help="只返回退出码，不打印表格")
     args = ap.parse_args(argv)
 
@@ -296,7 +313,19 @@ def main(argv: list[str] | None = None) -> int:
         print("判据：盖戳时记录的依赖源码内容指纹（SHA1，CRLF 归一为 LF）必须等于当前指纹，"
               "且产物内容与盖戳时一致；不读 mtime，新克隆/换机器结论一致。"
               "锁定基线不参与判定；改到无关代码仍会标过期（保守）。")
-    return 0 if not has_blocking(rows) else 1
+    blocking = [r for r in rows if r["status"] in BLOCKING]
+    allowed = declared_pending() if args.allow_pending else set()
+    undeclared = [r for r in blocking if r["file"] not in allowed]
+    if args.allow_pending and not args.quiet:
+        declared = [r for r in blocking if r["file"] in allowed]
+        if declared:
+            print("发布模式（--allow-pending）：%d 项阻塞状态已登记为待重跑，不计入退出码：%s"
+                  % (len(declared), "、".join(r["file"] for r in declared)))
+        else:
+            print("发布模式（--allow-pending）：无已登记的待重跑项。")
+        if undeclared:
+            print("未登记的阻塞状态仍会阻塞：%s" % "、".join(r["file"] for r in undeclared))
+    return 0 if not undeclared else 1
 
 
 if __name__ == "__main__":

@@ -83,7 +83,7 @@
     "tests/test_edgar_import.py": "23a741b8c17bc46305b9af80b3940a2136a93aaf",
     "tests/test_engine_agent.py": "57fcad3d13f170909f3c6eeeea4058bd2eec085e",
     "tests/test_evidence_chain.py": "3ba98a704dedbfecfe30736f30e9ef85c6fb8c2a",
-    "tests/test_evidence_freshness.py": "19f9a5539190e59b79d0f22702e0069a04462af1",
+    "tests/test_evidence_freshness.py": "dcdb80605adab72112ac272eaeb76d091894f00f",
     "tests/test_explore.py": "a02e9be6877d630dde8d70c95d276be3dfa891fa",
     "tests/test_extremes.py": "6bb2f9817cd1992894a2cb8838cdb1e0d08ab8d8",
     "tests/test_financial_alignment.py": "157ee5da8caf2168f546c01e36c34c253ef4be34",
@@ -143,9 +143,9 @@
     "tests/test_viz_export.py": "5b57721907e43d66756b093c1c990659aefb78f9",
     "tests/test_viz_series.py": "8989f9fdfd27a08810f9e1f36cdcdeffd51fba26"
    },
-   "src_sha1": "44b6cecd5061583774e455ab79e4b37b83977ffe",
-   "artifact_sha1": "43f56e14e2611b11130266536f31bb68b9f17401",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "src_sha1": "e6504582280543d6c4b1776519dc29c38bcc224c",
+   "artifact_sha1": "abd1211f70e32e72342ffc0c2c43f5ec45a6f16d",
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/robustness_results.json": {
    "label": "鲁棒性 37/37",
@@ -228,7 +228,7 @@
    },
    "src_sha1": "c2aeb2c553d566de4f0702f52e4ed9fc3d4e9c1d",
    "artifact_sha1": "888ea5925470a87f4644ccf0a6030529b9df1923",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/conclusion_gate_v2_results.json": {
    "label": "结论门禁 24/24",
@@ -311,7 +311,7 @@
    },
    "src_sha1": "c2aeb2c553d566de4f0702f52e4ed9fc3d4e9c1d",
    "artifact_sha1": "7827c6a71161ffd6c1de444a3981864eeaa75888",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/eval_results.json": {
    "label": "22 项规则指标",
@@ -394,7 +394,7 @@
    },
    "src_sha1": "c2aeb2c553d566de4f0702f52e4ed9fc3d4e9c1d",
    "artifact_sha1": "4d1d516a0dc8bbbcca58e88dbb69c4b955758a12",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/real_data_results.json": {
    "label": "真实数据 14 项验收",
@@ -487,7 +487,7 @@
    },
    "src_sha1": "c2aeb2c553d566de4f0702f52e4ed9fc3d4e9c1d",
    "artifact_sha1": "d979ed8ca9f1a60b090af3ce3ef297031925979d",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/mode_compare_results.json": {
    "label": "Agent 对照 13 用例",
@@ -571,7 +571,7 @@
    },
    "src_sha1": "c2aeb2c553d566de4f0702f52e4ed9fc3d4e9c1d",
    "artifact_sha1": "231d102aa41ef71a5bdd11ce0ff7ca802293acfd",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/llm_eval_results.json": {
    "label": "LLM 计划指标",
@@ -591,7 +591,7 @@
    },
    "src_sha1": "abea8bb2c3a63a773441ce72a399e2536af10f21",
    "artifact_sha1": "cd92c30a34aa01779e322566b091eb7aa85abbf3",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/agent_eval_results.json": {
    "label": "Agent 指标",
@@ -611,7 +611,7 @@
    },
    "src_sha1": "4d38a62cb38f0feb2f51af070e654acaf06b8b75",
    "artifact_sha1": "66e79e11fdaf5b374d838a3373777bdc85bc04d6",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/holdout_results.json": {
    "label": "holdout 三折",
@@ -672,7 +672,7 @@
    },
    "src_sha1": "698eab1ee350c0ea239a316109be061ec88c291a",
    "artifact_sha1": "e9af3b4dafb8b1c1e9d8ddf9e3f129b0a4a803b7",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/benchmark_results.json": {
    "label": "规模与性能",
@@ -705,7 +705,7 @@
    },
    "src_sha1": "1488fcb3046e107732ad6054a9b050f2627ad8c3",
    "artifact_sha1": "cd2590b735e7f400e2c23bd2bf240d05faff3257",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/agent_financial_results.json": {
    "label": "财务 Agent",
@@ -723,7 +723,7 @@
    },
    "src_sha1": "e99b50fd864a6ca548a1aab17174c7cf58f8ae88",
    "artifact_sha1": "676ef29dd6fc5b70ed5b5d7f81013d64ff72c642",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/financial_golden_results.json": {
    "label": "财务金标准（3 家 × 6 比率）",
@@ -741,7 +741,7 @@
    },
    "src_sha1": "61342e8d84f0771443c15803c93d04eca1e35362",
    "artifact_sha1": "1a4842900150f1240b4883d2f7358909ea49669f",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   },
   "evals/industry_results.json": {
    "label": "行业分组与 EDGAR 面板（#75）",
@@ -769,7 +769,7 @@
    },
    "src_sha1": "6165a9fa5503bbb977b31129d34e5a77e9521b73",
    "artifact_sha1": "195c2c295d8c9bddb2b57b72fcbd0f04589e17a8",
-   "stamped_at": "2026-12-20T09:06:29+08:00"
+   "stamped_at": "2026-12-20T09:58:53+08:00"
   }
  },
  "pending_rerun": {
