@@ -129,6 +129,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--min-quarters", type=int, default=8,
                     help="少于该季度数的公司直接丢弃（默认 8，TTM+同比至少需要 8 期）")
+    ap.add_argument("--as-of", default=None,
+                    help="抓取日（ISO 日期）；给出时检查是否有期末晚于它的季度")
+    ap.add_argument("--strict", action="store_true",
+                    help="发现数据可信度违规即拒绝写出（默认只标记并落盘到 <out>_meta.json）")
+    ap.add_argument("--identity-tol", type=float, default=0.01,
+                    help="恒等式相对容差（默认 0.01 = 1%% 资产）")
+    ap.add_argument("--jump-factor", type=float, default=5.0,
+                    help="相邻季收入突变倍数阈值（默认 5）")
     args = ap.parse_args(argv)
 
     symbols: list[str] = []
@@ -175,8 +183,51 @@ def main(argv: list[str] | None = None) -> int:
         print("没有可输出的公司", file=sys.stderr)
         return 1
     out = pd.concat(frames, ignore_index=True)
+
+    # 导入期数据可信度校验（#76 ③）：默认只标记并落盘，不改数据、不删行。
+    # 既有夹具本身含历史脏行（AV v1 181 行恒等式缺口），默认拒绝会挡住重放，所以
+    # `--strict` 只用于**新增**数据。
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+    from mtsa.datacheck import check_all  # noqa: E402  延迟导入：脚本可独立运行
+
+    result = check_all(out, as_of=args.as_of,
+                       identity_tol=args.identity_tol, jump_factor=args.jump_factor)
+    counts = result["counts"]
+    print("数据校验：恒等式 %d / 负权益 %d / 净利>收入 %d / 收入突变 %d / 未来期末 %d（共 %d 条，涉及 %d 家）"
+          % (counts["identity_gap"], counts["negative_equity"], counts["profit_over_revenue"],
+             counts["revenue_jump"], counts["future_period"], result["n_violations"],
+             result["n_symbols"]))
+    if args.strict and result["n_violations"]:
+        print("拒绝写出：--strict 下存在 %d 条数据可信度违规（详见下方明细）"
+              % result["n_violations"], file=sys.stderr)
+        for v in result["violations"][:20]:
+            print("  - [%s] %s %s：%s" % (v["kind"], v["symbol"], v["period"], v["detail"]),
+                  file=sys.stderr)
+        if result["n_violations"] > 20:
+            print("  … 另有 %d 条" % (result["n_violations"] - 20), file=sys.stderr)
+        return 3
+
     out.to_csv(args.out, index=False, encoding="utf-8-sig")
+    meta_path = os.path.splitext(args.out)[0] + "_meta.json"
+    meta = {
+        "schema": 1,
+        "dataset": os.path.basename(args.out),
+        "n_rows": int(len(out)),
+        "n_companies": int(out["symbol"].nunique()),
+        "datacheck": {
+            "params": result["params"],
+            "counts": counts,
+            "n_violations": result["n_violations"],
+            "n_symbols": result["n_symbols"],
+            "by_symbol": result["by_symbol"],
+            "violations": result["violations"],
+        },
+    }
+    with open(meta_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
     print(f"已写出 {args.out}：{len(out)} 行，{out['symbol'].nunique()} 家")
+    print(f"已写出 {meta_path}：{result['n_violations']} 条违规明细")
     return 0
 
 

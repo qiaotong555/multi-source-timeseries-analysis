@@ -1,6 +1,6 @@
 # 财务金标准评估（3 家 × 6 比率）
 
-> 生成于 2026-12-20T00:50:47；金标准 `fixtures/financial_golden_v1.json`（独立数据源 + 独立算式），被测 `fixtures/financial_av_v1.csv`（rule 计划流水线）；容差 ±0.5pp。最大偏差 0.0pp。
+> 生成于 2026-12-20T11:46:06；金标准 `fixtures/financial_golden_v1.json`（独立数据源 + 独立算式），被测 `fixtures/financial_av_v1.csv`（rule 计划流水线）；容差 ±0.5pp。最大偏差 0.0pp。
 
 ## 1. 逐格对照
 

@@ -84,6 +84,76 @@ def _median_row(rows, metric_id):
     return hit[0] if hit else None
 
 
+# ---------------------------------------------------------------- 负权益 caveat（#76 ③）
+
+def test_negative_equity_members_are_flagged_in_group_caveats():
+    """76-3：组内权益乘数 ≤ 0 的公司写进 data_caveats，并列出公司名。
+
+    这类公司仍计入中位数（#75 只在结论层剔除），所以必须让读者看到样本构成。
+    """
+    symbols = [f"S{i:02d}" for i in range(20)]
+    long = _panel(symbols)
+    # 让两家的权益为负：负债 > 资产
+    for sym in ("S03", "S11"):
+        long.loc[long.symbol == sym, "total_liabilities"] = long.loc[long.symbol == sym, "total_assets"] * 1.5
+        long.loc[long.symbol == sym, "total_equity"] = long.loc[long.symbol == sym, "total_assets"] * -0.5
+    _, _, _, extra = _run_adapter(long, _map_for({s: ("3674", "半导体") for s in symbols}))
+    block = industry_mod.summarize(extra.rows, _map_for({s: ("3674", "半导体") for s in symbols}))
+    group = block["groups"][0]
+    assert group["eligible"] is True
+    assert group["negative_equity_tickers"] == ["S03", "S11"]
+    assert len(group["data_caveats"]) == 1
+    assert "S03" in group["data_caveats"][0] and "S11" in group["data_caveats"][0]
+    assert "无经济含义" in group["data_caveats"][0]
+
+
+def test_negative_equity_caveat_also_written_for_ineligible_group():
+    """未达标组也要写 caveat：样本构成是事实，与够不够格算中位数无关。"""
+    symbols = [f"T{i:02d}" for i in range(5)]
+    long = _panel(symbols)
+    long.loc[long.symbol == "T01", "total_liabilities"] = long.loc[long.symbol == "T01", "total_assets"] * 1.5
+    long.loc[long.symbol == "T01", "total_equity"] = long.loc[long.symbol == "T01", "total_assets"] * -0.5
+    mp = _map_for({s: ("3571", "电子计算机") for s in symbols})
+    _, _, _, extra = _run_adapter(long, mp)
+    block = industry_mod.summarize(extra.rows, mp)
+    group = block["groups"][0]
+    assert group["eligible"] is False
+    assert group["medians"] == {}
+    assert group["negative_equity_tickers"] == ["T01"]
+    assert group["data_caveats"]
+
+
+def test_group_without_negative_equity_has_empty_caveats():
+    """干净样本不写 caveat（避免 caveat 变成噪音）。"""
+    symbols = [f"C{i:02d}" for i in range(20)]
+    long = _panel(symbols)
+    mp = _map_for({s: ("7372", "软件") for s in symbols})
+    _, _, _, extra = _run_adapter(long, mp)
+    group = industry_mod.summarize(extra.rows, mp)["groups"][0]
+    assert group["data_caveats"] == []
+    assert "negative_equity_tickers" not in group
+
+
+def test_report_renders_data_caveats_for_eligible_and_refused_groups():
+    """76-3：报告行业小节渲染数据可信度 caveat，含未达标组。"""
+    symbols = [f"R{i:02d}" for i in range(20)] + ["SMALL1", "SMALL2"]
+    long = _panel(symbols)
+    for sym in ("R05", "SMALL2"):
+        long.loc[long.symbol == sym, "total_liabilities"] = long.loc[long.symbol == sym, "total_assets"] * 1.5
+        long.loc[long.symbol == sym, "total_equity"] = long.loc[long.symbol == sym, "total_assets"] * -0.5
+    mapping = {s: ("3674", "半导体") for s in symbols[:20]}
+    mapping.update({"SMALL1": ("3571", "电子计算机"), "SMALL2": ("3571", "电子计算机")})
+    mp = _map_for(mapping)
+    _, _, _, extra = _run_adapter(long, mp)
+    block = industry_mod.summarize(extra.rows, mp)
+    lines: list[str] = []
+    report_mod._append_industry(lines, extra.rows, block)
+    text = "\n".join(lines)
+    assert "**数据可信度**" in text
+    assert "SIC 3674" in text and "R05" in text
+    assert "SIC 3571" in text and "SMALL2" in text
+
+
 # ---------------------------------------------------------------- load_industry_map
 
 def test_load_industry_map_valid_and_rejects_bad_files(tmp_path):

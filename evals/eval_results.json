@@ -1639,8 +1639,8 @@
   "Agent越界拒绝总数": 0,
   "_conclusion_eval": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_eval_results.json",
-    "generated_at": "2026-12-20T00:36:23",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_eval_results.json",
+    "generated_at": "2026-12-20T11:46:40",
     "result_root": "artifacts\\t212_compare",
     "source": "existing_results",
     "pipeline": {
@@ -1934,7 +1934,7 @@
   },
   "_conclusion_diff": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_diff_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_diff_results.json",
     "generated_at": "2026-12-20T00:36:23",
     "summary": {
       "pipeline_total": 663,
@@ -2051,7 +2051,7 @@
   },
   "_short_repro": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\short_repro_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\short_repro_results.json",
     "generated_at": "2026-10-23T22:57:14",
     "identical": true,
     "diffs": [],
@@ -2064,7 +2064,7 @@
     "available": true,
     "judged": true,
     "source": "real",
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\agent_eval_short_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\agent_eval_short_results.json",
     "generated_at": "2026-10-23T22:59:50",
     "input_path": "fixtures\\weather_short_v1.csv",
     "model": "deepseek-chat",
@@ -2116,7 +2116,7 @@
   },
   "_short_conclusion": {
     "available": true,
-    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-22-12-35\\repo_github\\evals\\conclusion_eval_short_agent_results.json",
+    "path": "C:\\Users\\乔佟\\WorkBuddy\\2026-12-19-21-14-45\\repo_github\\evals\\conclusion_eval_short_agent_results.json",
     "generated_at": "2026-10-23T23:02:30",
     "result_root": "artifacts\\c_short_agent_eval",
     "source": "existing_results",

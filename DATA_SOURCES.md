@@ -150,6 +150,22 @@ PY
 > `.gitattributes` 已把它们锁成 `text eol=lf`（Windows `core.autocrlf=true` 检出成 CRLF 会让断言假失败）。
 
 ## 2. 必须原样保留的署名文本
+### 1.5 导入期数据校验（#76 阶段 ③，2026-12-20）
+
+两个导入器（`scripts/import_financials.py`、`scripts/import_edgar_financials.py`）在写出前调用
+`mtsa.datacheck.check_all`，违规明细写进 `<out>_meta.json` 的 `datacheck` 段（类别 / 公司 / 期间 / 幅度 / 阈值）。
+
+| 项 | 值 |
+| --- | --- |
+| 判据 | 恒等式缺口（1% 资产）、负权益、单季净利 > 收入、相邻季收入突变（5×）、未来期末 |
+| 默认行为 | 只标记并落盘，**不改数据、不删行**；重放逐格等于既有夹具 |
+| `--strict` | 有违规即拒绝写出（退出码 3）；只用于**新增**数据——既有夹具含历史脏行 |
+| 已知盲区 | 抓不到逐季单调累积的量级漂移（MU 2026 年 8 季涨 7.9×，相邻季环比最大 1.75×） |
+| 实测 | AV v1 181 / v2 191 / EDGAR 246 / 合成 0 行恒等式缺口；负权益 v2 31 行、EDGAR 80 行 |
+
+四份夹具的违规统计可用 `python -c "import pandas as pd; from mtsa.datacheck import check_all; ..."` 复核，
+或直接跑 `pytest tests/test_datacheck.py`（76-2 逐份断言）。
+
 
 - **Open-Meteo Archive API**（CC BY 4.0）
   `Contains information from Open-Meteo (https://open-meteo.com/), licensed under CC BY 4.0.`

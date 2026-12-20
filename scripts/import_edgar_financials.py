@@ -572,6 +572,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--meta", default=DEFAULT_META)
     ap.add_argument("--fetch", action="store_true", help="下载缺失的原始 JSON（不覆盖已有文件）")
+    ap.add_argument("--as-of", default=None,
+                    help="抓取日（ISO 日期）；给出时检查是否有期末晚于它的季度")
+    ap.add_argument("--strict", action="store_true",
+                    help="发现数据可信度违规即拒绝写出（默认只标记并落盘到 meta.datacheck）")
+    ap.add_argument("--identity-tol", type=float, default=0.01,
+                    help="恒等式相对容差（默认 0.01 = 1%% 资产）")
+    ap.add_argument("--jump-factor", type=float, default=5.0,
+                    help="相邻季收入突变倍数阈值（默认 5）")
     ap.add_argument("--user-agent", default=os.environ.get("MTSA_SEC_USER_AGENT", ""),
                     help="SEC 要求的 User-Agent（含联系方式）；默认读 MTSA_SEC_USER_AGENT")
     args = ap.parse_args(argv)
@@ -582,6 +590,40 @@ def main(argv: list[str] | None = None) -> int:
         fetch_missing(args.raw_dir, all_tickers, args.user_agent)
 
     rows, meta = build_dataset(args.raw_dir, universe)
+
+    # 导入期数据可信度校验（#76 ③）：默认只标记并落盘，不改数据、不删行。
+    # 既有 EDGAR 夹具本身含历史脏行（246 行恒等式缺口），默认拒绝会挡住重放，
+    # 所以 `--strict` 只用于**新增**数据。
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from mtsa.datacheck import check_all  # noqa: E402  延迟导入：脚本可独立运行
+
+    frame = pd.DataFrame(rows, columns=COLS)
+    result = check_all(frame, as_of=args.as_of,
+                       identity_tol=args.identity_tol, jump_factor=args.jump_factor)
+    counts = result["counts"]
+    print("数据校验：恒等式 %d / 负权益 %d / 净利>收入 %d / 收入突变 %d / 未来期末 %d"
+          "（共 %d 条，涉及 %d 家）"
+          % (counts["identity_gap"], counts["negative_equity"], counts["profit_over_revenue"],
+             counts["revenue_jump"], counts["future_period"], result["n_violations"],
+             result["n_symbols"]))
+    if args.strict and result["n_violations"]:
+        print("拒绝写出：--strict 下存在 %d 条数据可信度违规" % result["n_violations"],
+              file=sys.stderr)
+        for v in result["violations"][:20]:
+            print("  - [%s] %s %s：%s" % (v["kind"], v["symbol"], v["period"], v["detail"]),
+                  file=sys.stderr)
+        if result["n_violations"] > 20:
+            print("  … 另有 %d 条" % (result["n_violations"] - 20), file=sys.stderr)
+        return 3
+    meta["datacheck"] = {
+        "params": result["params"],
+        "counts": counts,
+        "n_violations": result["n_violations"],
+        "n_symbols": result["n_symbols"],
+        "by_symbol": result["by_symbol"],
+        "violations": result["violations"],
+    }
+
     meta = write_outputs(rows, meta, args.out, args.meta)
     print(f"已写出 {args.out}：{meta['n_companies']} 家 / {meta['n_rows']} 行；"
           f"排除 {meta['n_excluded']} 家（原因见 meta.excluded）")

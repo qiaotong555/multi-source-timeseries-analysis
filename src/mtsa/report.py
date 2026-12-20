@@ -417,11 +417,18 @@ def _append_industry(lines: list[str], scenario, industry) -> None:
     refused = [g for g in groups if not g.get("eligible")]
     lines.append("### 行业对比（同行中位数）")
     lines.append("")
+    caveats = [(g["sic"], c) for g in groups for c in (g.get("data_caveats") or [])]
     if not med:
         lines.append("未计算同行中位数：没有任何 SIC 组同时满足「组内公司数 ≥20 且该比率有效值 ≥20」。"
                      + ("样本不足：" + "；".join(
                          f"SIC {g['sic']}（{g['n_companies']} 家）" for g in refused) + "。" if refused else ""))
         lines.append("")
+        # 未计算中位数也要列数据 caveat：样本构成是事实，与够不够格算中位数无关。
+        if caveats:
+            lines.append("> **数据可信度**：")
+            for sic, text in caveats:
+                lines.append(f"> - SIC {sic}：{text}。")
+            lines.append("")
         return
     by_ratio: dict[str, dict[str, object]] = {}
     names: dict[str, str] = {}
@@ -469,6 +476,12 @@ def _append_industry(lines: list[str], scenario, industry) -> None:
                  "组内公司数 ≥20 且该比率有效值 ≥20 才计算，未达标组不给数字。"
                  "比率为小数（`0.2760` = 27.60%）。")
     lines.append("")
+    # 数据可信度 caveat（#76 ③）：负权益公司仍计入中位数，必须让读者看到。
+    if caveats:
+        lines.append("> **数据可信度**：")
+        for sic, text in caveats:
+            lines.append(f"> - SIC {sic}：{text}。")
+        lines.append("")
 
 
 def _append_attribution(lines: list[str], scenario) -> None:

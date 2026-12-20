@@ -19,6 +19,14 @@ OUT = os.path.join(ROOT, "doc", "判据注册表.md")
 _OP_TEXT = {"gt": "高于", "ge": "不低于", "lt": "低于", "le": "不高于", "abs_gt": "绝对值超过"}
 _SCENE_TEXT = {"financial": "财务报表", "weather": "天气", "stock": "股票"}
 
+# 阈值校准复核说明（#76 阶段 ③）。**不写进 rules.py**：rationale 与 fingerprint 是规则属性，
+# 改它们会连带 tests/test_rules.py 与 evals/rule_eval.py（任务书「不做」）。
+# 这里只把复核结论附在生成文档的表头，规则本身一个字不动。
+CALIBRATION_NOTES = (
+    "阈值校准复核（2026-12-20，#76）：FIN-R001 的 20.0% 取自 6 家 444 个观测的 95 分位 20.4pp；",
+    "在 AV v2 的 12 家（846 个观测）上 p95 = 17.98pp、超阈 4.14%，阈值仍偏保守，**不重标定**。",
+)
+
 
 def _cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
@@ -40,6 +48,8 @@ def render_doc() -> str:
         "",
         "判据只读已落盘指标，不自己算数；命中值就是指标值，可在第 5 节逐项核对。",
         "阈值全部是经验线，**未按行业校准**，命中只作核查线索，不构成定性结论。",
+        "",
+        *[f"> {line}" for line in CALIBRATION_NOTES],
         "",
     ]
 

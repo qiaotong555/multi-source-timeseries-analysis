@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T10:50:15",
+  "generated_at": "2026-12-20T12:03:56",
   "source": "real",
   "model": "deepseek-chat",
   "plan": {
@@ -58,9 +58,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 10528.4,
-        "tokens_total": 26942,
-        "tokens_mean": 5388.4,
+        "wall_ms_mean": 11487.2,
+        "tokens_total": 26945,
+        "tokens_mean": 5389.0,
         "terminate": {
           "token_budget": 5
         },
@@ -81,9 +81,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 3011.0,
-        "tokens_total": 3101,
-        "tokens_mean": 3101.0,
+        "wall_ms_mean": 3709.0,
+        "tokens_total": 3100,
+        "tokens_mean": 3100.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -104,9 +104,9 @@
         "conclusions_mean": 32.0,
         "conclusions_min": 32,
         "conclusions_max": 32,
-        "wall_ms_mean": 5240.2,
-        "tokens_total": 27687,
-        "tokens_mean": 5537.4,
+        "wall_ms_mean": 5793.4,
+        "tokens_total": 27938,
+        "tokens_mean": 5587.6,
         "terminate": {
           "token_budget": 5
         },
@@ -127,7 +127,7 @@
         "conclusions_mean": 22.0,
         "conclusions_min": 22,
         "conclusions_max": 22,
-        "wall_ms_mean": 4301.0,
+        "wall_ms_mean": 4636.0,
         "tokens_total": 3255,
         "tokens_mean": 3255.0,
         "terminate": {
@@ -150,11 +150,12 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 11044.2,
-        "tokens_total": 30797,
-        "tokens_mean": 6159.4,
+        "wall_ms_mean": 11555.4,
+        "tokens_total": 28351,
+        "tokens_mean": 5670.2,
         "terminate": {
-          "model_finished": 5
+          "model_finished": 3,
+          "token_budget": 2
         },
         "scope_met_rate": null
       },
@@ -173,9 +174,9 @@
         "conclusions_mean": 41.0,
         "conclusions_min": 41,
         "conclusions_max": 41,
-        "wall_ms_mean": 3308.0,
-        "tokens_total": 4334,
-        "tokens_mean": 4334.0,
+        "wall_ms_mean": 4038.0,
+        "tokens_total": 4342,
+        "tokens_mean": 4342.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -196,9 +197,9 @@
         "conclusions_mean": 24.0,
         "conclusions_min": 24,
         "conclusions_max": 24,
-        "wall_ms_mean": 4287.8,
-        "tokens_total": 28718,
-        "tokens_mean": 5743.6,
+        "wall_ms_mean": 4480.0,
+        "tokens_total": 28739,
+        "tokens_mean": 5747.8,
         "terminate": {
           "token_budget": 1,
           "model_finished": 4
@@ -220,9 +221,9 @@
         "conclusions_mean": 18.0,
         "conclusions_min": 18,
         "conclusions_max": 18,
-        "wall_ms_mean": 1406.0,
-        "tokens_total": 3093,
-        "tokens_mean": 3093.0,
+        "wall_ms_mean": 1891.0,
+        "tokens_total": 3095,
+        "tokens_mean": 3095.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -243,9 +244,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 10627.8,
-        "tokens_total": 26429,
-        "tokens_mean": 5285.8,
+        "wall_ms_mean": 11406.0,
+        "tokens_total": 26428,
+        "tokens_mean": 5285.6,
         "terminate": {
           "token_budget": 5
         },
@@ -266,9 +267,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 2577.0,
-        "tokens_total": 3130,
-        "tokens_mean": 3130.0,
+        "wall_ms_mean": 3480.0,
+        "tokens_total": 3129,
+        "tokens_mean": 3129.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -289,9 +290,9 @@
         "conclusions_mean": 51.0,
         "conclusions_min": 51,
         "conclusions_max": 51,
-        "wall_ms_mean": 10670.0,
-        "tokens_total": 25571,
-        "tokens_mean": 5114.2,
+        "wall_ms_mean": 11235.8,
+        "tokens_total": 25538,
+        "tokens_mean": 5107.6,
         "terminate": {
           "token_budget": 5
         },
@@ -312,9 +313,9 @@
         "conclusions_mean": 40.0,
         "conclusions_min": 40,
         "conclusions_max": 40,
-        "wall_ms_mean": 2639.0,
-        "tokens_total": 3141,
-        "tokens_mean": 3141.0,
+        "wall_ms_mean": 3783.0,
+        "tokens_total": 3135,
+        "tokens_mean": 3135.0,
         "terminate": {
           "budget_exhausted": 1
         },
@@ -341,7 +342,7 @@
           "p_risk_outdoor": 0
         },
         "scope_met_rate": null,
-        "tokens_total": 166144
+        "tokens_total": 163939
       },
       "guided": {
         "runs": 6,
@@ -363,7 +364,7 @@
           "p_risk_outdoor": 0
         },
         "scope_met_rate": 1.0,
-        "tokens_total": 20054
+        "tokens_total": 20056
       }
     },
     "checks": {
@@ -376,7 +377,7 @@
   },
   "cases": [
     {
-      "run_id": "run_20261220_abbb622d",
+      "run_id": "run_20261220_c75ce680",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -417,18 +418,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 3724,
+      "elapsed_ms": 3742,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1101,
         "prompt_tokens": 4690,
-        "completion_tokens": 213,
-        "total_tokens": 4903,
+        "completion_tokens": 217,
+        "total_tokens": 4907,
         "cached_tokens": 3328
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "cc9a3be58b99db3a0af3d92153af580ca13925478a6c46382e18503c38695e0f",
+      "trajectory_sha256": "bcdc2ac9b7bcceb590606bb7d28dc5f03446a6a22f76c51bf5c3ea48c68b4324",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r1",
@@ -439,7 +440,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_62d79743",
+      "run_id": "run_20261220_c864adb6",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -480,18 +481,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10566,
+      "elapsed_ms": 10862,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1091,
+        "max_call_tokens": 1092,
         "prompt_tokens": 4884,
-        "completion_tokens": 232,
-        "total_tokens": 5116,
+        "completion_tokens": 222,
+        "total_tokens": 5106,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "75ea6efde1ea52c802e55789bd095fb5a13d34abe2a3ef2e3a43d7245dc4f4f2",
+      "trajectory_sha256": "703f4813e7004b775b1d117d0e6d8b3010a2ba09b2d704b9b56daf09b3b4f1ad",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r1",
@@ -502,7 +503,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_acfad36a",
+      "run_id": "run_20261220_d708fee0",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -541,18 +542,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10939,
+      "elapsed_ms": 11641,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1234,
+        "max_call_tokens": 1239,
         "prompt_tokens": 5886,
-        "completion_tokens": 275,
-        "total_tokens": 6161,
-        "cached_tokens": 3840
+        "completion_tokens": 278,
+        "total_tokens": 6164,
+        "cached_tokens": 3963
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "bd93fb1f5728f7061486a40c397e330cb41507e431f19c3078fbc9e5a056b561",
+      "trajectory_sha256": "d673a1a74e2cd1c96453cfcbebf940c9fbe5a147cea60988f1843c2e2cbcbd1b",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r1",
@@ -563,7 +564,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_6008ff3c",
+      "run_id": "run_20261220_5a44d77b",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -603,18 +604,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10608,
+      "elapsed_ms": 10844,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1218,
+        "max_call_tokens": 1216,
         "prompt_tokens": 5043,
-        "completion_tokens": 248,
-        "total_tokens": 5291,
+        "completion_tokens": 242,
+        "total_tokens": 5285,
         "cached_tokens": 3328
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "993e4475050fd856686d529f8f5584bc17114af667ecdb674fbb96ec52584ad4",
+      "trajectory_sha256": "30407bdb3f3d4a6328f46bba9aa3f473221dd761bdbdfc300d47ec97fcda04b3",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r1",
@@ -625,7 +626,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_8cc21dbb",
+      "run_id": "run_20261220_63430dd6",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -665,18 +666,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5836,
+      "elapsed_ms": 5307,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1261,
-        "prompt_tokens": 5248,
-        "completion_tokens": 213,
-        "total_tokens": 5461,
-        "cached_tokens": 3328
+        "max_call_tokens": 1305,
+        "prompt_tokens": 5378,
+        "completion_tokens": 209,
+        "total_tokens": 5587,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "39a1a83fa64fc482c90102eba67668148206425611ee0d35531aed45ce57e7a1",
+      "trajectory_sha256": "ad76ba038934c0a9ee17f8ba18fe36d7bbf3f70d7c9901cfd2200ecb3cdf8f00",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r1",
@@ -687,7 +688,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_539f284f",
+      "run_id": "run_20261220_144a041c",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -726,18 +727,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10448,
+      "elapsed_ms": 11297,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1295,
+        "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 227,
-        "total_tokens": 5394,
+        "completion_tokens": 223,
+        "total_tokens": 5390,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "41712fd3724d9285081c2c01fca5a5762da09ef157e64c3e1184b337446718ba",
+      "trajectory_sha256": "eb48c83a02490ba894416ee41dd85565625f8bfce753c6c17a95915db762a0a2",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r1",
@@ -748,7 +749,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_a284f171",
+      "run_id": "run_20261220_0161fba7",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -789,18 +790,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 4278,
+      "elapsed_ms": 4210,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1094,
-        "prompt_tokens": 5701,
-        "completion_tokens": 258,
-        "total_tokens": 5959,
-        "cached_tokens": 3968
+        "max_call_tokens": 1059,
+        "prompt_tokens": 5698,
+        "completion_tokens": 263,
+        "total_tokens": 5961,
+        "cached_tokens": 4096
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "caae33902483399cc11b491a5a5dc27404feadeb439d6f7a35133e65f8a55407",
+      "trajectory_sha256": "319c3a971d8a3fa092ee35ada2e8a4bb3fcea25a38d375e85aec14253537ce2d",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r2",
@@ -811,7 +812,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_ca550de7",
+      "run_id": "run_20261220_1179ae61",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -852,18 +853,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10978,
+      "elapsed_ms": 11136,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1092,
         "prompt_tokens": 4884,
-        "completion_tokens": 237,
-        "total_tokens": 5121,
+        "completion_tokens": 225,
+        "total_tokens": 5109,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "4f5d3ead7b3a212b3f784bb680737a589e82bdab70fe226415623fcbd3c228bd",
+      "trajectory_sha256": "7c3bc9493868e61d95f6e4033ba0a6ee3f8f83526327644acd868590556f0918",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r2",
@@ -874,7 +875,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_f8f94a32",
+      "run_id": "run_20261220_c8548833",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -913,10 +914,10 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10972,
+      "elapsed_ms": 11534,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1234,
+        "max_call_tokens": 1237,
         "prompt_tokens": 5886,
         "completion_tokens": 278,
         "total_tokens": 6164,
@@ -924,7 +925,7 @@
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "35496167108f9f1f04dfa97a96b2c1aa4ee5d2aadbbe595582a5d1f41d27d69a",
+      "trajectory_sha256": "5bbb8b90a7450ae4f548811be29c6ff71a24434a62177e3bdf2975ccdf0054fc",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r2",
@@ -935,7 +936,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_c216456d",
+      "run_id": "run_20261220_7b01f35c",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -975,18 +976,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10971,
+      "elapsed_ms": 11291,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1218,
+        "max_call_tokens": 1223,
         "prompt_tokens": 5043,
-        "completion_tokens": 249,
-        "total_tokens": 5292,
+        "completion_tokens": 247,
+        "total_tokens": 5290,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "ab776a4d01ab19a058f036394b67d506e3b67d5913eee039ff67f12af6e63c76",
+      "trajectory_sha256": "f3c3d0d09432bec1b7c4452fd86401bc1c761b3b9dc3a38ed6876bb9d6acc8fd",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r2",
@@ -997,7 +998,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_c348f23c",
+      "run_id": "run_20261220_56ae0872",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1037,18 +1038,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5123,
+      "elapsed_ms": 5902,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1305,
         "prompt_tokens": 5379,
-        "completion_tokens": 214,
-        "total_tokens": 5593,
+        "completion_tokens": 211,
+        "total_tokens": 5590,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "44ff833b1ab8a2f228a7f2b30e9759701b60b1a2ec876d8ba5017ab3068f0e69",
+      "trajectory_sha256": "9d898fbadc5f00b22903e81c985929bf493671a09201493b2c2b2e1c92fd4dac",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r2",
@@ -1059,7 +1060,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_339ab4de",
+      "run_id": "run_20261220_62ebea49",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1098,18 +1099,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10148,
+      "elapsed_ms": 11501,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1289,
+        "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 220,
-        "total_tokens": 5387,
+        "completion_tokens": 219,
+        "total_tokens": 5386,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "8a21b0e351b480384e91e9a7fa73c6478efd8860981079716b8ba9929ece97ec",
+      "trajectory_sha256": "b38eabab1c3f964d3f63413e7f2286bc5f2f1974ff5f6f8ead0a802ffa6785d3",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r2",
@@ -1120,7 +1121,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_b441a5e0",
+      "run_id": "run_20261220_d0c15858",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -1161,18 +1162,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5066,
+      "elapsed_ms": 4973,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1094,
-        "prompt_tokens": 5701,
-        "completion_tokens": 256,
-        "total_tokens": 5957,
-        "cached_tokens": 4349
+        "max_call_tokens": 1056,
+        "prompt_tokens": 5698,
+        "completion_tokens": 260,
+        "total_tokens": 5958,
+        "cached_tokens": 3968
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "f5407bf3cc74d64fde185697e8df2d05c5929256f8a7165cc1553ab87e69b055",
+      "trajectory_sha256": "a108b35fe1b00fd981ece77f75d26c3f679262200d309f417982cf0ae27a799f",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r3",
@@ -1183,7 +1184,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_be167ff9",
+      "run_id": "run_20261220_67821338",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1224,18 +1225,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10863,
+      "elapsed_ms": 11308,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1092,
+        "max_call_tokens": 1091,
         "prompt_tokens": 4884,
-        "completion_tokens": 232,
-        "total_tokens": 5116,
-        "cached_tokens": 3200
+        "completion_tokens": 227,
+        "total_tokens": 5111,
+        "cached_tokens": 3456
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "e92daa22a40b776290c18287e67d15c8d31d95338c2d45a89d7e250367a28fab",
+      "trajectory_sha256": "63bcb1642c258ffb74ee57dd25d3b4c47bf469b8dd164bd75a43643b9dd5cb57",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r3",
@@ -1246,7 +1247,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_ebca77bb",
+      "run_id": "run_20261220_e2dda86a",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1285,18 +1286,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11056,
+      "elapsed_ms": 11715,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1229,
+        "max_call_tokens": 1232,
         "prompt_tokens": 5886,
-        "completion_tokens": 267,
-        "total_tokens": 6153,
+        "completion_tokens": 272,
+        "total_tokens": 6158,
         "cached_tokens": 3840
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "0e46e3e35b6f7edc6aa84a20437bcfac4518733e69db3865b44b7ff2b1b1f0cb",
+      "trajectory_sha256": "c4623fce95e1a9cb85297b381afff7863dac4da3ecb968e2c78429b284296282",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r3",
@@ -1307,7 +1308,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_329e3626",
+      "run_id": "run_20261220_2556d990",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1347,18 +1348,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10106,
+      "elapsed_ms": 11349,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1216,
+        "max_call_tokens": 1209,
         "prompt_tokens": 5043,
-        "completion_tokens": 241,
-        "total_tokens": 5284,
+        "completion_tokens": 236,
+        "total_tokens": 5279,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "fbde519dd5aa5e0d6454b471891180ca7b63d406cccccbb9f64301aab744d870",
+      "trajectory_sha256": "d65b0a1a7d5e2f60b2acbc2713a734f7725ae7a845c85c83d7fed8e73a9802f9",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r3",
@@ -1369,7 +1370,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_b7264ade",
+      "run_id": "run_20261220_5d64e2b2",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1409,18 +1410,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5035,
+      "elapsed_ms": 6151,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1263,
-        "prompt_tokens": 5248,
-        "completion_tokens": 208,
-        "total_tokens": 5456,
-        "cached_tokens": 3584
+        "max_call_tokens": 1306,
+        "prompt_tokens": 5378,
+        "completion_tokens": 210,
+        "total_tokens": 5588,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "c9ee288cef98905b2d3203bdf8ff28d1aba796ab3a6ca805d5096f77f7a8b9d2",
+      "trajectory_sha256": "619ab9820ad28d495d9a994b965d6c9a6887322b726097280059a4fdf150b8ec",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r3",
@@ -1431,7 +1432,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_0a5a68bc",
+      "run_id": "run_20261220_04acadbd",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1470,18 +1471,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10583,
+      "elapsed_ms": 11214,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 221,
-        "total_tokens": 5388,
-        "cached_tokens": 3200
+        "completion_tokens": 222,
+        "total_tokens": 5389,
+        "cached_tokens": 3456
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "9692d1fdb1a3928e5db124dc9e8a40ae2a40793ba3b74fb527bea18e3f3fc0b7",
+      "trajectory_sha256": "610cdb29631a8bd176ded073a602e725aff5969f8d220c740b26ea27a6409158",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r3",
@@ -1492,7 +1493,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_ed110344",
+      "run_id": "run_20261220_d9e5b49c",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -1533,18 +1534,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 4066,
+      "elapsed_ms": 4614,
       "tokens": {
         "calls": 6,
-        "max_call_tokens": 1094,
-        "prompt_tokens": 5701,
-        "completion_tokens": 253,
-        "total_tokens": 5954,
-        "cached_tokens": 3968
+        "max_call_tokens": 1059,
+        "prompt_tokens": 5698,
+        "completion_tokens": 255,
+        "total_tokens": 5953,
+        "cached_tokens": 4352
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "0acbf57ec808235b6d322bb7ec68e298a05217cae45660bdc1cfb3653da8245f",
+      "trajectory_sha256": "aea11de1c5b999cb96e3c6dbe42f4c14c21b25a3b74ca8b5d1f6f499c46077ba",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r4",
@@ -1555,7 +1556,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_103e10b0",
+      "run_id": "run_20261220_6f02effb",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1596,18 +1597,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10414,
+      "elapsed_ms": 11424,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1092,
         "prompt_tokens": 4884,
-        "completion_tokens": 227,
-        "total_tokens": 5111,
-        "cached_tokens": 3456
+        "completion_tokens": 225,
+        "total_tokens": 5109,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "ae64e4f50565693ff03ac049ff9c3d5e64099d161ba0e9970a6ed7a24cbbc4c2",
+      "trajectory_sha256": "227b3fa2ad74e133ed1c8892aa708920a8d1e870338580d7d2afcaef53112f16",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r4",
@@ -1618,14 +1619,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_b45b897c",
+      "run_id": "run_20261220_4f43fac2",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "token_budget",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -1657,18 +1658,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11140,
+      "elapsed_ms": 11461,
       "tokens": {
-        "calls": 6,
-        "max_call_tokens": 1228,
-        "prompt_tokens": 5886,
-        "completion_tokens": 272,
-        "total_tokens": 6158,
-        "cached_tokens": 3840
+        "calls": 5,
+        "max_call_tokens": 1069,
+        "prompt_tokens": 4706,
+        "completion_tokens": 226,
+        "total_tokens": 4932,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "391aa2611ebe49e11f22ad2e107777863002c7bf481e514420fd5a2ab73a7224",
+      "trajectory_sha256": "198b47dbb01a0e03826309e51ecf38dacbfa0a92d82adf722fef87ab49618c4e",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r4",
@@ -1679,7 +1680,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_d5e90c7c",
+      "run_id": "run_20261220_2aa659ae",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1719,18 +1720,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10640,
+      "elapsed_ms": 11564,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1211,
+        "max_call_tokens": 1210,
         "prompt_tokens": 5043,
-        "completion_tokens": 241,
-        "total_tokens": 5284,
+        "completion_tokens": 239,
+        "total_tokens": 5282,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "f6077994607b432c96351974b1f1f2b36f7e541357862b74b0eb9223caafb8c1",
+      "trajectory_sha256": "23900fe00e9aa0c14ce4f3e7c0bdedb406b6f4cd9e12e15a5c7ea227e02657c5",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r4",
@@ -1741,7 +1742,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_a2a6d2f0",
+      "run_id": "run_20261220_da11b1e1",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -1781,18 +1782,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5067,
+      "elapsed_ms": 5878,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1305,
         "prompt_tokens": 5378,
-        "completion_tokens": 207,
-        "total_tokens": 5585,
-        "cached_tokens": 3200
+        "completion_tokens": 206,
+        "total_tokens": 5584,
+        "cached_tokens": 3328
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "d1cde51a9d519a62326cb17cbb12102d2bce5c0fa09798548b2e2db44cd88f60",
+      "trajectory_sha256": "927cefc9ad53532d19fe7eddbdf3caf2f38cb0136e6610d7c26529f916e91df3",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r4",
@@ -1803,7 +1804,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_cc98d699",
+      "run_id": "run_20261220_87e8280f",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1842,18 +1843,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10531,
+      "elapsed_ms": 11671,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 215,
-        "total_tokens": 5382,
-        "cached_tokens": 3584
+        "completion_tokens": 225,
+        "total_tokens": 5392,
+        "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "7ad5f59275120bf76593844f713dd78ab3b32dbbdff2ebbe65a033066c827d2d",
+      "trajectory_sha256": "06aaf1edae52084b2c8a6c8acb52dda9c57c5150e43c170fa7d0a4499128e1b8",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r4",
@@ -1864,7 +1865,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_6562f515",
+      "run_id": "run_20261220_9b66e063",
       "status": "succeeded",
       "conclusions": 24,
       "evidence": 24,
@@ -1905,18 +1906,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 4305,
+      "elapsed_ms": 4861,
       "tokens": {
         "calls": 6,
         "max_call_tokens": 1056,
         "prompt_tokens": 5698,
-        "completion_tokens": 247,
-        "total_tokens": 5945,
+        "completion_tokens": 262,
+        "total_tokens": 5960,
         "cached_tokens": 4096
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "ded64aa376b6367b52942f2fd81dc4cb5fc4f027b70cc437ecfe5fc0dadaca28",
+      "trajectory_sha256": "bc1ca2ff54dc28cb1dc334eef2885bf0f4c49749721fa3b83555473df4763a99",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__free_r5",
@@ -1927,7 +1928,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_60f281ca",
+      "run_id": "run_20261220_9bbfce78",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -1968,18 +1969,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10529,
+      "elapsed_ms": 11449,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1093,
+        "max_call_tokens": 1092,
         "prompt_tokens": 4884,
-        "completion_tokens": 223,
-        "total_tokens": 5107,
-        "cached_tokens": 3200
+        "completion_tokens": 219,
+        "total_tokens": 5103,
+        "cached_tokens": 3328
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "dd13c30d85af960d0d75fdf8b491d9ab87f5465e40f16fd01de00365e6a00c56",
+      "trajectory_sha256": "33a21c2e1dc091ab2b5bc1ef0d3cd9b852da1edebcba363f06b9e9ac6c173b6c",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__free_r5",
@@ -1990,14 +1991,14 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_1a6336a3",
+      "run_id": "run_20261220_b9bf2f72",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
       "mode": "agent",
       "steps": 5,
       "max_steps": 8,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "token_budget",
       "allowed_tools": [
         "compute_metrics",
         "analyze_spectrum",
@@ -2029,18 +2030,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 11114,
+      "elapsed_ms": 11426,
       "tokens": {
-        "calls": 6,
-        "max_call_tokens": 1235,
-        "prompt_tokens": 5886,
-        "completion_tokens": 275,
-        "total_tokens": 6161,
-        "cached_tokens": 3968
+        "calls": 5,
+        "max_call_tokens": 1069,
+        "prompt_tokens": 4706,
+        "completion_tokens": 227,
+        "total_tokens": 4933,
+        "cached_tokens": 3323
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "1d6b1c2c61503d73ec90b809a369bb017ecfd4b3132057c4253051039723c162",
+      "trajectory_sha256": "ed5adeba8ff02af016db3d5a2d114a0a382825a105695204f2ef7d4483ced7df",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__free_r5",
@@ -2051,7 +2052,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_51b82a3a",
+      "run_id": "run_20261220_a99a9727",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -2091,18 +2092,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10814,
+      "elapsed_ms": 11982,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1211,
+        "max_call_tokens": 1217,
         "prompt_tokens": 5043,
-        "completion_tokens": 235,
-        "total_tokens": 5278,
+        "completion_tokens": 249,
+        "total_tokens": 5292,
         "cached_tokens": 3200
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "e9b44a2c65b7e3d6217b2a40fabb453b5255cf036082eb63dfe9664a8a0a2c35",
+      "trajectory_sha256": "c97eee84f2ff5ce3b56bab99bcc554be5bc14a0044d7a0f87ab08615be8d077c",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__free_r5",
@@ -2113,7 +2114,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_f5970586",
+      "run_id": "run_20261220_0b5db378",
       "status": "succeeded",
       "conclusions": 32,
       "evidence": 32,
@@ -2153,18 +2154,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 5140,
+      "elapsed_ms": 5729,
       "tokens": {
         "calls": 5,
         "max_call_tokens": 1306,
         "prompt_tokens": 5378,
-        "completion_tokens": 214,
-        "total_tokens": 5592,
-        "cached_tokens": 3200
+        "completion_tokens": 211,
+        "total_tokens": 5589,
+        "cached_tokens": 3584
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "addccd8be6a560f9a7f028e0212a7ff3e60585254b4b5d16ec66e89e0505b2f2",
+      "trajectory_sha256": "f593fd718181f9a5528f2bcb46e06c957ed0fedd32f9cbe33ec5cf47bccf54a4",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_station__free_r5",
@@ -2175,7 +2176,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_2035d345",
+      "run_id": "run_20261220_3a1237d6",
       "status": "succeeded",
       "conclusions": 51,
       "evidence": 51,
@@ -2214,18 +2215,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 0,
-      "elapsed_ms": 10932,
+      "elapsed_ms": 11753,
       "tokens": {
         "calls": 5,
-        "max_call_tokens": 1295,
+        "max_call_tokens": 1292,
         "prompt_tokens": 5167,
-        "completion_tokens": 224,
-        "total_tokens": 5391,
-        "cached_tokens": 3200
+        "completion_tokens": 221,
+        "total_tokens": 5388,
+        "cached_tokens": 3584
       },
       "scope_met": null,
       "extra_used": null,
-      "trajectory_sha256": "1bad533e8cc54c3c89adba3647b46ae052f71850a5597067bc6e01dbb35b52e9",
+      "trajectory_sha256": "21de73431152c7e43473ed74eb2fc2f3749119c24ac3788566e20ff6d09488ac",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__free_r5",
@@ -2236,7 +2237,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_766edb00",
+      "run_id": "run_20261220_5476db7a",
       "status": "succeeded",
       "conclusions": 18,
       "evidence": 18,
@@ -2281,18 +2282,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 1406,
+      "elapsed_ms": 1891,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1146,
+        "max_call_tokens": 1150,
         "prompt_tokens": 2967,
-        "completion_tokens": 126,
-        "total_tokens": 3093,
-        "cached_tokens": 2176
+        "completion_tokens": 128,
+        "total_tokens": 3095,
+        "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "11151b05e5f87e55964f965bd22b9c36ef68b5ed156beb54dc93b15c355f2cb5",
+      "trajectory_sha256": "bcc77fce71583309bc1bef1c5e1ebd863442a1fe2fa9d2113ec2d688e44395d3",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_temp__guided_r1",
@@ -2303,7 +2304,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_b3e9f38c",
+      "run_id": "run_20261220_18027677",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2348,18 +2349,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 2639,
+      "elapsed_ms": 3783,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1140,
+        "max_call_tokens": 1141,
         "prompt_tokens": 2998,
-        "completion_tokens": 143,
-        "total_tokens": 3141,
+        "completion_tokens": 137,
+        "total_tokens": 3135,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "8fd210c0a4d82edc4898691d1d0ee3845ba8f5cac2984600f57a80d71e19d29a",
+      "trajectory_sha256": "257af00d6728143efc3fc4197f74cd7e1fee63f2126b477b5f1e8aca798dc7fa",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_outdoor__guided_r1",
@@ -2370,7 +2371,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_aa20c633",
+      "run_id": "run_20261220_cd5d03c4",
       "status": "succeeded",
       "conclusions": 41,
       "evidence": 41,
@@ -2413,18 +2414,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 3308,
+      "elapsed_ms": 4038,
       "tokens": {
         "calls": 4,
         "max_call_tokens": 1157,
         "prompt_tokens": 4148,
-        "completion_tokens": 186,
-        "total_tokens": 4334,
+        "completion_tokens": 194,
+        "total_tokens": 4342,
         "cached_tokens": 2684
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "8e72e08326c617381a771cfd1a9ef25e18e81b41e0e6d59f1d70be3e7055b958",
+      "trajectory_sha256": "55152d8454dc76461e60b67b1b7852a178a1e10805943431df095bc3589d307a",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_open_hidden__guided_r1",
@@ -2435,7 +2436,7 @@
       "kind": "open"
     },
     {
-      "run_id": "run_20261220_55c21ed5",
+      "run_id": "run_20261220_31c5350d",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2479,18 +2480,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 2577,
+      "elapsed_ms": 3480,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1133,
+        "max_call_tokens": 1129,
         "prompt_tokens": 2985,
-        "completion_tokens": 145,
-        "total_tokens": 3130,
+        "completion_tokens": 144,
+        "total_tokens": 3129,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "59388d181ddf4e3d583207876450571d8225e9dfe47ad1fa2f2e57efdc76c0e3",
+      "trajectory_sha256": "9540927769d58d319bab21b1488601d68a8af4377124d68c239e5ba136c1537f",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_risk_night__guided_r1",
@@ -2501,7 +2502,7 @@
       "kind": "risk"
     },
     {
-      "run_id": "run_20261220_43b1d127",
+      "run_id": "run_20261220_1176b4c5",
       "status": "succeeded",
       "conclusions": 22,
       "evidence": 22,
@@ -2542,7 +2543,7 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 4301,
+      "elapsed_ms": 4636,
       "tokens": {
         "calls": 3,
         "max_call_tokens": 1299,
@@ -2564,7 +2565,7 @@
       "kind": "compare"
     },
     {
-      "run_id": "run_20261220_fc873ae0",
+      "run_id": "run_20261220_bc456c67",
       "status": "succeeded",
       "conclusions": 40,
       "evidence": 40,
@@ -2607,18 +2608,18 @@
       "guard_violations": 0,
       "guard_by_kind": {},
       "rejects": 1,
-      "elapsed_ms": 3011,
+      "elapsed_ms": 3709,
       "tokens": {
         "calls": 3,
-        "max_call_tokens": 1127,
+        "max_call_tokens": 1124,
         "prompt_tokens": 2961,
-        "completion_tokens": 140,
-        "total_tokens": 3101,
+        "completion_tokens": 139,
+        "total_tokens": 3100,
         "cached_tokens": 1920
       },
       "scope_met": true,
       "extra_used": 1,
-      "trajectory_sha256": "9e53bef63e6abd0a5c1353b7efdcce0165273a24e01e687b777adbf2b77dd12c",
+      "trajectory_sha256": "303570f7094fb69d8535795668258cf17154e83bde225f1a0b6691c0b762a0b8",
       "replay_ok": null,
       "replay_source": null,
       "case": "p_compare_season__guided_r1",

@@ -32,6 +32,13 @@ MEDIAN_RATIOS: tuple[str, ...] = (
 NOTE = ("样本内同行中位数：预选大公司子集，不是全行业分位；各公司取各自最新 TTM，"
         "财季末不同；组内公司数 ≥20 且该比率有效值 ≥20 才计算")
 
+# 负权益公司在中位数里的处理（#76 阶段 ③）。
+# `summarize` 是纯函数，只读 scenario_metrics 的公司比率行，**读不到原始面板**，
+# 因此这里只能标记「权益乘数 ≤ 0」的公司——恒等式缺口不在本层判断（见 datacheck）。
+NEGATIVE_EQUITY_NOTE = ("组内 {n} 家权益乘数 ≤ 0（{syms}）：净资产为负或接近零，"
+                        "ROE / 资产负债率 / 权益乘数的中位数含这类公司，"
+                        "「净资产为负时杠杆效应无经济含义」，引用时需自行剔除")
+
 
 class IndustryMapError(ValueError):
     """行业映射文件不合法（缺文件、坏 JSON、schema 不符、symbol 重复、SIC 非四位码）。"""
@@ -125,7 +132,16 @@ def summarize(rows, industry_map: dict, min_size: int = MIN_GROUP_SIZE) -> dict:
         n = len(members)
         group = {"sic": sic, "sic_description": desc, "tickers": members,
                  "n_companies": n, "eligible": n >= min_size,
-                 "reason": None, "medians": {}, "ratio_notes": {}}
+                 "reason": None, "medians": {}, "ratio_notes": {},
+                 "data_caveats": []}
+        # 负权益样本构成（#76 ③）：即使组不达标也要写——「样本里混着负权益公司」是事实，
+        # 不是「够不够格算中位数」的问题。
+        neg = sorted(s for s in members
+                     if f"fin.equity_multiplier@{s}" in values
+                     and values[f"fin.equity_multiplier@{s}"] <= 0)
+        if neg:
+            group["data_caveats"].append(NEGATIVE_EQUITY_NOTE.format(n=len(neg), syms="、".join(neg)))
+            group["negative_equity_tickers"] = neg
         if n < min_size:
             group["reason"] = f"n={n} < {min_size}（组内公司数不足，不计算同行中位数）"
             groups.append(group)
