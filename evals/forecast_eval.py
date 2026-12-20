@@ -30,6 +30,7 @@ for _p in (SRC, ROOT):
 
 from mtsa import forecast, io_loaders, preprocess, prob_forecast, profiler, quality  # noqa: E402
 from mtsa.scenarios.weather import WeatherAdapter  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 V2 = os.path.join(FIX, "weather_eval_v2.csv")
@@ -403,7 +404,8 @@ def main() -> int:
     doc["summary"]["passed"] = {"F3": f3, "F4": f4, "F4_note": not summary["missing_reason"],
                                 "F5": f5, "F6": f6}
     with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2, default=str)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2, default=str)
+    write_sidecar(OUT_JSON)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(render_md(doc))
     print()

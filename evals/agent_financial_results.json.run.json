@@ -1,0 +1,23 @@
+{
+ "artifact": "evals/agent_financial_results.json",
+ "artifact_sha1": "23bca354b9fb729c7408c2a75b92992f8b49836d",
+ "deps": [
+  "src/mtsa/agent_runtime.py",
+  "src/mtsa/engine.py",
+  "src/mtsa/scenarios/financial.py",
+  "evals/agent_financial_eval.py"
+ ],
+ "generated_at": "2026-12-20T13:19:24+08:00",
+ "model": "deepseek-chat",
+ "schema": 1,
+ "src_sha1": "1816ecee6fcb18a8e5049ffbb8918644a450898b",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

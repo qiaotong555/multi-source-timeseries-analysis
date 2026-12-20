@@ -28,6 +28,7 @@ import sys
 from datetime import datetime
 
 import pandas as pd
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -264,7 +265,8 @@ def main() -> int:
     doc = evaluate()
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+        f.write(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+    write_sidecar(OUT_JSON)
     with open(OUT_MD, "w", encoding="utf-8", newline="\n") as f:
         f.write(_render_md(doc))
     print(_render_md(doc))

@@ -23,7 +23,9 @@ def _load(name: str, producer: str) -> dict[str, Any]:
                 "reason": f"{name} 不存在，请先运行 {producer}"}
     try:
         with open(path, encoding="utf-8") as f:
-            return {"available": True, "data": json.load(f), "path": path}
+            # 记录仓库相对路径：产物里不留本机绝对路径，换机器/换克隆才能逐字节比对。
+            return {"available": True, "data": json.load(f),
+                    "path": os.path.relpath(path, ROOT).replace(os.sep, "/")}
     except Exception as exc:                      # noqa: BLE001
         return {"available": False, "reason": f"{name} 解析失败：{exc}"}
 

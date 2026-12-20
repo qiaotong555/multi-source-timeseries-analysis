@@ -44,9 +44,9 @@ def main(argv: Optional[list[str]] = None) -> int:
            **compare(a, b)}
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(res, f, ensure_ascii=False, indent=2)
+        json.dump(res, f, ensure_ascii=False, sort_keys=True, indent=2)
         f.write("\n")
-    print(json.dumps(res, ensure_ascii=False, indent=2))
+    print(json.dumps(res, ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if res["identical"] else 1
 
 

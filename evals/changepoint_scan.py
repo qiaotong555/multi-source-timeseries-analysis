@@ -198,7 +198,7 @@ def main() -> int:
     print(json.dumps({k: res[k] for k in
                       ("detection_rate", "key_delta_detection_rate",
                        "detection_rate_by_delta", "error_stats")},
-                     ensure_ascii=False, indent=2))
+                     ensure_ascii=False, sort_keys=True, indent=2))
     return 0
 
 

@@ -1,0 +1,22 @@
+{
+ "artifact": "evals/llm_eval_results.json",
+ "artifact_sha1": "b2c1f99a4ab03aa1329ae1199b02c22cdd656b9e",
+ "deps": [
+  "src/mtsa/planner.py",
+  "src/mtsa/scenarios/*.py",
+  "evals/llm_eval.py"
+ ],
+ "generated_at": "2026-12-20T13:20:21+08:00",
+ "model": "deepseek-chat",
+ "schema": 1,
+ "src_sha1": "145cb58276915c7a4c61a5869af0c3e5b8f6e35a",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

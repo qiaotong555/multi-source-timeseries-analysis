@@ -1085,7 +1085,7 @@ def main(argv=None) -> int:
            "findings": findings, "headline": headline,
            "runs": [{k: v for k, v in r.items() if not k.startswith("_")} for r in runs]}
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2, default=str)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2, default=str)
     with open(args.md, "w", encoding="utf-8") as f:
         f.write(render_md(doc))
     print()

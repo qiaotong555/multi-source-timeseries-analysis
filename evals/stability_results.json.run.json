@@ -1,0 +1,21 @@
+{
+ "artifact": "evals/stability_results.json",
+ "artifact_sha1": "c2cdae257bf649c19965120ecfa05aa034a6161f",
+ "deps": [
+  "src/mtsa/**/*.py",
+  "evals/stability_eval.py"
+ ],
+ "generated_at": "2026-12-20T13:36:58+08:00",
+ "model": "deepseek-chat",
+ "schema": 1,
+ "src_sha1": "1238d7d9b1effba3f0c51bd1bdf96467180b9181",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

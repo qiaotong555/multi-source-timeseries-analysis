@@ -1,0 +1,21 @@
+{
+ "artifact": "evals/test_logs/summary.json",
+ "artifact_sha1": "24096ef6ba9195243e1d50552641ec8d71e14c1a",
+ "deps": [
+  "src/mtsa/**/*.py",
+  "tests/*.py"
+ ],
+ "generated_at": "2026-12-20T14:03:08+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "e1859f81386565b2bb8a0ae8670efc29f2342419",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

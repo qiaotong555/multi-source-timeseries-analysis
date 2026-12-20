@@ -161,7 +161,7 @@ def collect() -> dict:
 
 def main() -> int:
     doc = collect()
-    OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
     print("| 指标 | 值 | 口径 |")
     print("| --- | --- | --- |")

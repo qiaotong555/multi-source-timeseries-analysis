@@ -36,6 +36,7 @@ import mtsa.engine as engine
 from mtsa.models import AnalysisRequest
 
 from evals.agent_eval import CASES, WEATHER_CSV, _ensure_fixtures, metrics_from_result
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, "fixtures")
@@ -207,7 +208,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     result["ok"] = all(s["passed"] for s in result["scopes"])
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, ensure_ascii=False, indent=2)
+        json.dump(result, fh, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(args.out, model=os.environ.get("MTSA_LLM_MODEL") or None)
     print()
     print(format_table(result))
     print()

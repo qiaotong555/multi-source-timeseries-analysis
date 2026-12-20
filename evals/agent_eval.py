@@ -56,8 +56,22 @@ from mtsa.agent_runtime import WEATHER_AGENT_TOOLS, AgentRunner
 from mtsa.llm_client import client_from_env
 from mtsa.models import AnalysisRequest
 from mtsa.observation import ENGINE_COVERS, TOOL_COVERS
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _rel(path):
+    """把绝对路径记成仓库相对路径；已是相对、None 或跨盘时原样返回。
+
+    产物里不留本机绝对路径——否则换机器/换克隆后「逐字节 0 差异」不可能成立。
+    """
+    if not path or not os.path.isabs(path):
+        return path
+    try:
+        return os.path.relpath(path, ROOT).replace(os.sep, "/")
+    except ValueError:          # 跨盘符（Windows）无法 relpath
+        return path
 FIX = os.path.join(ROOT, "fixtures")
 DEFAULT_OUT = os.path.join(ROOT, "evals", "agent_eval_results.json")
 DEFAULT_OUT_ROOT = os.path.join(ROOT, "artifacts", "agent_eval")
@@ -195,7 +209,7 @@ def metrics_from_result(doc: dict[str, Any], expect: Optional[list[str]] = None,
         "extra_used": (agent.get("scope") or {}).get("extra_used"),
         "trajectory_sha256": agent.get("trajectory_sha256"),
         "replay_ok": (None if not replay_block else bool(replay_block.get("match"))),
-        "replay_source": replay_block.get("source"),
+        "replay_source": _rel(replay_block.get("source")),
     }
 
 
@@ -562,7 +576,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("  跳过：%s" % note)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(args.out, model=os.environ.get("MTSA_LLM_MODEL") or None)
     print()
     print("结果已写入：", args.out)
     return 0 if result["summary"]["passed"] else 1

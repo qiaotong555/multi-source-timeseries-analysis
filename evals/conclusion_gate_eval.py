@@ -38,6 +38,7 @@ from evals.conclusion_common import (  # noqa: E402
 from evals.split_eval import rule_planner_env  # noqa: E402
 from mtsa.engine import run_analysis  # noqa: E402
 from mtsa.models import AnalysisRequest  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 DATA = os.path.join(FIX, "weather_eval_v2.csv")
@@ -589,7 +590,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "partial": not gate["checks"],
     }
     with open(out_json, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2, default=str)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2, default=str)
+    write_sidecar(out_json, model=doc.get("model"))
     with open(out_md, "w", encoding="utf-8") as f:
         f.write(render_md(doc))
     print()

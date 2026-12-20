@@ -1,434 +1,432 @@
 {
-  "source": "real",
-  "model": "deepseek-chat",
-  "planner": "rule",
-  "n_cases": 13,
-  "pipeline": {
-    "success": 13,
-    "mean_steps": 5,
-    "mean_conclusions": 51,
-    "mean_evidence": 51,
-    "mean_wall_ms": 14885.69,
-    "mean_rule_plan_coverage": 1.0,
-    "mean_need_coverage": 1.0,
-    "tokens_total": 0
-  },
   "agent": {
-    "success": 13,
-    "mean_steps": 2.69,
-    "mean_conclusions": 40.62,
-    "mean_evidence": 40.62,
-    "mean_wall_ms": 14115,
-    "mean_rule_plan_coverage": 0.69,
+    "mean_conclusions": 41.08,
+    "mean_evidence": 41.08,
     "mean_need_coverage": 1.0,
-    "tokens_total": 52984,
-    "tokens_avg_per_run": 4075.7
+    "mean_rule_plan_coverage": 0.7,
+    "mean_steps": 2.77,
+    "mean_wall_ms": 13628,
+    "success": 13,
+    "tokens_avg_per_run": 4156.4,
+    "tokens_total": 54033
   },
-  "deltas": {
-    "mean_conclusions": -10.38,
-    "mean_evidence": -10.38,
-    "mean_wall_ms": -770.7,
-    "mean_rule_plan_coverage": -0.31
-  },
-  "checks": {
-    "pipeline 全部成功": true,
-    "agent 全部成功": true,
-    "agent 需求覆盖不低于 pipeline": true
-  },
-  "passed": true,
   "cases": [
     {
+      "agent": {
+        "conclusions": 44,
+        "evidence": 44,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.5,
+        "status": "succeeded",
+        "steps": 2,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2048,
+          "calls": 3,
+          "completion_tokens": 131,
+          "max_call_tokens": 1279,
+          "prompt_tokens": 3182,
+          "total_tokens": 3313
+        },
+        "wall_ms": 9273
+      },
       "case": "wx_trend",
+      "delta": {
+        "conclusions": -7,
+        "evidence": -7,
+        "steps": -3,
+        "wall_ms": -5648
+      },
       "expect": [
         "trend",
         "seasonal",
         "extreme"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 15302,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 2,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 44,
-        "evidence": 44,
-        "rule_plan_coverage": 0.5,
         "need_coverage": 1.0,
-        "wall_ms": 10016,
-        "tokens": {
-          "calls": 3,
-          "max_call_tokens": 1271,
-          "prompt_tokens": 3182,
-          "completion_tokens": 123,
-          "total_tokens": 3305,
-          "cached_tokens": 2048
-        }
-      },
-      "delta": {
-        "conclusions": -7,
-        "evidence": -7,
-        "wall_ms": -5286,
-        "steps": -3
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14921
       }
     },
     {
+      "agent": {
+        "conclusions": 41,
+        "evidence": 41,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.9167,
+        "status": "succeeded",
+        "steps": 4,
+        "terminate_reason": "model_finished",
+        "tokens": {
+          "cached_tokens": 3840,
+          "calls": 5,
+          "completion_tokens": 244,
+          "max_call_tokens": 1250,
+          "prompt_tokens": 5386,
+          "total_tokens": 5630
+        },
+        "wall_ms": 16515
+      },
       "case": "wx_anomaly",
+      "delta": {
+        "conclusions": -10,
+        "evidence": -10,
+        "steps": -1,
+        "wall_ms": 2398
+      },
       "expect": [
         "anomaly",
         "changepoint"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14658,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 4,
-        "terminate_reason": "model_finished",
-        "conclusions": 41,
-        "evidence": 41,
-        "rule_plan_coverage": 0.9167,
         "need_coverage": 1.0,
-        "wall_ms": 17951,
-        "tokens": {
-          "calls": 5,
-          "max_call_tokens": 1260,
-          "prompt_tokens": 5386,
-          "completion_tokens": 261,
-          "total_tokens": 5647,
-          "cached_tokens": 3840
-        }
-      },
-      "delta": {
-        "conclusions": -10,
-        "evidence": -10,
-        "wall_ms": 3293,
-        "steps": -1
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14117
       }
     },
     {
+      "agent": {
+        "conclusions": 34,
+        "evidence": 34,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.75,
+        "status": "succeeded",
+        "steps": 2,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2048,
+          "calls": 3,
+          "completion_tokens": 138,
+          "max_call_tokens": 1092,
+          "prompt_tokens": 3005,
+          "total_tokens": 3143
+        },
+        "wall_ms": 15377
+      },
       "case": "wx_corr",
+      "delta": {
+        "conclusions": -17,
+        "evidence": -17,
+        "steps": -3,
+        "wall_ms": 915
+      },
       "expect": [
         "corr",
         "lag"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14780,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 2,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 34,
-        "evidence": 34,
-        "rule_plan_coverage": 0.75,
         "need_coverage": 1.0,
-        "wall_ms": 15952,
-        "tokens": {
-          "calls": 3,
-          "max_call_tokens": 1090,
-          "prompt_tokens": 3005,
-          "completion_tokens": 137,
-          "total_tokens": 3142,
-          "cached_tokens": 2048
-        }
-      },
-      "delta": {
-        "conclusions": -17,
-        "evidence": -17,
-        "wall_ms": 1172,
-        "steps": -3
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14462
       }
     },
     {
+      "agent": {
+        "conclusions": 44,
+        "evidence": 44,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.8333,
+        "status": "succeeded",
+        "steps": 3,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2816,
+          "calls": 4,
+          "completion_tokens": 197,
+          "max_call_tokens": 1184,
+          "prompt_tokens": 4191,
+          "total_tokens": 4388
+        },
+        "wall_ms": 17696
+      },
       "case": "wx_stationary",
+      "delta": {
+        "conclusions": -7,
+        "evidence": -7,
+        "steps": -2,
+        "wall_ms": 3542
+      },
       "expect": [
         "stationarity",
         "autocorr"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14598,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 3,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 44,
-        "evidence": 44,
-        "rule_plan_coverage": 0.8333,
         "need_coverage": 1.0,
-        "wall_ms": 16757,
-        "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1179,
-          "prompt_tokens": 4191,
-          "completion_tokens": 194,
-          "total_tokens": 4385,
-          "cached_tokens": 2816
-        }
-      },
-      "delta": {
-        "conclusions": -7,
-        "evidence": -7,
-        "wall_ms": 2159,
-        "steps": -2
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14154
       }
     },
     {
+      "agent": {
+        "conclusions": 44,
+        "evidence": 44,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.8333,
+        "status": "succeeded",
+        "steps": 3,
+        "terminate_reason": "model_finished",
+        "tokens": {
+          "cached_tokens": 2944,
+          "calls": 4,
+          "completion_tokens": 214,
+          "max_call_tokens": 1311,
+          "prompt_tokens": 4369,
+          "total_tokens": 4583
+        },
+        "wall_ms": 16320
+      },
       "case": "wx_spectrum",
+      "delta": {
+        "conclusions": -7,
+        "evidence": -7,
+        "steps": -2,
+        "wall_ms": 2056
+      },
       "expect": [
         "spectrum"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 15342,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 3,
-        "terminate_reason": "model_finished",
-        "conclusions": 44,
-        "evidence": 44,
-        "rule_plan_coverage": 0.8333,
         "need_coverage": 1.0,
-        "wall_ms": 16924,
-        "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1300,
-          "prompt_tokens": 4369,
-          "completion_tokens": 205,
-          "total_tokens": 4574,
-          "cached_tokens": 2944
-        }
-      },
-      "delta": {
-        "conclusions": -7,
-        "evidence": -7,
-        "wall_ms": 1582,
-        "steps": -2
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14264
       }
     },
     {
+      "agent": {
+        "conclusions": 41,
+        "evidence": 41,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.5833,
+        "status": "succeeded",
+        "steps": 3,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2816,
+          "calls": 4,
+          "completion_tokens": 179,
+          "max_call_tokens": 1231,
+          "prompt_tokens": 4271,
+          "total_tokens": 4450
+        },
+        "wall_ms": 10207
+      },
       "case": "wx_change",
+      "delta": {
+        "conclusions": -10,
+        "evidence": -10,
+        "steps": -2,
+        "wall_ms": -4160
+      },
       "expect": [
         "changepoint"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14801,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 3,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 41,
-        "evidence": 41,
-        "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
-        "wall_ms": 12963,
-        "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1236,
-          "prompt_tokens": 4271,
-          "completion_tokens": 184,
-          "total_tokens": 4455,
-          "cached_tokens": 2816
-        }
-      },
-      "delta": {
-        "conclusions": -10,
-        "evidence": -10,
-        "wall_ms": -1838,
-        "steps": -2
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14367
       }
     },
     {
+      "agent": {
+        "conclusions": 40,
+        "evidence": 40,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.5,
+        "status": "succeeded",
+        "steps": 2,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2048,
+          "calls": 3,
+          "completion_tokens": 134,
+          "max_call_tokens": 1154,
+          "prompt_tokens": 3060,
+          "total_tokens": 3194
+        },
+        "wall_ms": 10220
+      },
       "case": "wx_extreme",
+      "delta": {
+        "conclusions": -11,
+        "evidence": -11,
+        "steps": -3,
+        "wall_ms": -4146
+      },
       "expect": [
         "extreme"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14606,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 2,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 40,
-        "evidence": 40,
-        "rule_plan_coverage": 0.5,
         "need_coverage": 1.0,
-        "wall_ms": 10498,
-        "tokens": {
-          "calls": 3,
-          "max_call_tokens": 1154,
-          "prompt_tokens": 3060,
-          "completion_tokens": 135,
-          "total_tokens": 3195,
-          "cached_tokens": 2048
-        }
-      },
-      "delta": {
-        "conclusions": -11,
-        "evidence": -11,
-        "wall_ms": -4108,
-        "steps": -3
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14366
       }
     },
     {
+      "agent": {
+        "conclusions": 40,
+        "evidence": 40,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.8333,
+        "status": "succeeded",
+        "steps": 3,
+        "terminate_reason": "model_finished",
+        "tokens": {
+          "cached_tokens": 2816,
+          "calls": 4,
+          "completion_tokens": 215,
+          "max_call_tokens": 1107,
+          "prompt_tokens": 4048,
+          "total_tokens": 4263
+        },
+        "wall_ms": 17282
+      },
       "case": "wx_normal",
+      "delta": {
+        "conclusions": -11,
+        "evidence": -11,
+        "steps": -2,
+        "wall_ms": 1806
+      },
       "expect": [
         "normality"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 15318,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 2,
-        "terminate_reason": "model_finished",
-        "conclusions": 34,
-        "evidence": 34,
-        "rule_plan_coverage": 0.75,
         "need_coverage": 1.0,
-        "wall_ms": 15697,
-        "tokens": {
-          "calls": 3,
-          "max_call_tokens": 1110,
-          "prompt_tokens": 3039,
-          "completion_tokens": 144,
-          "total_tokens": 3183,
-          "cached_tokens": 2048
-        }
-      },
-      "delta": {
-        "conclusions": -17,
-        "evidence": -17,
-        "wall_ms": 379,
-        "steps": -3
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 15476
       }
     },
     {
-      "case": "wx_open",
-      "expect": [],
-      "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
-        "conclusions": 51,
-        "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": null,
-        "wall_ms": 14859,
-        "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
       "agent": {
+        "conclusions": 40,
+        "evidence": 40,
+        "need_coverage": null,
+        "rule_plan_coverage": 0.5,
         "status": "succeeded",
         "steps": 2,
         "terminate_reason": "budget_exhausted",
-        "conclusions": 40,
-        "evidence": 40,
-        "rule_plan_coverage": 0.5,
-        "need_coverage": null,
-        "wall_ms": 10113,
         "tokens": {
+          "cached_tokens": 2048,
           "calls": 3,
-          "max_call_tokens": 1157,
+          "completion_tokens": 149,
+          "max_call_tokens": 1155,
           "prompt_tokens": 3069,
-          "completion_tokens": 151,
-          "total_tokens": 3220,
-          "cached_tokens": 2048
-        }
+          "total_tokens": 3218
+        },
+        "wall_ms": 11256
       },
+      "case": "wx_open",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": -4746,
-        "steps": -3
+        "steps": -3,
+        "wall_ms": -4228
+      },
+      "expect": [],
+      "pipeline": {
+        "anomalies": 136,
+        "change_points": 2,
+        "conclusions": 51,
+        "evidence": 51,
+        "metrics": 360,
+        "need_coverage": null,
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 15484
       }
     },
     {
+      "agent": {
+        "conclusions": 51,
+        "evidence": 51,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "terminate_reason": "model_finished",
+        "tokens": {
+          "cached_tokens": 4736,
+          "calls": 6,
+          "completion_tokens": 256,
+          "max_call_tokens": 1331,
+          "prompt_tokens": 6782,
+          "total_tokens": 7038
+        },
+        "wall_ms": 17483
+      },
       "case": "wx_composite",
+      "delta": {
+        "conclusions": 0,
+        "evidence": 0,
+        "steps": 0,
+        "wall_ms": 2259
+      },
       "expect": [
         "trend",
         "seasonal",
@@ -437,176 +435,178 @@
         "changepoint"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
-        "conclusions": 51,
-        "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14845,
-        "metrics": 360,
-        "tests": 50,
         "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 5,
-        "terminate_reason": "model_finished",
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
+        "metrics": 360,
         "need_coverage": 1.0,
-        "wall_ms": 17546,
-        "tokens": {
-          "calls": 6,
-          "max_call_tokens": 1331,
-          "prompt_tokens": 6782,
-          "completion_tokens": 258,
-          "total_tokens": 7040,
-          "cached_tokens": 4608
-        }
-      },
-      "delta": {
-        "conclusions": 0,
-        "evidence": 0,
-        "wall_ms": 2701,
-        "steps": 0
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 15224
       }
     },
     {
+      "agent": {
+        "conclusions": 41,
+        "evidence": 41,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.5833,
+        "status": "succeeded",
+        "steps": 3,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 3200,
+          "calls": 4,
+          "completion_tokens": 173,
+          "max_call_tokens": 1245,
+          "prompt_tokens": 4290,
+          "total_tokens": 4463
+        },
+        "wall_ms": 10509
+      },
       "case": "wx_missing",
+      "delta": {
+        "conclusions": -10,
+        "evidence": -10,
+        "steps": -2,
+        "wall_ms": -3946
+      },
       "expect": [
         "anomaly"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 14662,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 3,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 41,
-        "evidence": 41,
-        "rule_plan_coverage": 0.5833,
         "need_coverage": 1.0,
-        "wall_ms": 12526,
-        "tokens": {
-          "calls": 4,
-          "max_call_tokens": 1256,
-          "prompt_tokens": 4290,
-          "completion_tokens": 199,
-          "total_tokens": 4489,
-          "cached_tokens": 3072
-        }
-      },
-      "delta": {
-        "conclusions": -10,
-        "evidence": -10,
-        "wall_ms": -2136,
-        "steps": -2
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14455
       }
     },
     {
+      "agent": {
+        "conclusions": 34,
+        "evidence": 34,
+        "need_coverage": 1.0,
+        "rule_plan_coverage": 0.75,
+        "status": "succeeded",
+        "steps": 2,
+        "terminate_reason": "budget_exhausted",
+        "tokens": {
+          "cached_tokens": 2432,
+          "calls": 3,
+          "completion_tokens": 137,
+          "max_call_tokens": 1097,
+          "prompt_tokens": 3011,
+          "total_tokens": 3148
+        },
+        "wall_ms": 15508
+      },
       "case": "wx_trend_neg",
+      "delta": {
+        "conclusions": -17,
+        "evidence": -17,
+        "steps": -3,
+        "wall_ms": 1099
+      },
       "expect": [
         "trend"
       ],
       "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
+        "anomalies": 136,
+        "change_points": 2,
         "conclusions": 51,
         "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": 1.0,
-        "wall_ms": 15039,
         "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
-      "agent": {
-        "status": "succeeded",
-        "steps": 2,
-        "terminate_reason": "budget_exhausted",
-        "conclusions": 34,
-        "evidence": 34,
-        "rule_plan_coverage": 0.75,
         "need_coverage": 1.0,
-        "wall_ms": 15940,
-        "tokens": {
-          "calls": 3,
-          "max_call_tokens": 1100,
-          "prompt_tokens": 3011,
-          "completion_tokens": 138,
-          "total_tokens": 3149,
-          "cached_tokens": 2048
-        }
-      },
-      "delta": {
-        "conclusions": -17,
-        "evidence": -17,
-        "wall_ms": 901,
-        "steps": -3
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14409
       }
     },
     {
-      "case": "wx_risk_open",
-      "expect": [],
-      "pipeline": {
-        "status": "succeeded",
-        "steps": 5,
-        "conclusions": 51,
-        "evidence": 51,
-        "rule_plan_coverage": 1.0,
-        "need_coverage": null,
-        "wall_ms": 14704,
-        "metrics": 360,
-        "tests": 50,
-        "anomalies": 136,
-        "change_points": 2
-      },
       "agent": {
+        "conclusions": 40,
+        "evidence": 40,
+        "need_coverage": null,
+        "rule_plan_coverage": 0.5,
         "status": "succeeded",
         "steps": 2,
         "terminate_reason": "budget_exhausted",
-        "conclusions": 40,
-        "evidence": 40,
-        "rule_plan_coverage": 0.5,
-        "need_coverage": null,
-        "wall_ms": 10612,
         "tokens": {
+          "cached_tokens": 2048,
           "calls": 3,
+          "completion_tokens": 139,
           "max_call_tokens": 1155,
           "prompt_tokens": 3063,
-          "completion_tokens": 137,
-          "total_tokens": 3200,
-          "cached_tokens": 2048
-        }
+          "total_tokens": 3202
+        },
+        "wall_ms": 9518
       },
+      "case": "wx_risk_open",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
-        "wall_ms": -4092,
-        "steps": -3
+        "steps": -3,
+        "wall_ms": -4846
+      },
+      "expect": [],
+      "pipeline": {
+        "anomalies": 136,
+        "change_points": 2,
+        "conclusions": 51,
+        "evidence": 51,
+        "metrics": 360,
+        "need_coverage": null,
+        "rule_plan_coverage": 1.0,
+        "status": "succeeded",
+        "steps": 5,
+        "tests": 50,
+        "wall_ms": 14364
       }
     }
   ],
+  "checks": {
+    "agent 全部成功": true,
+    "agent 需求覆盖不低于 pipeline": true,
+    "pipeline 全部成功": true
+  },
+  "deltas": {
+    "mean_conclusions": -9.92,
+    "mean_evidence": -9.92,
+    "mean_rule_plan_coverage": -0.3,
+    "mean_wall_ms": -992.2
+  },
+  "generated_at": "2026-12-20T13:32:16",
+  "model": "deepseek-chat",
+  "n_cases": 13,
+  "passed": true,
+  "pipeline": {
+    "mean_conclusions": 51,
+    "mean_evidence": 51,
+    "mean_need_coverage": 1.0,
+    "mean_rule_plan_coverage": 1.0,
+    "mean_steps": 5,
+    "mean_wall_ms": 14620.23,
+    "success": 13,
+    "tokens_total": 0
+  },
+  "planner": "rule",
   "scope_note": "同批 13 个天气用例、同一份 12 项规则计划；覆盖率为「分析是否执行」，不代表检出结果的正确性",
-  "generated_at": "2026-12-20T12:10:17",
+  "source": "real",
   "thresholds": {
-    "pipeline_success": 1.0,
+    "agent_need_parity": true,
     "agent_success": 1.0,
-    "agent_need_parity": true
+    "pipeline_success": 1.0
   }
 }

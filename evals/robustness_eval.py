@@ -38,8 +38,21 @@ for _p in (SRC, ROOT):
 from evals.split_eval import rule_planner_env  # noqa: E402
 from mtsa.engine import run_analysis  # noqa: E402
 from mtsa.models import AnalysisRequest  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 OUT_ROOT = os.path.join(ROOT, "artifacts", "robustness_eval")
+
+
+def _rel(path: str) -> str:
+    """把绝对路径转成仓库相对路径（相对 ROOT）。
+
+    产物会记录引擎的错误信息与 error_details.path；传绝对路径会把本机路径写进证据，
+    换机器/换克隆后无法逐字节比对。调用方必须保证 cwd == ROOT（main() 里已 chdir）。
+    """
+    try:
+        return os.path.relpath(path, ROOT).replace(os.sep, "/")
+    except ValueError:          # 跨盘符（Windows）
+        return path
 OUT_JSON = os.path.join(ROOT, "evals", "robustness_results.json")
 OUT_MD = os.path.join(ROOT, "evals", "robustness_report.md")
 
@@ -518,8 +531,8 @@ def _run_engine_case(case: Case, case_dir: Path) -> dict[str, Any]:
     path = case.build(case_dir)
     out = case_dir / "out"
     req = AnalysisRequest(
-        request_id=f"robust_{case.id}", input_path=str(path), scene_id=case.scene,
-        question=case.question, mode=case.mode, seed=20260927, output_dir=str(out),
+        request_id=f"robust_{case.id}", input_path=_rel(str(path)), scene_id=case.scene,
+        question=case.question, mode=case.mode, seed=20260927, output_dir=_rel(str(out)),
     )
     saved = {k: os.environ.get(k) for k in set(case.env) | set(case.unset) | {"MTSA_PLANNER"}}
     crash = None
@@ -554,8 +567,8 @@ def _run_cli_case(case: Case, case_dir: Path) -> dict[str, Any]:
 
     path = case.build(case_dir)
     out = case_dir / "out"
-    argv = ["run", "--scene", case.scene or "weather", "--input", str(path),
-            "--question", case.question, "--timeout", "0", "--output", str(out)]
+    argv = ["run", "--scene", case.scene or "weather", "--input", _rel(str(path)),
+            "--question", case.question, "--timeout", "0", "--output", _rel(str(out))]
     stdout, stderr = _io.StringIO(), _io.StringIO()
     crash = None
     t0 = time.perf_counter()
@@ -674,6 +687,8 @@ def render_markdown(rows: list[dict[str, Any]], summary: dict[str, Any]) -> str:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    # 相对路径要求 cwd == ROOT（_rel 依赖它）；否则引擎会按当前目录解析。
+    os.chdir(ROOT)
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="", help="逗号分隔的组名，如 load,time")
     ap.add_argument("--out", default=OUT_JSON)
@@ -699,7 +714,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "cases": rows,
     }
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(args.out)
     with open(args.md, "w", encoding="utf-8") as f:
         f.write(render_markdown(rows, summary))
     print()

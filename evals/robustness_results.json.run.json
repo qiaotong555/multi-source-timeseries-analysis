@@ -1,0 +1,21 @@
+{
+ "artifact": "evals/robustness_results.json",
+ "artifact_sha1": "bc102bc9a37e84dd3f015f746309071137f79204",
+ "deps": [
+  "src/mtsa/**/*.py",
+  "evals/*.py"
+ ],
+ "generated_at": "2026-12-20T13:18:33+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "dbe8b863df460289ce6605a37ebb38f0b1fa6e0d",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

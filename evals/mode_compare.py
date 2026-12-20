@@ -44,6 +44,7 @@ from mtsa.models import AnalysisRequest
 
 from evals.agent_eval import (CASES, RULE_PLAN_ITEMS, ScriptedClient, WEATHER_CSV,
                               _ensure_fixtures, _scripted_tools, metrics_from_result)
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, "fixtures")
@@ -362,7 +363,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("  %-24s %s" % (k, "通过" if v else "未通过"))
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(args.out, model=os.environ.get("MTSA_LLM_MODEL") or None)
     print()
     print("结果已写入：", args.out)
     return 0 if result["passed"] else 1

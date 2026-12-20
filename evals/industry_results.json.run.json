@@ -1,0 +1,28 @@
+{
+ "artifact": "evals/industry_results.json",
+ "artifact_sha1": "1c3303018f2514c231e0fc7ea20cb8d4d89c856b",
+ "deps": [
+  "src/mtsa/industry.py",
+  "src/mtsa/scenarios/financial.py",
+  "src/mtsa/engine.py",
+  "src/mtsa/report.py",
+  "evals/industry_eval.py",
+  "scripts/import_edgar_financials.py",
+  "fixtures/financial_edgar_v1.csv",
+  "fixtures/financial_edgar_v1_meta.json",
+  "fixtures/financial_golden_v1.json"
+ ],
+ "generated_at": "2026-12-20T13:16:23+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "c2ead35bed4e3adc28105b8664dc1330fbd24899",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

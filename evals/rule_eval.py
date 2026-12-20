@@ -45,6 +45,7 @@ for _p in (SRC, ROOT):
 from mtsa import rules as rules_mod  # noqa: E402
 from mtsa.engine import run_analysis  # noqa: E402
 from mtsa.models import AnalysisRequest, MetricRow  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 OUT_JSON = os.path.join(ROOT, "evals", "rule_results.json")
@@ -218,7 +219,8 @@ def main() -> int:
         "passed": passed,
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(OUT_JSON)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(_render_md(doc))
     print(_render_md(doc))

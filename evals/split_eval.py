@@ -652,7 +652,7 @@ def main() -> int:
         out_root=os.path.join(root, "artifacts", "eval_split"),
         verbose=True,
     )
-    print(json.dumps(res["summary"], ensure_ascii=False, indent=2))
+    print(json.dumps(res["summary"], ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if res["summary"].get("passed") else 1
 
 

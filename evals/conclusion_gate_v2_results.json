@@ -1,13 +1,182 @@
 {
-  "generated_at": "2026-12-20T11:50:32",
+  "agent_margin": 0.1,
+  "checks": {
+    "checks": [
+      {
+        "name": "pipeline.anomaly_event_recall",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 0.9333
+      },
+      {
+        "name": "pipeline.anomaly_event_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.4,
+        "value": 0.918
+      },
+      {
+        "name": "pipeline.changepoint_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.5,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.trend_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.seasonal_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.trend_scored_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.seasonal_scored_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.need_coverage",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.evidence_coverage",
+        "ok": true,
+        "op": ">=",
+        "threshold": 1.0,
+        "value": 1.0
+      },
+      {
+        "name": "pipeline.success_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent.anomaly_event_recall",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 0.9333
+      },
+      {
+        "name": "agent.anomaly_event_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.4,
+        "value": 0.918
+      },
+      {
+        "name": "agent.changepoint_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.5,
+        "value": 1.0
+      },
+      {
+        "name": "agent.trend_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 1.0
+      },
+      {
+        "name": "agent.seasonal_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8,
+        "value": 1.0
+      },
+      {
+        "name": "agent.trend_scored_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent.seasonal_scored_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent.need_coverage",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent.evidence_coverage",
+        "ok": true,
+        "op": ">=",
+        "threshold": 1.0,
+        "value": 1.0
+      },
+      {
+        "name": "agent.success_rate",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent_non_inferior.anomaly_event_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.8180000000000001,
+        "value": 0.918
+      },
+      {
+        "name": "agent_non_inferior.changepoint_f1",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent_non_inferior.trend_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      },
+      {
+        "name": "agent_non_inferior.seasonal_accuracy",
+        "ok": true,
+        "op": ">=",
+        "threshold": 0.9,
+        "value": 1.0
+      }
+    ],
+    "passed": true
+  },
   "dataset": "fixtures/weather_eval_v2.csv",
   "dataset_sha1": "2ee8077e5ddc8f446a793e04729ad50dd85c1eac",
-  "labels": "fixtures/labels_weather_eval_v2.csv",
-  "labels_sha1": "3afbe2a3ee7a1cc9e3d11ee7465c090fc92da460",
-  "truth": "fixtures/truth_weather_eval_v2.json",
-  "truth_sha1": "5ffb2e5eb29df3889fa2bf0c4a6887db19439d92",
   "dataset_spec": {
-    "rows": 17520,
+    "anomaly_events": 30,
     "columns": [
       "temperature",
       "humidity",
@@ -15,1097 +184,928 @@
       "wind_speed",
       "rainfall"
     ],
+    "end": "2024-12-30 23:00:00",
+    "label_kinds": {
+      "anomaly": 100,
+      "level_shift_start": 2,
+      "missing_gap_start": 1
+    },
+    "rows": 17520,
+    "start": "2024-01-01 00:00:00",
     "stations": [
       "STA_A",
       "STA_B"
-    ],
-    "start": "2024-01-01 00:00:00",
-    "end": "2024-12-30 23:00:00",
-    "label_kinds": {
-      "level_shift_start": 2,
-      "anomaly": 100,
-      "missing_gap_start": 1
-    },
-    "anomaly_events": 30
+    ]
   },
-  "truth_events": 30,
+  "evidence_coverage": {
+    "agent": 1.0,
+    "pipeline": 1.0
+  },
+  "evidence_coverage_ci": {
+    "agent": {
+      "hi": 1.0,
+      "k": 4,
+      "lo": 0.5101,
+      "n": 4,
+      "value": 1.0
+    },
+    "pipeline": {
+      "hi": 1.0,
+      "k": 4,
+      "lo": 0.5101,
+      "n": 4,
+      "value": 1.0
+    }
+  },
+  "generated_at": "2026-12-20T13:46:59",
+  "labels": "fixtures/labels_weather_eval_v2.csv",
+  "labels_sha1": "3afbe2a3ee7a1cc9e3d11ee7465c090fc92da460",
   "model": "deepseek-chat",
   "modes": [
     "pipeline",
     "agent"
   ],
-  "thresholds": {
-    "anomaly_event_recall": 0.8,
-    "anomaly_event_f1": 0.4,
-    "changepoint_f1": 0.5,
-    "trend_accuracy": 0.8,
-    "seasonal_accuracy": 0.8,
-    "need_coverage": 0.9,
-    "evidence_coverage": 1.0,
-    "success_rate": 0.9
-  },
-  "agent_margin": 0.1,
+  "partial": false,
+  "passed": true,
+  "runs": [
+    {
+      "anomaly_event": {
+        "case": "v2_full_1",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_1",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": null,
+      "mode": "pipeline",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": null,
+      "terminate_reason": null
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_1",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_1",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": [
+        "run_stat_tests"
+      ],
+      "mode": "agent",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": 4,
+      "terminate_reason": "budget_exhausted"
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_2",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_2",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": null,
+      "mode": "pipeline",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": null,
+      "terminate_reason": null
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_2",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_2",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": [],
+      "mode": "agent",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": 5,
+      "terminate_reason": "model_finished"
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_3",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_3",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": null,
+      "mode": "pipeline",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": null,
+      "terminate_reason": null
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_3",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_3",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": [
+        "run_stat_tests"
+      ],
+      "mode": "agent",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": 4,
+      "terminate_reason": "budget_exhausted"
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_4",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_4",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": null,
+      "mode": "pipeline",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": null,
+      "terminate_reason": null
+    },
+    {
+      "anomaly_event": {
+        "case": "v2_full_4",
+        "detected": 31,
+        "f1": 0.918,
+        "fn": 2,
+        "fp": 3,
+        "precision": 0.9032,
+        "recall": 0.9333,
+        "tp": 28
+      },
+      "anomaly_point": {
+        "detected": 63,
+        "f1": 0.7607,
+        "fn": 38,
+        "fp": 1,
+        "precision": 0.9841,
+        "recall": 0.62,
+        "tp": 62,
+        "truth": 100
+      },
+      "case": "v2_full_4",
+      "changepoint_point": {
+        "detected": 2,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2,
+        "truth": 2
+      },
+      "conclusion_count": 50,
+      "evidence_coverage": 1.0,
+      "missing_tools": [
+        "run_stat_tests"
+      ],
+      "mode": "agent",
+      "need_coverage": 1.0,
+      "status": "succeeded",
+      "steps": 4,
+      "terminate_reason": "budget_exhausted"
+    }
+  ],
   "summary": {
+    "agent_vs_pipeline": {
+      "anomaly": {
+        "agent_distinct_hit": 0,
+        "agent_distinct_missed": 100,
+        "agent_fp_instances": 4,
+        "agent_not_run_runs": 0,
+        "agent_scored_runs": 4,
+        "agent_tp_instances": 248,
+        "distinct_truth": 100,
+        "missed_instances_due_to_not_run": 0,
+        "pipeline_distinct_hit": 0,
+        "pipeline_fp_instances": 4,
+        "pipeline_scored_runs": 4,
+        "pipeline_tp_instances": 248
+      },
+      "changepoint": {
+        "agent_distinct_hit": 0,
+        "agent_distinct_missed": 2,
+        "agent_not_run_runs": 0,
+        "agent_scored_runs": 4,
+        "agent_tp_instances": 8,
+        "distinct_truth": 2,
+        "missed_instances_due_to_not_run": 0,
+        "pipeline_distinct_hit": 0,
+        "pipeline_scored_runs": 4,
+        "pipeline_tp_instances": 8
+      },
+      "seasonal": {
+        "agent_accuracy": 1.0,
+        "pipeline_accuracy": 1.0
+      },
+      "trend": {
+        "agent_accuracy": 1.0,
+        "pipeline_accuracy": 1.0
+      }
+    },
     "by_mode": {
-      "pipeline": {
-        "runs": 4,
-        "succeeded": 4,
+      "agent": {
         "anomaly": {
-          "scored_runs": 4,
-          "not_run_runs": 0,
-          "truth_per_run": 100,
-          "not_run_truth_instances": 0,
-          "point": {
-            "tp": 248,
-            "fp": 4,
-            "fn": 152,
-            "detected": 252,
-            "truth": 400,
-            "precision": 0.9841,
-            "recall": 0.62,
-            "f1": 0.7607
-          },
           "event": {
-            "truth_per_run": 30,
-            "scored_runs": 4,
+            "f1": 0.918,
+            "fn": 8,
+            "fp": 12,
             "not_run_runs": 0,
             "not_run_truth_instances": 0,
-            "tp": 112,
-            "fp": 12,
-            "fn": 8,
-            "precision": 0.9032,
-            "recall": 0.9333,
-            "f1": 0.918,
             "per_run": [
               {
                 "case": "v2_full_1",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_2",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_3",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_4",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               }
-            ]
+            ],
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "scored_runs": 4,
+            "tp": 112,
+            "truth_per_run": 30
           },
-          "mean_precision": 0.9841,
-          "mean_recall": 0.62,
-          "event_recall_adjusted": 0.9333,
-          "event_f1_adjusted": 0.918,
           "event_ci": {
             "precision": {
+              "hi": 0.9438,
               "k": 112,
-              "n": 124,
-              "value": 0.9032,
               "lo": 0.8384,
-              "hi": 0.9438
+              "n": 124,
+              "value": 0.9032
             },
             "recall": {
+              "hi": 0.9658,
               "k": 112,
-              "n": 120,
-              "value": 0.9333,
               "lo": 0.8739,
-              "hi": 0.9658
+              "n": 120,
+              "value": 0.9333
             }
-          }
-        },
-        "changepoint": {
-          "scored_runs": 4,
+          },
+          "event_f1_adjusted": 0.918,
+          "event_recall_adjusted": 0.9333,
+          "mean_precision": 0.9841,
+          "mean_recall": 0.62,
           "not_run_runs": 0,
-          "truth_per_run": 2,
           "not_run_truth_instances": 0,
           "point": {
-            "tp": 8,
-            "fp": 0,
-            "fn": 0,
-            "detected": 8,
-            "truth": 8,
-            "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0
+            "detected": 252,
+            "f1": 0.7607,
+            "fn": 152,
+            "fp": 4,
+            "precision": 0.9841,
+            "recall": 0.62,
+            "tp": 248,
+            "truth": 400
           },
-          "mean_precision": 1.0,
-          "mean_recall": 1.0,
-          "recall_adjusted": 1.0,
-          "f1_adjusted": 1.0,
+          "scored_runs": 4,
+          "truth_per_run": 100
+        },
+        "changepoint": {
           "ci": {
             "precision": {
+              "hi": 1.0,
               "k": 8,
-              "n": 8,
-              "value": 1.0,
               "lo": 0.6756,
-              "hi": 1.0
+              "n": 8,
+              "value": 1.0
             },
             "recall": {
+              "hi": 1.0,
               "k": 8,
-              "n": 8,
-              "value": 1.0,
               "lo": 0.6756,
-              "hi": 1.0
+              "n": 8,
+              "value": 1.0
             }
-          }
-        },
-        "trend": {
-          "states": {
-            "scored": 8
           },
-          "scored": 8,
-          "correct": 8,
-          "incorrect": 0,
-          "accuracy": 1.0,
-          "unlabeled_series": [
-            "humidity@STA_A",
-            "humidity@STA_B",
-            "pressure@STA_A",
-            "pressure@STA_B",
-            "rainfall@STA_A",
-            "rainfall@STA_B",
-            "wind_speed@STA_A",
-            "wind_speed@STA_B"
-          ],
-          "scored_rate": 1.0,
-          "accuracy_ci": {
-            "k": 8,
-            "n": 8,
-            "value": 1.0,
-            "lo": 0.6756,
-            "hi": 1.0
-          }
-        },
-        "seasonal": {
-          "states": {
-            "scored": 8
+          "f1_adjusted": 1.0,
+          "mean_precision": 1.0,
+          "mean_recall": 1.0,
+          "not_run_runs": 0,
+          "not_run_truth_instances": 0,
+          "point": {
+            "detected": 8,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 8,
+            "truth": 8
           },
-          "scored": 8,
-          "correct": 8,
-          "incorrect": 0,
-          "accuracy": 1.0,
-          "unlabeled_series": [
-            "humidity@STA_A",
-            "humidity@STA_B",
-            "pressure@STA_A",
-            "pressure@STA_B",
-            "rainfall@STA_A",
-            "rainfall@STA_B",
-            "wind_speed@STA_A",
-            "wind_speed@STA_B"
-          ],
-          "scored_rate": 1.0,
-          "accuracy_ci": {
-            "k": 8,
-            "n": 8,
-            "value": 1.0,
-            "lo": 0.6756,
-            "hi": 1.0
-          }
+          "recall_adjusted": 1.0,
+          "scored_runs": 4,
+          "truth_per_run": 2
         },
         "conclusion_need": {
+          "all_covered_rate": 1.0,
+          "coverage": 1.0,
+          "coverage_ci": {
+            "hi": 1.0,
+            "k": 15,
+            "lo": 0.7961,
+            "n": 15,
+            "value": 1.0
+          },
+          "covered": 15,
+          "mapped": 15,
+          "missing": 0,
           "runs_with_expect": 4,
           "runs_with_mapped_need": 4,
-          "mapped": 15,
-          "covered": 15,
-          "missing": 0,
-          "unlabeled": 0,
-          "coverage": 1.0,
-          "all_covered_rate": 1.0,
-          "coverage_ci": {
-            "k": 15,
-            "n": 15,
-            "value": 1.0,
-            "lo": 0.7961,
-            "hi": 1.0
-          }
+          "unlabeled": 0
         },
+        "evidence_coverage": 1.0,
         "quality": {
           "reported_unlocalized": 4
         },
-        "evidence_coverage": 1.0,
+        "runs": 4,
+        "seasonal": {
+          "accuracy": 1.0,
+          "accuracy_ci": {
+            "hi": 1.0,
+            "k": 8,
+            "lo": 0.6756,
+            "n": 8,
+            "value": 1.0
+          },
+          "correct": 8,
+          "incorrect": 0,
+          "scored": 8,
+          "scored_rate": 1.0,
+          "states": {
+            "scored": 8
+          },
+          "unlabeled_series": [
+            "humidity@STA_A",
+            "humidity@STA_B",
+            "pressure@STA_A",
+            "pressure@STA_B",
+            "rainfall@STA_A",
+            "rainfall@STA_B",
+            "wind_speed@STA_A",
+            "wind_speed@STA_B"
+          ]
+        },
+        "succeeded": 4,
         "success_rate": 1.0,
         "success_rate_ci": {
+          "hi": 1.0,
           "k": 4,
-          "n": 4,
-          "value": 1.0,
           "lo": 0.5101,
-          "hi": 1.0
+          "n": 4,
+          "value": 1.0
+        },
+        "trend": {
+          "accuracy": 1.0,
+          "accuracy_ci": {
+            "hi": 1.0,
+            "k": 8,
+            "lo": 0.6756,
+            "n": 8,
+            "value": 1.0
+          },
+          "correct": 8,
+          "incorrect": 0,
+          "scored": 8,
+          "scored_rate": 1.0,
+          "states": {
+            "scored": 8
+          },
+          "unlabeled_series": [
+            "humidity@STA_A",
+            "humidity@STA_B",
+            "pressure@STA_A",
+            "pressure@STA_B",
+            "rainfall@STA_A",
+            "rainfall@STA_B",
+            "wind_speed@STA_A",
+            "wind_speed@STA_B"
+          ]
         }
       },
-      "agent": {
-        "runs": 4,
-        "succeeded": 4,
+      "pipeline": {
         "anomaly": {
-          "scored_runs": 4,
-          "not_run_runs": 0,
-          "truth_per_run": 100,
-          "not_run_truth_instances": 0,
-          "point": {
-            "tp": 248,
-            "fp": 4,
-            "fn": 152,
-            "detected": 252,
-            "truth": 400,
-            "precision": 0.9841,
-            "recall": 0.62,
-            "f1": 0.7607
-          },
           "event": {
-            "truth_per_run": 30,
-            "scored_runs": 4,
+            "f1": 0.918,
+            "fn": 8,
+            "fp": 12,
             "not_run_runs": 0,
             "not_run_truth_instances": 0,
-            "tp": 112,
-            "fp": 12,
-            "fn": 8,
-            "precision": 0.9032,
-            "recall": 0.9333,
-            "f1": 0.918,
             "per_run": [
               {
                 "case": "v2_full_1",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_2",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_3",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               },
               {
                 "case": "v2_full_4",
                 "detected": 31,
-                "tp": 28,
-                "fp": 3,
+                "f1": 0.918,
                 "fn": 2,
+                "fp": 3,
                 "precision": 0.9032,
                 "recall": 0.9333,
-                "f1": 0.918
+                "tp": 28
               }
-            ]
+            ],
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "scored_runs": 4,
+            "tp": 112,
+            "truth_per_run": 30
           },
-          "mean_precision": 0.9841,
-          "mean_recall": 0.62,
-          "event_recall_adjusted": 0.9333,
-          "event_f1_adjusted": 0.918,
           "event_ci": {
             "precision": {
+              "hi": 0.9438,
               "k": 112,
-              "n": 124,
-              "value": 0.9032,
               "lo": 0.8384,
-              "hi": 0.9438
+              "n": 124,
+              "value": 0.9032
             },
             "recall": {
+              "hi": 0.9658,
               "k": 112,
-              "n": 120,
-              "value": 0.9333,
               "lo": 0.8739,
-              "hi": 0.9658
+              "n": 120,
+              "value": 0.9333
             }
-          }
-        },
-        "changepoint": {
-          "scored_runs": 4,
+          },
+          "event_f1_adjusted": 0.918,
+          "event_recall_adjusted": 0.9333,
+          "mean_precision": 0.9841,
+          "mean_recall": 0.62,
           "not_run_runs": 0,
-          "truth_per_run": 2,
           "not_run_truth_instances": 0,
           "point": {
-            "tp": 8,
-            "fp": 0,
-            "fn": 0,
-            "detected": 8,
-            "truth": 8,
-            "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0
+            "detected": 252,
+            "f1": 0.7607,
+            "fn": 152,
+            "fp": 4,
+            "precision": 0.9841,
+            "recall": 0.62,
+            "tp": 248,
+            "truth": 400
           },
-          "mean_precision": 1.0,
-          "mean_recall": 1.0,
-          "recall_adjusted": 1.0,
-          "f1_adjusted": 1.0,
+          "scored_runs": 4,
+          "truth_per_run": 100
+        },
+        "changepoint": {
           "ci": {
             "precision": {
+              "hi": 1.0,
               "k": 8,
-              "n": 8,
-              "value": 1.0,
               "lo": 0.6756,
-              "hi": 1.0
+              "n": 8,
+              "value": 1.0
             },
             "recall": {
+              "hi": 1.0,
               "k": 8,
-              "n": 8,
-              "value": 1.0,
               "lo": 0.6756,
-              "hi": 1.0
+              "n": 8,
+              "value": 1.0
             }
-          }
-        },
-        "trend": {
-          "states": {
-            "scored": 8
           },
-          "scored": 8,
-          "correct": 8,
-          "incorrect": 0,
-          "accuracy": 1.0,
-          "unlabeled_series": [
-            "humidity@STA_A",
-            "humidity@STA_B",
-            "pressure@STA_A",
-            "pressure@STA_B",
-            "rainfall@STA_A",
-            "rainfall@STA_B",
-            "wind_speed@STA_A",
-            "wind_speed@STA_B"
-          ],
-          "scored_rate": 1.0,
-          "accuracy_ci": {
-            "k": 8,
-            "n": 8,
-            "value": 1.0,
-            "lo": 0.6756,
-            "hi": 1.0
-          }
-        },
-        "seasonal": {
-          "states": {
-            "scored": 8
+          "f1_adjusted": 1.0,
+          "mean_precision": 1.0,
+          "mean_recall": 1.0,
+          "not_run_runs": 0,
+          "not_run_truth_instances": 0,
+          "point": {
+            "detected": 8,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 8,
+            "truth": 8
           },
-          "scored": 8,
-          "correct": 8,
-          "incorrect": 0,
-          "accuracy": 1.0,
-          "unlabeled_series": [
-            "humidity@STA_A",
-            "humidity@STA_B",
-            "pressure@STA_A",
-            "pressure@STA_B",
-            "rainfall@STA_A",
-            "rainfall@STA_B",
-            "wind_speed@STA_A",
-            "wind_speed@STA_B"
-          ],
-          "scored_rate": 1.0,
-          "accuracy_ci": {
-            "k": 8,
-            "n": 8,
-            "value": 1.0,
-            "lo": 0.6756,
-            "hi": 1.0
-          }
+          "recall_adjusted": 1.0,
+          "scored_runs": 4,
+          "truth_per_run": 2
         },
         "conclusion_need": {
+          "all_covered_rate": 1.0,
+          "coverage": 1.0,
+          "coverage_ci": {
+            "hi": 1.0,
+            "k": 15,
+            "lo": 0.7961,
+            "n": 15,
+            "value": 1.0
+          },
+          "covered": 15,
+          "mapped": 15,
+          "missing": 0,
           "runs_with_expect": 4,
           "runs_with_mapped_need": 4,
-          "mapped": 15,
-          "covered": 15,
-          "missing": 0,
-          "unlabeled": 0,
-          "coverage": 1.0,
-          "all_covered_rate": 1.0,
-          "coverage_ci": {
-            "k": 15,
-            "n": 15,
-            "value": 1.0,
-            "lo": 0.7961,
-            "hi": 1.0
-          }
+          "unlabeled": 0
         },
+        "evidence_coverage": 1.0,
         "quality": {
           "reported_unlocalized": 4
         },
-        "evidence_coverage": 1.0,
+        "runs": 4,
+        "seasonal": {
+          "accuracy": 1.0,
+          "accuracy_ci": {
+            "hi": 1.0,
+            "k": 8,
+            "lo": 0.6756,
+            "n": 8,
+            "value": 1.0
+          },
+          "correct": 8,
+          "incorrect": 0,
+          "scored": 8,
+          "scored_rate": 1.0,
+          "states": {
+            "scored": 8
+          },
+          "unlabeled_series": [
+            "humidity@STA_A",
+            "humidity@STA_B",
+            "pressure@STA_A",
+            "pressure@STA_B",
+            "rainfall@STA_A",
+            "rainfall@STA_B",
+            "wind_speed@STA_A",
+            "wind_speed@STA_B"
+          ]
+        },
+        "succeeded": 4,
         "success_rate": 1.0,
         "success_rate_ci": {
+          "hi": 1.0,
           "k": 4,
-          "n": 4,
-          "value": 1.0,
           "lo": 0.5101,
-          "hi": 1.0
+          "n": 4,
+          "value": 1.0
+        },
+        "trend": {
+          "accuracy": 1.0,
+          "accuracy_ci": {
+            "hi": 1.0,
+            "k": 8,
+            "lo": 0.6756,
+            "n": 8,
+            "value": 1.0
+          },
+          "correct": 8,
+          "incorrect": 0,
+          "scored": 8,
+          "scored_rate": 1.0,
+          "states": {
+            "scored": 8
+          },
+          "unlabeled_series": [
+            "humidity@STA_A",
+            "humidity@STA_B",
+            "pressure@STA_A",
+            "pressure@STA_B",
+            "rainfall@STA_A",
+            "rainfall@STA_B",
+            "wind_speed@STA_A",
+            "wind_speed@STA_B"
+          ]
         }
       }
     },
     "distinct": {
-      "pipeline": {
-        "anomaly_point": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 100,
-          "detected": 0,
-          "truth": 100,
-          "precision": null,
-          "recall": 0.0,
-          "f1": null
-        },
-        "changepoint_point": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 2,
-          "detected": 0,
-          "truth": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": null
-        },
-        "anomaly_hit": 0,
-        "changepoint_hit": 0,
-        "trend_by_series": {
-          "temperature@STA_A": "correct",
-          "temperature@STA_B": "correct"
-        },
-        "seasonal_by_series": {
-          "temperature@STA_A": "correct",
-          "temperature@STA_B": "correct"
-        }
-      },
       "agent": {
-        "anomaly_point": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 100,
-          "detected": 0,
-          "truth": 100,
-          "precision": null,
-          "recall": 0.0,
-          "f1": null
-        },
-        "changepoint_point": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 2,
-          "detected": 0,
-          "truth": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": null
-        },
         "anomaly_hit": 0,
+        "anomaly_point": {
+          "detected": 0,
+          "f1": null,
+          "fn": 100,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "truth": 100
+        },
         "changepoint_hit": 0,
-        "trend_by_series": {
-          "temperature@STA_A": "correct",
-          "temperature@STA_B": "correct"
+        "changepoint_point": {
+          "detected": 0,
+          "f1": null,
+          "fn": 2,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "truth": 2
         },
         "seasonal_by_series": {
           "temperature@STA_A": "correct",
           "temperature@STA_B": "correct"
+        },
+        "trend_by_series": {
+          "temperature@STA_A": "correct",
+          "temperature@STA_B": "correct"
+        }
+      },
+      "pipeline": {
+        "anomaly_hit": 0,
+        "anomaly_point": {
+          "detected": 0,
+          "f1": null,
+          "fn": 100,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "truth": 100
+        },
+        "changepoint_hit": 0,
+        "changepoint_point": {
+          "detected": 0,
+          "f1": null,
+          "fn": 2,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "truth": 2
+        },
+        "seasonal_by_series": {
+          "temperature@STA_A": "correct",
+          "temperature@STA_B": "correct"
+        },
+        "trend_by_series": {
+          "temperature@STA_A": "correct",
+          "temperature@STA_B": "correct"
         }
       }
-    },
-    "agent_vs_pipeline": {
-      "anomaly": {
-        "pipeline_scored_runs": 4,
-        "agent_scored_runs": 4,
-        "agent_not_run_runs": 0,
-        "pipeline_tp_instances": 248,
-        "agent_tp_instances": 248,
-        "missed_instances_due_to_not_run": 0,
-        "pipeline_fp_instances": 4,
-        "agent_fp_instances": 4,
-        "distinct_truth": 100,
-        "pipeline_distinct_hit": 0,
-        "agent_distinct_hit": 0,
-        "agent_distinct_missed": 100
-      },
-      "changepoint": {
-        "pipeline_scored_runs": 4,
-        "agent_scored_runs": 4,
-        "agent_not_run_runs": 0,
-        "pipeline_tp_instances": 8,
-        "agent_tp_instances": 8,
-        "missed_instances_due_to_not_run": 0,
-        "distinct_truth": 2,
-        "pipeline_distinct_hit": 0,
-        "agent_distinct_hit": 0,
-        "agent_distinct_missed": 2
-      },
-      "trend": {
-        "pipeline_accuracy": 1.0,
-        "agent_accuracy": 1.0
-      },
-      "seasonal": {
-        "pipeline_accuracy": 1.0,
-        "agent_accuracy": 1.0
-      }
     }
   },
-  "evidence_coverage": {
-    "pipeline": 1.0,
-    "agent": 1.0
+  "thresholds": {
+    "anomaly_event_f1": 0.4,
+    "anomaly_event_recall": 0.8,
+    "changepoint_f1": 0.5,
+    "evidence_coverage": 1.0,
+    "need_coverage": 0.9,
+    "seasonal_accuracy": 0.8,
+    "success_rate": 0.9,
+    "trend_accuracy": 0.8
   },
-  "evidence_coverage_ci": {
-    "pipeline": {
-      "k": 4,
-      "n": 4,
-      "value": 1.0,
-      "lo": 0.5101,
-      "hi": 1.0
-    },
-    "agent": {
-      "k": 4,
-      "n": 4,
-      "value": 1.0,
-      "lo": 0.5101,
-      "hi": 1.0
-    }
-  },
-  "runs": [
-    {
-      "case": "v2_full_1",
-      "mode": "pipeline",
-      "status": "succeeded",
-      "steps": null,
-      "terminate_reason": null,
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": null,
-      "anomaly_event": {
-        "case": "v2_full_1",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_1",
-      "mode": "agent",
-      "status": "succeeded",
-      "steps": 4,
-      "terminate_reason": "budget_exhausted",
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": [
-        "run_stat_tests"
-      ],
-      "anomaly_event": {
-        "case": "v2_full_1",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_2",
-      "mode": "pipeline",
-      "status": "succeeded",
-      "steps": null,
-      "terminate_reason": null,
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": null,
-      "anomaly_event": {
-        "case": "v2_full_2",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_2",
-      "mode": "agent",
-      "status": "succeeded",
-      "steps": 5,
-      "terminate_reason": "model_finished",
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": [],
-      "anomaly_event": {
-        "case": "v2_full_2",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_3",
-      "mode": "pipeline",
-      "status": "succeeded",
-      "steps": null,
-      "terminate_reason": null,
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": null,
-      "anomaly_event": {
-        "case": "v2_full_3",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_3",
-      "mode": "agent",
-      "status": "succeeded",
-      "steps": 4,
-      "terminate_reason": "budget_exhausted",
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": [
-        "run_stat_tests"
-      ],
-      "anomaly_event": {
-        "case": "v2_full_3",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_4",
-      "mode": "pipeline",
-      "status": "succeeded",
-      "steps": null,
-      "terminate_reason": null,
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": null,
-      "anomaly_event": {
-        "case": "v2_full_4",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    },
-    {
-      "case": "v2_full_4",
-      "mode": "agent",
-      "status": "succeeded",
-      "steps": 4,
-      "terminate_reason": "budget_exhausted",
-      "conclusion_count": 50,
-      "evidence_coverage": 1.0,
-      "need_coverage": 1.0,
-      "anomaly_point": {
-        "tp": 62,
-        "fp": 1,
-        "fn": 38,
-        "detected": 63,
-        "truth": 100,
-        "precision": 0.9841,
-        "recall": 0.62,
-        "f1": 0.7607
-      },
-      "changepoint_point": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 0,
-        "detected": 2,
-        "truth": 2,
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0
-      },
-      "missing_tools": [
-        "run_stat_tests"
-      ],
-      "anomaly_event": {
-        "case": "v2_full_4",
-        "detected": 31,
-        "tp": 28,
-        "fp": 3,
-        "fn": 2,
-        "precision": 0.9032,
-        "recall": 0.9333,
-        "f1": 0.918
-      }
-    }
-  ],
-  "checks": {
-    "checks": [
-      {
-        "name": "pipeline.anomaly_event_recall",
-        "value": 0.9333,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.anomaly_event_f1",
-        "value": 0.918,
-        "threshold": 0.4,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.changepoint_f1",
-        "value": 1.0,
-        "threshold": 0.5,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.trend_accuracy",
-        "value": 1.0,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.seasonal_accuracy",
-        "value": 1.0,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.trend_scored_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.seasonal_scored_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.need_coverage",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.evidence_coverage",
-        "value": 1.0,
-        "threshold": 1.0,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "pipeline.success_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.anomaly_event_recall",
-        "value": 0.9333,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.anomaly_event_f1",
-        "value": 0.918,
-        "threshold": 0.4,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.changepoint_f1",
-        "value": 1.0,
-        "threshold": 0.5,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.trend_accuracy",
-        "value": 1.0,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.seasonal_accuracy",
-        "value": 1.0,
-        "threshold": 0.8,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.trend_scored_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.seasonal_scored_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.need_coverage",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.evidence_coverage",
-        "value": 1.0,
-        "threshold": 1.0,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent.success_rate",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent_non_inferior.anomaly_event_f1",
-        "value": 0.918,
-        "threshold": 0.8180000000000001,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent_non_inferior.changepoint_f1",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent_non_inferior.trend_accuracy",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      },
-      {
-        "name": "agent_non_inferior.seasonal_accuracy",
-        "value": 1.0,
-        "threshold": 0.9,
-        "op": ">=",
-        "ok": true
-      }
-    ],
-    "passed": true
-  },
-  "passed": true,
-  "partial": false
+  "truth": "fixtures/truth_weather_eval_v2.json",
+  "truth_events": 30,
+  "truth_sha1": "5ffb2e5eb29df3889fa2bf0c4a6887db19439d92"
 }

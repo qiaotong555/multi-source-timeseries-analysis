@@ -38,6 +38,7 @@ from .conclusion_common import (
     month_distance, parse_seasonal, parse_trend, point_metrics, series_key,
     sha1_file, truth_anomalies, truth_change_points, truth_quality_events,
 )
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 DEFAULT_OUT = os.path.join(ROOT, "evals", "conclusion_eval_results.json")
 
@@ -535,8 +536,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     result = build_result(args.result_root, args.labels, args.truth)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
         f.write("\n")
+    write_sidecar(args.out)
     if not args.quiet:
         print("=== A. 结论级评估 ===")
         print(format_table(result))

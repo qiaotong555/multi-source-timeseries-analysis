@@ -1,0 +1,21 @@
+{
+ "artifact": "evals/probe_eval_results.json",
+ "artifact_sha1": "617a7d62871af737bf0a7e541d192b9887aeec21",
+ "deps": [
+  "src/mtsa/**/*.py",
+  "evals/probe_eval.py"
+ ],
+ "generated_at": "2026-12-20T13:45:36+08:00",
+ "model": "deepseek-chat",
+ "schema": 1,
+ "src_sha1": "b085556567e86b59dc7ca95d0f3c7da2f15f2a43",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

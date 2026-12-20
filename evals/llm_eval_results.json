@@ -1,32 +1,29 @@
 {
-  "generated_at": "2026-12-20T00:42:17",
-  "model": "deepseek-chat",
   "base_url": "https://api.deepseek.com/v1",
-  "planner_version": "v1",
-  "repeats": 9,
-  "n_calls": 41,
   "cases": [
     {
+      "consistent": true,
+      "consistent_runs": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "csv": "weather_v1.csv",
+      "elapsed_s": 0.51,
+      "error": null,
+      "expect": [
+        "trend",
+        "seasonal",
+        "extreme"
+      ],
       "id": "wx_trend",
-      "scene": "weather",
-      "csv": "weather_v1.csv",
+      "missing": [],
       "question": "分析温度的趋势、季节性与极端事件",
-      "expect": [
-        "trend",
-        "seasonal",
-        "extreme"
-      ],
-      "selected": [
-        "trend",
-        "seasonal",
-        "extreme"
-      ],
-      "source": "llm",
-      "valid": true,
-      "error": null,
-      "tool_recall": 1.0,
-      "missing": [],
-      "elapsed_s": 0.61,
       "repeat_selected": [
         [
           "trend",
@@ -79,6 +76,18 @@
         "llm",
         "llm"
       ],
+      "scene": "weather",
+      "selected": [
+        "trend",
+        "seasonal",
+        "extreme"
+      ],
+      "source": "llm",
+      "tool_recall": 1.0,
+      "valid": true
+    },
+    {
+      "consistent": true,
       "consistent_runs": [
         true,
         true,
@@ -89,27 +98,16 @@
         true,
         true
       ],
-      "consistent": true
-    },
-    {
+      "csv": "weather_v1.csv",
+      "elapsed_s": 0.7,
+      "error": null,
+      "expect": [
+        "anomaly",
+        "changepoint"
+      ],
       "id": "wx_anomaly",
-      "scene": "weather",
-      "csv": "weather_v1.csv",
-      "question": "检查数据中的异常点和突变更点",
-      "expect": [
-        "anomaly",
-        "changepoint"
-      ],
-      "selected": [
-        "anomaly",
-        "changepoint"
-      ],
-      "source": "llm",
-      "valid": true,
-      "error": null,
-      "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.65,
+      "question": "检查数据中的异常点和突变更点",
       "repeat_selected": [
         [
           "anomaly",
@@ -154,65 +152,136 @@
         "llm",
         "llm"
       ],
-      "consistent_runs": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+      "scene": "weather",
+      "selected": [
+        "anomaly",
+        "changepoint"
       ],
-      "consistent": true
+      "source": "llm",
+      "tool_recall": 1.0,
+      "valid": true
     },
     {
-      "id": "wx_corr",
-      "scene": "weather",
       "csv": "weather_v1.csv",
-      "question": "分析温度与湿度之间的相关性以及领先滞后关系",
+      "elapsed_s": 0.73,
+      "error": null,
       "expect": [
         "corr",
         "lag"
       ],
+      "id": "wx_corr",
+      "missing": [],
+      "question": "分析温度与湿度之间的相关性以及领先滞后关系",
+      "scene": "weather",
       "selected": [
         "corr",
         "lag"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": 1.0,
-      "missing": [],
-      "elapsed_s": 0.62
+      "valid": true
     },
     {
-      "id": "wx_stationary",
-      "scene": "weather",
       "csv": "weather_v1.csv",
-      "question": "评估这条时间序列是否平稳，并说明其自相关结构",
+      "elapsed_s": 0.58,
+      "error": null,
       "expect": [
         "stationarity"
       ],
+      "id": "wx_stationary",
+      "missing": [],
+      "question": "评估这条时间序列是否平稳，并说明其自相关结构",
+      "scene": "weather",
       "selected": [
         "stationarity",
         "autocorr"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": 1.0,
-      "missing": [],
-      "elapsed_s": 0.57
+      "valid": true
     },
     {
-      "id": "st_trend",
-      "scene": "stock",
+      "consistent": false,
+      "consistent_runs": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
       "csv": "stock_v1.csv",
-      "question": "分析股价的趋势与波动特征",
+      "elapsed_s": 0.72,
+      "error": null,
       "expect": [
         "trend"
       ],
+      "id": "st_trend",
+      "missing": [],
+      "question": "分析股价的趋势与波动特征",
+      "repeat_selected": [
+        [
+          "trend",
+          "stationarity",
+          "autocorr",
+          "extreme"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ],
+        [
+          "trend",
+          "extreme",
+          "changepoint",
+          "anomaly"
+        ]
+      ],
+      "repeat_source": [
+        "llm",
+        "llm",
+        "llm",
+        "llm",
+        "llm",
+        "llm",
+        "llm",
+        "llm"
+      ],
+      "scene": "stock",
       "selected": [
         "trend",
         "extreme",
@@ -220,71 +289,11 @@
         "anomaly"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": 1.0,
-      "missing": [],
-      "elapsed_s": 0.68,
-      "repeat_selected": [
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ],
-        [
-          "trend",
-          "extreme",
-          "changepoint",
-          "anomaly"
-        ]
-      ],
-      "repeat_source": [
-        "llm",
-        "llm",
-        "llm",
-        "llm",
-        "llm",
-        "llm",
-        "llm",
-        "llm"
-      ],
+      "valid": true
+    },
+    {
+      "consistent": true,
       "consistent_runs": [
         true,
         true,
@@ -295,27 +304,16 @@
         true,
         true
       ],
-      "consistent": true
-    },
-    {
+      "csv": "stock_v1.csv",
+      "elapsed_s": 0.41,
+      "error": null,
+      "expect": [
+        "anomaly",
+        "changepoint"
+      ],
       "id": "st_anomaly",
-      "scene": "stock",
-      "csv": "stock_v1.csv",
-      "question": "检查价格数据中的异常跳变与均值突变",
-      "expect": [
-        "anomaly",
-        "changepoint"
-      ],
-      "selected": [
-        "anomaly",
-        "changepoint"
-      ],
-      "source": "llm",
-      "valid": true,
-      "error": null,
-      "tool_recall": 1.0,
       "missing": [],
-      "elapsed_s": 0.59,
+      "question": "检查价格数据中的异常跳变与均值突变",
       "repeat_selected": [
         [
           "anomaly",
@@ -360,44 +358,44 @@
         "llm",
         "llm"
       ],
-      "consistent_runs": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+      "scene": "stock",
+      "selected": [
+        "anomaly",
+        "changepoint"
       ],
-      "consistent": true
+      "source": "llm",
+      "tool_recall": 1.0,
+      "valid": true
     },
     {
-      "id": "st_corr",
-      "scene": "stock",
       "csv": "stock_v1.csv",
-      "question": "分析股价与基准指数的相关性和领先滞后关系",
+      "elapsed_s": 0.46,
+      "error": null,
       "expect": [
         "corr",
         "lag"
       ],
+      "id": "st_corr",
+      "missing": [],
+      "question": "分析股价与基准指数的相关性和领先滞后关系",
+      "scene": "stock",
       "selected": [
         "corr",
         "lag"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": 1.0,
-      "missing": [],
-      "elapsed_s": 0.83
+      "valid": true
     },
     {
-      "id": "wx_open",
-      "scene": "weather",
       "csv": "weather_v1.csv",
-      "question": "帮我看看这两年的温度数据有什么值得注意的地方",
+      "elapsed_s": 0.58,
+      "error": null,
       "expect": [],
+      "id": "wx_open",
+      "missing": [],
+      "question": "帮我看看这两年的温度数据有什么值得注意的地方",
+      "scene": "weather",
       "selected": [
         "trend",
         "seasonal",
@@ -405,47 +403,49 @@
         "anomaly"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": null,
-      "missing": [],
-      "elapsed_s": 0.98
+      "valid": true
     },
     {
-      "id": "st_open",
-      "scene": "stock",
       "csv": "stock_v1.csv",
-      "question": "这份股价数据能看出什么问题",
+      "elapsed_s": 0.67,
+      "error": null,
       "expect": [],
+      "id": "st_open",
+      "missing": [],
+      "question": "这份股价数据能看出什么问题",
+      "scene": "stock",
       "selected": [
         "anomaly",
         "changepoint",
-        "extreme",
-        "trend"
+        "trend",
+        "extreme"
       ],
       "source": "llm",
-      "valid": true,
-      "error": null,
       "tool_recall": null,
-      "missing": [],
-      "elapsed_s": 0.65
+      "valid": true
     }
   ],
+  "generated_at": "2026-12-20T13:20:21",
+  "model": "deepseek-chat",
+  "n_calls": 41,
+  "planner_version": "v1",
+  "repeats": 9,
   "summary": {
-    "n_cases": 9,
-    "n_judged": 7,
-    "n_valid": 9,
-    "valid_rate": 1.0,
-    "fallback_rate": 0.0,
-    "mean_tool_recall": 1.0,
-    "plan_consistency": 1.0,
-    "consistency_samples": 32,
     "checks": {
       "合法率>=0.9": true,
       "回退率<=0.1": true,
       "覆盖率>=0.6": true
     },
+    "consistency_samples": 32,
+    "fallback_rate": 0.0,
+    "mean_tool_recall": 1.0,
+    "n_cases": 9,
+    "n_judged": 7,
+    "n_valid": 9,
     "passed": true,
-    "scope_note": "覆盖率仅统计合法且带期望项的用例；一致率按重复调用的两两比较计数，样本数 = Σ(每例调用次数 - 1)"
+    "plan_consistency": 0.9688,
+    "scope_note": "覆盖率仅统计合法且带期望项的用例；一致率按重复调用的两两比较计数，样本数 = Σ(每例调用次数 - 1)",
+    "valid_rate": 1.0
   }
 }

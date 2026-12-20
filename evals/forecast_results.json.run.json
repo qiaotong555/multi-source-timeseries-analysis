@@ -1,0 +1,21 @@
+{
+ "artifact": "evals/forecast_results.json",
+ "artifact_sha1": "4802cf2b3059986e1eb4cc1da260a1e3bbff1f03",
+ "deps": [
+  "src/mtsa/**/*.py",
+  "evals/*.py"
+ ],
+ "generated_at": "2026-12-20T13:16:51+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "dbe8b863df460289ce6605a37ebb38f0b1fa6e0d",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

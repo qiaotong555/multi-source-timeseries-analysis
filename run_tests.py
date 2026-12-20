@@ -31,6 +31,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+from mtsa.evidence import write_sidecar  # noqa: E402
 TESTS = ROOT / "tests"
 LOG_DIR = ROOT / "evals" / "test_logs"
 BASETEMP = ROOT / "artifacts" / "_pt_lowmem"
@@ -201,6 +204,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     Path(args.summary).parent.mkdir(parents=True, exist_ok=True)
     Path(args.summary).write_text(json.dumps({"summary": summary, "files": rows},
                                              ensure_ascii=False, indent=2), encoding="utf-8")
+    write_sidecar(args.summary)  # #76 ②：生成时侧车（依赖 SRC + tests/*.py）
     print()
     print("汇总：文件 %d（通过 %d / 失败 %d / 卡死 %d），测试通过 %d，失败 %d，错误 %d，"
           "耗时 %.1fs（%d 进程；文件耗时合计 %.1fs）" % (

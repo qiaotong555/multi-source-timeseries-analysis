@@ -151,7 +151,7 @@ def _worker(n_rows: int, mode: str) -> int:
             "total_s": round(sum(timings.values()), 4),
             "peak_mb": peak_mb,
             "summary": summary,
-        }, ensure_ascii=False))
+        }, ensure_ascii=False, sort_keys=True))
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -205,7 +205,7 @@ def benchmark(scales: list[tuple[str, int]] | None = None) -> dict:
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
+        json.dump(out, f, ensure_ascii=False, sort_keys=True, indent=2)
     return out
 
 

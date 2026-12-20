@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import mtsa.engine as engine  # noqa: E402
 from mtsa.models import AnalysisRequest  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 STOCK_CSV = os.path.join(ROOT, "fixtures", "stock_v1.csv")
 OUT_JSON = os.path.join(HERE, "agent_stock_results.json")
@@ -224,7 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     os.makedirs(args.out_root, exist_ok=True)
     doc = evaluate(args.out_root, cases)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(OUT_JSON)
     md_path = os.path.splitext(OUT_JSON)[0] + ".md"
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(render_markdown(doc))

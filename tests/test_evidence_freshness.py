@@ -18,6 +18,8 @@ _spec = importlib.util.spec_from_file_location("evidence_freshness", _PATH)
 EF = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(EF)
 
+from mtsa.evidence import SIDECAR_SCHEMA, write_sidecar as _write_sidecar  # noqa: E402
+
 EV = [("evals/e.json", ("src/*.py",), "测试用")]
 
 
@@ -26,9 +28,16 @@ def _write(path: Path, data: bytes) -> None:
     path.write_bytes(data)
 
 
+def _generate(tmp_path: Path) -> None:
+    """模拟评估重跑：按当前源码重写产物旁的生成时侧车（#76 ②）。"""
+    _write_sidecar(tmp_path / "evals" / "e.json", root=str(tmp_path),
+                   patterns=("src/*.py",))
+
+
 def _setup(tmp_path: Path) -> None:
     _write(tmp_path / "src" / "a.py", b"alpha\n")
     _write(tmp_path / "evals" / "e.json", b'{"ok": true}\n')
+    _generate(tmp_path)
 
 
 def _check(tmp_path: Path) -> dict:
@@ -52,18 +61,92 @@ def test_stamped_and_unchanged_is_fresh_regardless_of_mtime(tmp_path):
 
 
 def test_source_change_after_stamp_is_stale_and_names_changed_file(tmp_path):
-    """H3：依赖源码内容变化 / 新增文件 → 过期，并指出是哪个文件。"""
+    """H3 + 76-4：依赖源码变化 / 新增文件 → 过期，并指出是哪个文件。
+
+    改源码后**只盖戳不重跑**也会 stale（生成时侧车指纹不符）；重写侧车 + 盖戳才转 fresh。
+    """
     _setup(tmp_path)
     EF.stamp(EV, root=str(tmp_path))
     _write(tmp_path / "src" / "a.py", b"beta\n")
     row = _check(tmp_path)
     assert row["status"] == "stale"
     assert row["changed"] == ["src/a.py"]
+    assert not row.get("only_stamped")
+
+    EF.stamp(EV, root=str(tmp_path))            # 只盖戳，不重跑
+    row = _check(tmp_path)
+    assert row["status"] == "stale", "只盖戳不能把旧产物变成新鲜"
+    assert row.get("only_stamped") is True
+    assert EF.has_blocking([row])
+
+    _generate(tmp_path)                         # 模拟重跑：按当前源码重写侧车
     EF.stamp(EV, root=str(tmp_path))
+    assert _check(tmp_path)["status"] == "fresh"
+
     _write(tmp_path / "src" / "b.py", b"new file\n")
     row = _check(tmp_path)
     assert row["status"] == "stale"
     assert row["changed"] == ["src/b.py"]
+
+
+def test_missing_sidecar_is_unverified_and_blocking(tmp_path):
+    """76-4：有产物、有盖戳，但没有生成时侧车 → unverified（阻塞），不能算新鲜。"""
+    _setup(tmp_path)
+    EF.stamp(EV, root=str(tmp_path))
+    assert _check(tmp_path)["status"] == "fresh"
+
+    sidecar = tmp_path / "evals" / "e.json.run.json"
+    assert sidecar.is_file()
+    sidecar.unlink()
+    row = _check(tmp_path)
+    assert row["status"] == "unverified"
+    assert EF.has_blocking([row])
+
+    sidecar.write_text("{not json", encoding="utf-8")   # 损坏的侧车同样不算数
+    assert _check(tmp_path)["status"] == "unverified"
+
+    _generate(tmp_path)                         # 重写侧车后无需重盖戳（源码未变）
+    assert _check(tmp_path)["status"] == "fresh"
+
+
+def test_replaced_artifact_restamped_without_rerun_stays_stale(tmp_path):
+    """76-4：产物被替换后只重盖戳 → 侧车 artifact_sha1 不符仍 stale；重写侧车才 fresh。"""
+    _setup(tmp_path)
+    EF.stamp(EV, root=str(tmp_path))
+    _write(tmp_path / "evals" / "e.json", b'{"ok": false}\n')
+    assert _check(tmp_path)["status"] == "modified"
+    EF.stamp(EV, root=str(tmp_path))            # 只盖戳把清单更新到新产物
+    row = _check(tmp_path)
+    assert row["status"] == "stale" and row.get("only_stamped") is True
+    _generate(tmp_path)
+    EF.stamp(EV, root=str(tmp_path))
+    assert _check(tmp_path)["status"] == "fresh"
+
+
+def test_sidecar_fields_and_only_generated_at_differs(tmp_path):
+    """76-4/76-7：侧车字段齐全、指纹可独立复算；两次生成仅 generated_at 不同。"""
+    import json
+    _setup(tmp_path)
+    art = tmp_path / "evals" / "e.json"
+    d1 = _write_sidecar(art, root=str(tmp_path), patterns=("src/*.py",),
+                        model="deepseek-chat", generated_at="2026-12-20T13:00:00+08:00")
+    d2 = _write_sidecar(art, root=str(tmp_path), patterns=("src/*.py",),
+                        model="deepseek-chat", generated_at="2026-12-20T13:05:00+08:00")
+    assert d1["schema"] == SIDECAR_SCHEMA
+    for key in ("generated_at", "src_sha1", "artifact_sha1", "model", "tool_versions"):
+        assert key in d1, key
+    assert d1["model"] == "deepseek-chat"
+    assert "python" in d1["tool_versions"]
+    # 指纹独立复算
+    files = EF.snapshot(("src/*.py",), str(tmp_path))
+    assert d1["src_sha1"] == EF.fingerprint(files)
+    assert d1["artifact_sha1"] == EF._sha1_normalized(str(art))
+    assert {k: v for k, v in d1.items() if k != "generated_at"} == \
+        {k: v for k, v in d2.items() if k != "generated_at"}
+    # 侧车落盘为 <artifact>.run.json
+    on_disk = json.loads((tmp_path / "evals" / "e.json.run.json").read_text(encoding="utf-8"))
+    assert on_disk["generated_at"] == "2026-12-20T13:05:00+08:00"
+    assert on_disk["src_sha1"] == d1["src_sha1"]
 
 
 def test_artifact_modified_after_stamp_is_flagged(tmp_path):
@@ -106,11 +189,15 @@ def test_render_flags_each_status():
         {"file": "d.json", "label": "丁", "status": "missing"},
         {"file": "e.json", "label": "戊", "status": "modified"},
         {"file": "f.json", "label": "己", "status": "unstamped"},
+        {"file": "g.json", "label": "庚", "status": "unverified"},
+        {"file": "h.json", "label": "辛", "status": "stale", "changed": [],
+         "only_stamped": True},
     ]
     text = EF.render(rows)
     assert "新鲜" in text and "**过期**" in text and "锁定基线" in text
     assert "**缺失**" in text and "**产物已改动**" in text and "**未盖戳**" in text
-    assert "a.json" in text and "f.json" in text
+    assert "**未验证**" in text and "仅盖戳" in text
+    assert "a.json" in text and "f.json" in text and "g.json" in text
 
 
 def _declared_pending() -> set[str]:

@@ -47,6 +47,7 @@ from mtsa.planner import PLANNER_VERSION, LLMPlanner
 from mtsa.scenarios import stock as _stock          # noqa: F401  适配器靠 import 副作用注册
 from mtsa.scenarios import weather as _weather      # noqa: F401
 from mtsa.scenarios.base import get_adapter
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, "fixtures")
@@ -276,7 +277,8 @@ def run_llm_eval(cases: Optional[list[dict]] = None,
     out_path = out_path or DEFAULT_OUT
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(out_path, model=os.environ.get("MTSA_LLM_MODEL") or None)
     return result
 
 

@@ -248,7 +248,7 @@ def main() -> int:
         "passed": all(c["ok"] for c in checks if c.get("gate", True)),
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2, default=str)
+        json.dump(doc, f, ensure_ascii=False, sort_keys=True, indent=2, default=str)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(render_md(doc))
     print()

@@ -1,78 +1,253 @@
 {
-  "generated_at": "2026-12-20T11:45:28",
-  "registry_version": "1.0",
+  "checks": {
+    "R1 每条规则都有可评估的指标": true,
+    "R2 没有规则被跳过": true,
+    "R3 合成数据的注入红旗命中": true,
+    "R4 命中可由落盘指标二次复算": true,
+    "R5 逐规则命中数之和等于总命中数": true
+  },
   "datasets": [
     {
-      "name": "av",
+      "entities": 6,
       "file": "financial_av_v1.csv",
-      "entities": 6,
-      "metric_rows": 162,
       "hits": 4,
-      "skipped": [],
-      "industries": []
+      "industries": [],
+      "metric_rows": 162,
+      "name": "av",
+      "skipped": []
     },
     {
-      "name": "synthetic",
+      "entities": 6,
       "file": "financial_us_v1.csv",
-      "entities": 6,
-      "metric_rows": 162,
       "hits": 4,
-      "skipped": [],
-      "industries": []
+      "industries": [],
+      "metric_rows": 162,
+      "name": "synthetic",
+      "skipped": []
     },
     {
-      "name": "av_v2",
-      "file": "financial_av_v2.csv",
       "entities": 12,
-      "metric_rows": 324,
+      "file": "financial_av_v2.csv",
       "hits": 9,
-      "skipped": [],
-      "industries": []
+      "industries": [],
+      "metric_rows": 324,
+      "name": "av_v2",
+      "skipped": []
     },
     {
-      "name": "edgar",
-      "file": "financial_edgar_v1.csv",
       "entities": 47,
-      "metric_rows": 1288,
+      "file": "financial_edgar_v1.csv",
       "hits": 31,
-      "skipped": [],
       "industries": [
         {
+          "n_companies": 3,
           "sic": "3571",
-          "sic_description": "Electronic Computers",
-          "n_companies": 3
+          "sic_description": "Electronic Computers"
         },
         {
+          "n_companies": 23,
           "sic": "3674",
-          "sic_description": "Semiconductors & Related Devices",
-          "n_companies": 23
+          "sic_description": "Semiconductors & Related Devices"
         },
         {
+          "n_companies": 21,
           "sic": "7372",
-          "sic_description": "Services-Prepackaged Software",
-          "n_companies": 21
+          "sic_description": "Services-Prepackaged Software"
         }
-      ]
+      ],
+      "metric_rows": 1288,
+      "name": "edgar",
+      "skipped": []
     }
   ],
-  "totals": {
-    "rules_enabled": 8,
-    "rules_disabled": 4,
-    "hits": 48,
-    "hit_rules": 8
+  "disabled": [
+    {
+      "name": "存货周转天数上升",
+      "reason": "需要连续 8 季的营业成本与平均存货，且行业差异极大；本场景未做行业分组，阈值无法设定",
+      "rule_id": "FIN-X001"
+    },
+    {
+      "name": "应收账款周转天数超过 90 天",
+      "reason": "与 X001 同因：行业账期差异大；且应收含票据与关联方时口径不一",
+      "rule_id": "FIN-X002"
+    },
+    {
+      "name": "审计意见为非标",
+      "reason": "Alpha Vantage 的三张表不含审计意见字段；接 XBRL 原文前无法判定",
+      "rule_id": "FIN-X003"
+    },
+    {
+      "name": "商誉占净资产比例过高",
+      "reason": "数据源不单独提供商誉；合成夹具也没有该字段",
+      "rule_id": "FIN-X004"
+    }
+  ],
+  "generated_at": "2026-12-20T13:50:14",
+  "passed": true,
+  "problems": {
+    "missing_metric": [],
+    "recompute": [],
+    "required_hit_missing": [],
+    "skipped": []
   },
+  "registry_version": "1.0",
   "rules": [
     {
-      "rule_id": "FIN-R001",
-      "name": "应收 TTM 增速显著高于收入增速",
-      "severity": "high",
+      "by_dataset": {
+        "av": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
+          "hit_entities": []
+        },
+        "av_v2": {
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 11,
+          "hit": 0,
+          "hit_entities": []
+        },
+        "edgar": {
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "evaluated": 46,
+          "hit": 7,
+          "hit_entities": [
+            "APPF",
+            "AVGO",
+            "CDNS",
+            "DELL",
+            "INTC",
+            "MPWR",
+            "SMCI"
+          ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 1,
+          "hit_entities": [
+            "WMT"
+          ]
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "evaluated": 3,
+            "hit": 2,
+            "hit_entities": [
+              "DELL",
+              "SMCI"
+            ],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
+          },
+          "3674": {
+            "evaluated": 23,
+            "hit": 3,
+            "hit_entities": [
+              "AVGO",
+              "INTC",
+              "MPWR"
+            ],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
+          },
+          "7372": {
+            "evaluated": 20,
+            "hit": 2,
+            "hit_entities": [
+              "APPF",
+              "CDNS"
+            ],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
+          }
+        }
+      },
       "category": "红旗",
-      "version": "1.1",
-      "fingerprint": "7caf39c06f93",
-      "op": "gt",
-      "threshold": 0.2,
-      "unit": "pct",
+      "closest_miss": {
+        "dataset": "edgar",
+        "distance": 0.014415685774396059,
+        "entity": "PAYC",
+        "side": "低于阈值",
+        "threshold": 0.2,
+        "value": 0.18558431422560395
+      },
       "evaluated": 69,
+      "fingerprint": "7caf39c06f93",
       "hit": 8,
       "hit_entities": [
         "APPF",
@@ -84,10 +259,17 @@
         "SMCI",
         "WMT"
       ],
+      "name": "应收 TTM 增速显著高于收入增速",
+      "op": "gt",
+      "rule_id": "FIN-R001",
+      "severity": "high",
+      "threshold": 0.2,
+      "unit": "pct",
+      "version": "1.1"
+    },
+    {
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 0,
           "entities": [
             "AAPL",
             "KO",
@@ -96,26 +278,13 @@
             "WMT",
             "XOM"
           ],
-          "hit_entities": []
-        },
-        "synthetic": {
           "evaluated": 6,
           "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
           "hit_entities": [
-            "WMT"
+            "NVDA"
           ]
         },
         "av_v2": {
-          "evaluated": 11,
-          "hit": 0,
           "entities": [
             "AAPL",
             "ABT",
@@ -124,16 +293,20 @@
             "HON",
             "JNJ",
             "KO",
+            "LOW",
             "MSFT",
             "NVDA",
             "WMT",
             "XOM"
           ],
-          "hit_entities": []
+          "evaluated": 12,
+          "hit": 2,
+          "hit_entities": [
+            "HON",
+            "NVDA"
+          ]
         },
         "edgar": {
-          "evaluated": 46,
-          "hit": 7,
           "entities": [
             "AAPL",
             "ADBE",
@@ -155,6 +328,7 @@
             "GWRE",
             "HUBS",
             "INTC",
+            "INTU",
             "IPGP",
             "KLIC",
             "LSCC",
@@ -182,72 +356,77 @@
             "UCTT",
             "VEEV"
           ],
+          "evaluated": 47,
+          "hit": 6,
           "hit_entities": [
-            "APPF",
-            "AVGO",
-            "CDNS",
-            "DELL",
+            "AMBA",
             "INTC",
-            "MPWR",
-            "SMCI"
+            "KLIC",
+            "NVDA",
+            "SMCI",
+            "UCTT"
+          ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 1,
+          "hit_entities": [
+            "XOM"
           ]
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
-            "hit": 2,
+            "hit": 1,
             "hit_entities": [
-              "DELL",
               "SMCI"
-            ]
+            ],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
-            "hit": 3,
+            "hit": 5,
             "hit_entities": [
-              "AVGO",
+              "AMBA",
               "INTC",
-              "MPWR"
-            ]
+              "KLIC",
+              "NVDA",
+              "UCTT"
+            ],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
+            "evaluated": 21,
+            "hit": 0,
+            "hit_entities": [],
             "n_companies": 21,
-            "evaluated": 20,
-            "hit": 2,
-            "hit_entities": [
-              "APPF",
-              "CDNS"
-            ]
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
+      "category": "红旗",
       "closest_miss": {
         "dataset": "edgar",
-        "entity": "PAYC",
-        "value": 0.18558431422560395,
-        "threshold": 0.2,
-        "distance": 0.014415685774396059,
-        "side": "低于阈值"
-      }
-    },
-    {
-      "rule_id": "FIN-R002",
-      "name": "经营现金流对净利润的覆盖偏弱",
-      "severity": "high",
-      "category": "红旗",
-      "version": "1.0",
-      "fingerprint": "2af69a5886b6",
-      "op": "lt",
-      "threshold": 0.8,
-      "unit": "ratio",
+        "distance": 0.07906423473433777,
+        "entity": "AMAT",
+        "side": "高于阈值",
+        "threshold": 0.8,
+        "value": 0.8790642347343378
+      },
       "evaluated": 71,
+      "fingerprint": "2af69a5886b6",
       "hit": 10,
       "hit_entities": [
         "AMBA",
@@ -259,183 +438,17 @@
         "UCTT",
         "XOM"
       ],
-      "by_dataset": {
-        "av": {
-          "evaluated": 6,
-          "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "NVDA"
-          ]
-        },
-        "synthetic": {
-          "evaluated": 6,
-          "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "XOM"
-          ]
-        },
-        "av_v2": {
-          "evaluated": 12,
-          "hit": 2,
-          "entities": [
-            "AAPL",
-            "ABT",
-            "CAT",
-            "HD",
-            "HON",
-            "JNJ",
-            "KO",
-            "LOW",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "HON",
-            "NVDA"
-          ]
-        },
-        "edgar": {
-          "evaluated": 47,
-          "hit": 6,
-          "entities": [
-            "AAPL",
-            "ADBE",
-            "ADI",
-            "ADSK",
-            "AMAT",
-            "AMBA",
-            "AMD",
-            "APPF",
-            "AVGO",
-            "BLKB",
-            "BOX",
-            "CDNS",
-            "CRM",
-            "CRUS",
-            "DELL",
-            "DIOD",
-            "FORM",
-            "GWRE",
-            "HUBS",
-            "INTC",
-            "INTU",
-            "IPGP",
-            "KLIC",
-            "LSCC",
-            "MANH",
-            "MCHP",
-            "MPWR",
-            "MSFT",
-            "MTSI",
-            "MU",
-            "NOW",
-            "NVDA",
-            "ON",
-            "ORCL",
-            "PAYC",
-            "PCTY",
-            "POWI",
-            "QLYS",
-            "RMBS",
-            "SMCI",
-            "SNPS",
-            "SSNC",
-            "SWKS",
-            "TXN",
-            "TYL",
-            "UCTT",
-            "VEEV"
-          ],
-          "hit_entities": [
-            "AMBA",
-            "INTC",
-            "KLIC",
-            "NVDA",
-            "SMCI",
-            "UCTT"
-          ]
-        }
-      },
-      "by_industry": {
-        "edgar": {
-          "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
-            "evaluated": 3,
-            "hit": 1,
-            "hit_entities": [
-              "SMCI"
-            ]
-          },
-          "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
-            "evaluated": 23,
-            "hit": 5,
-            "hit_entities": [
-              "AMBA",
-              "INTC",
-              "KLIC",
-              "NVDA",
-              "UCTT"
-            ]
-          },
-          "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
-            "evaluated": 21,
-            "hit": 0,
-            "hit_entities": []
-          }
-        }
-      },
-      "closest_miss": {
-        "dataset": "edgar",
-        "entity": "AMAT",
-        "value": 0.8790642347343378,
-        "threshold": 0.8,
-        "distance": 0.07906423473433777,
-        "side": "高于阈值"
-      }
+      "name": "经营现金流对净利润的覆盖偏弱",
+      "op": "lt",
+      "rule_id": "FIN-R002",
+      "severity": "high",
+      "threshold": 0.8,
+      "unit": "ratio",
+      "version": "1.0"
     },
     {
-      "rule_id": "FIN-R003",
-      "name": "净利润为负",
-      "severity": "high",
-      "category": "红旗",
-      "version": "1.0",
-      "fingerprint": "a035d6733cb7",
-      "op": "lt",
-      "threshold": 0.0,
-      "unit": "pct",
-      "evaluated": 71,
-      "hit": 2,
-      "hit_entities": [
-        "AMBA",
-        "INTC"
-      ],
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 0,
           "entities": [
             "AAPL",
             "KO",
@@ -444,24 +457,11 @@
             "WMT",
             "XOM"
           ],
-          "hit_entities": []
-        },
-        "synthetic": {
           "evaluated": 6,
           "hit": 0,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
           "hit_entities": []
         },
         "av_v2": {
-          "evaluated": 12,
-          "hit": 0,
           "entities": [
             "AAPL",
             "ABT",
@@ -476,11 +476,11 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 12,
+          "hit": 0,
           "hit_entities": []
         },
         "edgar": {
-          "evaluated": 47,
-          "hit": 2,
           "entities": [
             "AAPL",
             "ADBE",
@@ -530,60 +530,231 @@
             "UCTT",
             "VEEV"
           ],
+          "evaluated": 47,
+          "hit": 2,
           "hit_entities": [
             "AMBA",
             "INTC"
           ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
+          "hit_entities": []
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
             "hit": 2,
             "hit_entities": [
               "AMBA",
               "INTC"
-            ]
+            ],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
             "evaluated": 21,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
+      "category": "红旗",
       "closest_miss": {
         "dataset": "edgar",
-        "entity": "UCTT",
-        "value": 0.010882461236345784,
-        "threshold": 0.0,
         "distance": 0.010882461236345784,
-        "side": "高于阈值"
-      }
+        "entity": "UCTT",
+        "side": "高于阈值",
+        "threshold": 0.0,
+        "value": 0.010882461236345784
+      },
+      "evaluated": 71,
+      "fingerprint": "a035d6733cb7",
+      "hit": 2,
+      "hit_entities": [
+        "AMBA",
+        "INTC"
+      ],
+      "name": "净利润为负",
+      "op": "lt",
+      "rule_id": "FIN-R003",
+      "severity": "high",
+      "threshold": 0.0,
+      "unit": "pct",
+      "version": "1.0"
     },
     {
-      "rule_id": "FIN-R004",
-      "name": "资产负债率偏高",
-      "severity": "medium",
+      "by_dataset": {
+        "av": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
+          "hit_entities": []
+        },
+        "av_v2": {
+          "entities": [
+            "AAPL",
+            "ABT",
+            "CAT",
+            "HD",
+            "HON",
+            "JNJ",
+            "KO",
+            "LOW",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 12,
+          "hit": 2,
+          "hit_entities": [
+            "HD",
+            "LOW"
+          ]
+        },
+        "edgar": {
+          "entities": [
+            "AAPL",
+            "ADBE",
+            "ADI",
+            "ADSK",
+            "AMAT",
+            "AMBA",
+            "AMD",
+            "APPF",
+            "AVGO",
+            "BLKB",
+            "BOX",
+            "CDNS",
+            "CRM",
+            "CRUS",
+            "DELL",
+            "DIOD",
+            "FORM",
+            "GWRE",
+            "HUBS",
+            "INTC",
+            "INTU",
+            "IPGP",
+            "KLIC",
+            "LSCC",
+            "MANH",
+            "MCHP",
+            "MPWR",
+            "MSFT",
+            "MTSI",
+            "MU",
+            "NOW",
+            "NVDA",
+            "ON",
+            "ORCL",
+            "PAYC",
+            "PCTY",
+            "POWI",
+            "QLYS",
+            "RMBS",
+            "SMCI",
+            "SNPS",
+            "SSNC",
+            "SWKS",
+            "TXN",
+            "TYL",
+            "UCTT",
+            "VEEV"
+          ],
+          "evaluated": 47,
+          "hit": 4,
+          "hit_entities": [
+            "BLKB",
+            "BOX",
+            "DELL",
+            "PAYC"
+          ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
+          "hit_entities": []
+        }
+      },
+      "by_industry": {
+        "edgar": {
+          "3571": {
+            "evaluated": 3,
+            "hit": 1,
+            "hit_entities": [
+              "DELL"
+            ],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
+          },
+          "3674": {
+            "evaluated": 23,
+            "hit": 0,
+            "hit_entities": [],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
+          },
+          "7372": {
+            "evaluated": 21,
+            "hit": 3,
+            "hit_entities": [
+              "BLKB",
+              "BOX",
+              "PAYC"
+            ],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
+          }
+        }
+      },
       "category": "偿债能力",
-      "version": "1.0",
-      "fingerprint": "ba0347cad356",
-      "op": "gt",
-      "threshold": 0.8,
-      "unit": "pct",
+      "closest_miss": {
+        "dataset": "av_v2",
+        "distance": 0.0010613704220211462,
+        "entity": "CAT",
+        "side": "低于阈值",
+        "threshold": 0.8,
+        "value": 0.7989386295779789
+      },
       "evaluated": 71,
+      "fingerprint": "ba0347cad356",
       "hit": 6,
       "hit_entities": [
         "BLKB",
@@ -593,10 +764,17 @@
         "LOW",
         "PAYC"
       ],
+      "name": "资产负债率偏高",
+      "op": "gt",
+      "rule_id": "FIN-R004",
+      "severity": "medium",
+      "threshold": 0.8,
+      "unit": "pct",
+      "version": "1.0"
+    },
+    {
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 0,
           "entities": [
             "AAPL",
             "KO",
@@ -605,24 +783,13 @@
             "WMT",
             "XOM"
           ],
-          "hit_entities": []
-        },
-        "synthetic": {
           "evaluated": 6,
-          "hit": 0,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": []
+          "hit": 1,
+          "hit_entities": [
+            "WMT"
+          ]
         },
         "av_v2": {
-          "evaluated": 12,
-          "hit": 2,
           "entities": [
             "AAPL",
             "ABT",
@@ -637,14 +804,14 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 12,
+          "hit": 2,
           "hit_entities": [
-            "HD",
-            "LOW"
+            "HON",
+            "WMT"
           ]
         },
         "edgar": {
-          "evaluated": 47,
-          "hit": 4,
           "entities": [
             "AAPL",
             "ADBE",
@@ -694,65 +861,76 @@
             "UCTT",
             "VEEV"
           ],
+          "evaluated": 47,
+          "hit": 6,
           "hit_entities": [
+            "ADBE",
+            "ADSK",
             "BLKB",
-            "BOX",
-            "DELL",
-            "PAYC"
+            "CRM",
+            "NOW",
+            "ORCL"
+          ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 1,
+          "hit_entities": [
+            "WMT"
           ]
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
-            "hit": 1,
-            "hit_entities": [
-              "DELL"
-            ]
+            "hit": 0,
+            "hit_entities": [],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
             "evaluated": 21,
-            "hit": 3,
+            "hit": 6,
             "hit_entities": [
+              "ADBE",
+              "ADSK",
               "BLKB",
-              "BOX",
-              "PAYC"
-            ]
+              "CRM",
+              "NOW",
+              "ORCL"
+            ],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
-      "closest_miss": {
-        "dataset": "av_v2",
-        "entity": "CAT",
-        "value": 0.7989386295779789,
-        "threshold": 0.8,
-        "distance": 0.0010613704220211462,
-        "side": "低于阈值"
-      }
-    },
-    {
-      "rule_id": "FIN-R005",
-      "name": "流动比率低于 1",
-      "severity": "medium",
       "category": "偿债能力",
-      "version": "1.0",
-      "fingerprint": "3d8764d3dad0",
-      "op": "lt",
-      "threshold": 1.0,
-      "unit": "ratio",
+      "closest_miss": {
+        "dataset": "synthetic",
+        "distance": 0.0,
+        "entity": "KO",
+        "side": "高于阈值",
+        "threshold": 1.0,
+        "value": 1.0
+      },
       "evaluated": 71,
+      "fingerprint": "3d8764d3dad0",
       "hit": 10,
       "hit_entities": [
         "ADBE",
@@ -764,10 +942,17 @@
         "ORCL",
         "WMT"
       ],
+      "name": "流动比率低于 1",
+      "op": "lt",
+      "rule_id": "FIN-R005",
+      "severity": "medium",
+      "threshold": 1.0,
+      "unit": "ratio",
+      "version": "1.0"
+    },
+    {
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 1,
           "entities": [
             "AAPL",
             "KO",
@@ -776,28 +961,13 @@
             "WMT",
             "XOM"
           ],
-          "hit_entities": [
-            "WMT"
-          ]
-        },
-        "synthetic": {
           "evaluated": 6,
           "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
           "hit_entities": [
-            "WMT"
+            "NVDA"
           ]
         },
         "av_v2": {
-          "evaluated": 12,
-          "hit": 2,
           "entities": [
             "AAPL",
             "ABT",
@@ -812,14 +982,13 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 12,
+          "hit": 1,
           "hit_entities": [
-            "HON",
-            "WMT"
+            "NVDA"
           ]
         },
         "edgar": {
-          "evaluated": 47,
-          "hit": 6,
           "entities": [
             "AAPL",
             "ADBE",
@@ -869,241 +1038,86 @@
             "UCTT",
             "VEEV"
           ],
+          "evaluated": 47,
+          "hit": 2,
           "hit_entities": [
-            "ADBE",
-            "ADSK",
-            "BLKB",
-            "CRM",
-            "NOW",
-            "ORCL"
+            "NVDA",
+            "SMCI"
+          ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 1,
+          "hit_entities": [
+            "XOM"
           ]
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
-            "hit": 0,
-            "hit_entities": []
+            "hit": 1,
+            "hit_entities": [
+              "SMCI"
+            ],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
-            "hit": 0,
-            "hit_entities": []
+            "hit": 1,
+            "hit_entities": [
+              "NVDA"
+            ],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
             "evaluated": 21,
-            "hit": 6,
-            "hit_entities": [
-              "ADBE",
-              "ADSK",
-              "BLKB",
-              "CRM",
-              "NOW",
-              "ORCL"
-            ]
+            "hit": 0,
+            "hit_entities": [],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
-      "closest_miss": {
-        "dataset": "synthetic",
-        "entity": "KO",
-        "value": 1.0,
-        "threshold": 1.0,
-        "distance": 0.0,
-        "side": "高于阈值"
-      }
-    },
-    {
-      "rule_id": "FIN-R006",
-      "name": "应计比率偏高",
-      "severity": "medium",
       "category": "盈利质量",
-      "version": "1.0",
-      "fingerprint": "c4cfc931a7ce",
-      "op": "gt",
-      "threshold": 0.1,
-      "unit": "pct",
+      "closest_miss": {
+        "dataset": "edgar",
+        "distance": 0.012576981809514609,
+        "entity": "KLIC",
+        "side": "低于阈值",
+        "threshold": 0.1,
+        "value": 0.0874230181904854
+      },
       "evaluated": 71,
+      "fingerprint": "c4cfc931a7ce",
       "hit": 5,
       "hit_entities": [
         "NVDA",
         "SMCI",
         "XOM"
       ],
-      "by_dataset": {
-        "av": {
-          "evaluated": 6,
-          "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "NVDA"
-          ]
-        },
-        "synthetic": {
-          "evaluated": 6,
-          "hit": 1,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "XOM"
-          ]
-        },
-        "av_v2": {
-          "evaluated": 12,
-          "hit": 1,
-          "entities": [
-            "AAPL",
-            "ABT",
-            "CAT",
-            "HD",
-            "HON",
-            "JNJ",
-            "KO",
-            "LOW",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": [
-            "NVDA"
-          ]
-        },
-        "edgar": {
-          "evaluated": 47,
-          "hit": 2,
-          "entities": [
-            "AAPL",
-            "ADBE",
-            "ADI",
-            "ADSK",
-            "AMAT",
-            "AMBA",
-            "AMD",
-            "APPF",
-            "AVGO",
-            "BLKB",
-            "BOX",
-            "CDNS",
-            "CRM",
-            "CRUS",
-            "DELL",
-            "DIOD",
-            "FORM",
-            "GWRE",
-            "HUBS",
-            "INTC",
-            "INTU",
-            "IPGP",
-            "KLIC",
-            "LSCC",
-            "MANH",
-            "MCHP",
-            "MPWR",
-            "MSFT",
-            "MTSI",
-            "MU",
-            "NOW",
-            "NVDA",
-            "ON",
-            "ORCL",
-            "PAYC",
-            "PCTY",
-            "POWI",
-            "QLYS",
-            "RMBS",
-            "SMCI",
-            "SNPS",
-            "SSNC",
-            "SWKS",
-            "TXN",
-            "TYL",
-            "UCTT",
-            "VEEV"
-          ],
-          "hit_entities": [
-            "NVDA",
-            "SMCI"
-          ]
-        }
-      },
-      "by_industry": {
-        "edgar": {
-          "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
-            "evaluated": 3,
-            "hit": 1,
-            "hit_entities": [
-              "SMCI"
-            ]
-          },
-          "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
-            "evaluated": 23,
-            "hit": 1,
-            "hit_entities": [
-              "NVDA"
-            ]
-          },
-          "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
-            "evaluated": 21,
-            "hit": 0,
-            "hit_entities": []
-          }
-        }
-      },
-      "closest_miss": {
-        "dataset": "edgar",
-        "entity": "KLIC",
-        "value": 0.0874230181904854,
-        "threshold": 0.1,
-        "distance": 0.012576981809514609,
-        "side": "低于阈值"
-      }
+      "name": "应计比率偏高",
+      "op": "gt",
+      "rule_id": "FIN-R006",
+      "severity": "medium",
+      "threshold": 0.1,
+      "unit": "pct",
+      "version": "1.0"
     },
     {
-      "rule_id": "FIN-R007",
-      "name": "营业收入显著收缩",
-      "severity": "medium",
-      "category": "成长性",
-      "version": "1.0",
-      "fingerprint": "78001238827b",
-      "op": "lt",
-      "threshold": -0.1,
-      "unit": "pct",
-      "evaluated": 71,
-      "hit": 1,
-      "hit_entities": [
-        "HON"
-      ],
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 0,
           "entities": [
             "AAPL",
             "KO",
@@ -1112,24 +1126,11 @@
             "WMT",
             "XOM"
           ],
-          "hit_entities": []
-        },
-        "synthetic": {
           "evaluated": 6,
           "hit": 0,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
           "hit_entities": []
         },
         "av_v2": {
-          "evaluated": 12,
-          "hit": 1,
           "entities": [
             "AAPL",
             "ABT",
@@ -1144,13 +1145,13 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 12,
+          "hit": 1,
           "hit_entities": [
             "HON"
           ]
         },
         "edgar": {
-          "evaluated": 47,
-          "hit": 0,
           "entities": [
             "AAPL",
             "ADBE",
@@ -1200,65 +1201,75 @@
             "UCTT",
             "VEEV"
           ],
+          "evaluated": 47,
+          "hit": 0,
+          "hit_entities": []
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
           "hit_entities": []
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
             "evaluated": 21,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
+      "category": "成长性",
       "closest_miss": {
         "dataset": "edgar",
-        "entity": "SWKS",
-        "value": -0.03114830311483019,
-        "threshold": -0.1,
         "distance": 0.06885169688516982,
-        "side": "高于阈值"
-      }
+        "entity": "SWKS",
+        "side": "高于阈值",
+        "threshold": -0.1,
+        "value": -0.03114830311483019
+      },
+      "evaluated": 71,
+      "fingerprint": "78001238827b",
+      "hit": 1,
+      "hit_entities": [
+        "HON"
+      ],
+      "name": "营业收入显著收缩",
+      "op": "lt",
+      "rule_id": "FIN-R007",
+      "severity": "medium",
+      "threshold": -0.1,
+      "unit": "pct",
+      "version": "1.0"
     },
     {
-      "rule_id": "FIN-R008",
-      "name": "资本开支强度高",
-      "severity": "info",
-      "category": "提示",
-      "version": "1.0",
-      "fingerprint": "b7603544bc54",
-      "op": "gt",
-      "threshold": 0.15,
-      "unit": "pct",
-      "evaluated": 70,
-      "hit": 6,
-      "hit_entities": [
-        "INTC",
-        "MSFT",
-        "MU",
-        "ORCL"
-      ],
       "by_dataset": {
         "av": {
-          "evaluated": 6,
-          "hit": 1,
           "entities": [
             "AAPL",
             "KO",
@@ -1267,26 +1278,13 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 6,
+          "hit": 1,
           "hit_entities": [
             "MSFT"
           ]
         },
-        "synthetic": {
-          "evaluated": 6,
-          "hit": 0,
-          "entities": [
-            "AAPL",
-            "KO",
-            "MSFT",
-            "NVDA",
-            "WMT",
-            "XOM"
-          ],
-          "hit_entities": []
-        },
         "av_v2": {
-          "evaluated": 12,
-          "hit": 1,
           "entities": [
             "AAPL",
             "ABT",
@@ -1301,13 +1299,13 @@
             "WMT",
             "XOM"
           ],
+          "evaluated": 12,
+          "hit": 1,
           "hit_entities": [
             "MSFT"
           ]
         },
         "edgar": {
-          "evaluated": 46,
-          "hit": 4,
           "entities": [
             "AAPL",
             "ADBE",
@@ -1356,90 +1354,92 @@
             "TYL",
             "UCTT"
           ],
+          "evaluated": 46,
+          "hit": 4,
           "hit_entities": [
             "INTC",
             "MSFT",
             "MU",
             "ORCL"
           ]
+        },
+        "synthetic": {
+          "entities": [
+            "AAPL",
+            "KO",
+            "MSFT",
+            "NVDA",
+            "WMT",
+            "XOM"
+          ],
+          "evaluated": 6,
+          "hit": 0,
+          "hit_entities": []
         }
       },
       "by_industry": {
         "edgar": {
           "3571": {
-            "sic_description": "Electronic Computers",
-            "n_companies": 3,
             "evaluated": 3,
             "hit": 0,
-            "hit_entities": []
+            "hit_entities": [],
+            "n_companies": 3,
+            "sic_description": "Electronic Computers"
           },
           "3674": {
-            "sic_description": "Semiconductors & Related Devices",
-            "n_companies": 23,
             "evaluated": 23,
             "hit": 2,
             "hit_entities": [
               "INTC",
               "MU"
-            ]
+            ],
+            "n_companies": 23,
+            "sic_description": "Semiconductors & Related Devices"
           },
           "7372": {
-            "sic_description": "Services-Prepackaged Software",
-            "n_companies": 21,
             "evaluated": 20,
             "hit": 2,
             "hit_entities": [
               "MSFT",
               "ORCL"
-            ]
+            ],
+            "n_companies": 21,
+            "sic_description": "Services-Prepackaged Software"
           }
         }
       },
+      "category": "提示",
       "closest_miss": {
         "dataset": "edgar",
-        "entity": "TXN",
-        "value": 0.1241452374073004,
-        "threshold": 0.15,
         "distance": 0.0258547625926996,
-        "side": "低于阈值"
-      }
+        "entity": "TXN",
+        "side": "低于阈值",
+        "threshold": 0.15,
+        "value": 0.1241452374073004
+      },
+      "evaluated": 70,
+      "fingerprint": "b7603544bc54",
+      "hit": 6,
+      "hit_entities": [
+        "INTC",
+        "MSFT",
+        "MU",
+        "ORCL"
+      ],
+      "name": "资本开支强度高",
+      "op": "gt",
+      "rule_id": "FIN-R008",
+      "severity": "info",
+      "threshold": 0.15,
+      "unit": "pct",
+      "version": "1.0"
     }
   ],
-  "zero_hit_rules": [],
-  "disabled": [
-    {
-      "rule_id": "FIN-X001",
-      "name": "存货周转天数上升",
-      "reason": "需要连续 8 季的营业成本与平均存货，且行业差异极大；本场景未做行业分组，阈值无法设定"
-    },
-    {
-      "rule_id": "FIN-X002",
-      "name": "应收账款周转天数超过 90 天",
-      "reason": "与 X001 同因：行业账期差异大；且应收含票据与关联方时口径不一"
-    },
-    {
-      "rule_id": "FIN-X003",
-      "name": "审计意见为非标",
-      "reason": "Alpha Vantage 的三张表不含审计意见字段；接 XBRL 原文前无法判定"
-    },
-    {
-      "rule_id": "FIN-X004",
-      "name": "商誉占净资产比例过高",
-      "reason": "数据源不单独提供商誉；合成夹具也没有该字段"
-    }
-  ],
-  "checks": {
-    "R1 每条规则都有可评估的指标": true,
-    "R2 没有规则被跳过": true,
-    "R3 合成数据的注入红旗命中": true,
-    "R4 命中可由落盘指标二次复算": true,
-    "R5 逐规则命中数之和等于总命中数": true
+  "totals": {
+    "hit_rules": 8,
+    "hits": 48,
+    "rules_disabled": 4,
+    "rules_enabled": 8
   },
-  "problems": {
-    "missing_metric": [],
-    "skipped": [],
-    "required_hit_missing": [],
-    "recompute": []
-  },
-  "passed": true
+  "zero_hit_rules": []
 }

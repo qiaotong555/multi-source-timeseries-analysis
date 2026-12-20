@@ -185,7 +185,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = ap.parse_args(argv)
     result = build_result(args.result_root)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
         f.write("\n")
     if not args.quiet:
         print("=== B. 结论差异溯源 ===")

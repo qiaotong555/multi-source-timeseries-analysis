@@ -42,6 +42,7 @@ from mtsa import industry as industry_mod  # noqa: E402
 from mtsa.engine import run_analysis  # noqa: E402
 from mtsa.models import AnalysisRequest  # noqa: E402
 from evals.financial_golden_eval import compute_ratios, load_golden  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 EDGAR_CSV = os.path.join(FIX, "financial_edgar_v1.csv")
@@ -400,7 +401,8 @@ def main() -> int:
         "result_dir": os.path.relpath(outdir, ROOT).replace(os.sep, "/"),
     }
     with open(OUT_JSON, "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, ensure_ascii=False, indent=2)
+        json.dump(doc, fh, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(OUT_JSON)
     with open(OUT_MD, "w", encoding="utf-8") as fh:
         fh.write(_render_md(doc))
     print(_render_md(doc))

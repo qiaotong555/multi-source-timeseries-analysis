@@ -31,6 +31,7 @@ from mtsa.scenarios.stock import max_drawdown  # noqa: E402
 from evals import split_eval  # noqa: E402
 from evals import changepoint_scan  # noqa: E402
 from evals import conclusion_cache  # noqa: E402
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 OUT = os.path.join(ROOT, "artifacts")
@@ -414,14 +415,14 @@ def main() -> int:
                 f.get("holdout_recall_lower95", 0.0), f["holdout_truth_count"], flag,
                 f.get("degradation_precision", 0.0)))
         print()
-        print("划分汇总：", json.dumps(res["_split_eval"]["summary"], ensure_ascii=False))
+        print("划分汇总：", json.dumps(res["_split_eval"]["summary"], ensure_ascii=False, sort_keys=True))
     if "_change_point_scan" in res:
         print()
         print("=== 变化点网格扫描（位置 × 幅度，单位 hPa）===")
         print(changepoint_scan.format_grid(res["_change_point_scan"]))
         cp = res["_change_point_scan"]
-        print("按幅度检出率：", json.dumps(cp["detection_rate_by_delta"], ensure_ascii=False))
-        print("定位误差（命中格子）：", json.dumps(cp["error_stats"], ensure_ascii=False))
+        print("按幅度检出率：", json.dumps(cp["detection_rate_by_delta"], ensure_ascii=False, sort_keys=True))
+        print("定位误差（命中格子）：", json.dumps(cp["error_stats"], ensure_ascii=False, sort_keys=True))
         print("零幅度伪报率：", cp["false_positive_rate_at_zero"])
     if "_benchmark" in res:
         print()
@@ -563,12 +564,13 @@ def main() -> int:
                     c["id"], c["scene"], "是" if c.get("valid") else "否",
                     "、".join(c.get("selected") or []) or "—", cov,
                     "、".join(c.get("missing") or []) or "无"))
-            print("汇总：", json.dumps(llm["summary"], ensure_ascii=False))
-    print("计划层：", json.dumps(res.get("_planner"), ensure_ascii=False))
-    print("数据集版本：", json.dumps(res["_datasets"], ensure_ascii=False))
-    print("运行状态：", json.dumps(res["_status"], ensure_ascii=False))
+            print("汇总：", json.dumps(llm["summary"], ensure_ascii=False, sort_keys=True))
+    print("计划层：", json.dumps(res.get("_planner"), ensure_ascii=False, sort_keys=True))
+    print("数据集版本：", json.dumps(res["_datasets"], ensure_ascii=False, sort_keys=True))
+    print("运行状态：", json.dumps(res["_status"], ensure_ascii=False, sort_keys=True))
     with open(os.path.join(EVAL_DIR, "eval_results.json"), "w", encoding="utf-8") as f:
-        json.dump(res, f, ensure_ascii=False, indent=2)
+        json.dump(res, f, ensure_ascii=False, sort_keys=True, indent=2)
+    write_sidecar(os.path.join(EVAL_DIR, "eval_results.json"))
     print(f"\n未通过项：{failed}")
     return 0 if failed == 0 else 1
 

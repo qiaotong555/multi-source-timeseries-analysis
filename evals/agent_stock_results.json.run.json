@@ -1,0 +1,23 @@
+{
+ "artifact": "evals/agent_stock_results.json",
+ "artifact_sha1": "fa540c949c88c86236eeb30a4a764cdd86a8691b",
+ "deps": [
+  "src/mtsa/agent_runtime.py",
+  "src/mtsa/engine.py",
+  "src/mtsa/scenarios/stock.py",
+  "evals/agent_stock_eval.py"
+ ],
+ "generated_at": "2026-12-20T13:19:54+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "e12d47a3022100906fd9210c5e111e1c39ef6ced",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

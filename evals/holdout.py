@@ -133,7 +133,7 @@ def freeze(manifest_path: Path = MANIFEST, registry_path: Path = REGISTRY) -> di
         raise HoldoutError("已存在 %s；冻结只做一次。要更换数据必须新开一份协议。"
                            % manifest_path.relative_to(ROOT))
     manifest = build_manifest(load_registry(registry_path))
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
                              encoding="utf-8")
     return manifest
 
@@ -341,7 +341,7 @@ def run_all(manifest: dict, force: bool = False, reason: str = "") -> dict:
         "summary": agg,
         "observations": observations(manifest["datasets"], runs),
     }
-    OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     OUT_MD.write_text(render_md(doc), encoding="utf-8", newline="\n")
     return doc
 

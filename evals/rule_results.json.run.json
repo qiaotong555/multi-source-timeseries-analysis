@@ -1,0 +1,28 @@
+{
+ "artifact": "evals/rule_results.json",
+ "artifact_sha1": "f8c16b8a6e56923272c73e4cee44bbbafc44d486",
+ "deps": [
+  "src/mtsa/rules.py",
+  "src/mtsa/scenarios/financial.py",
+  "src/mtsa/industry.py",
+  "evals/rule_eval.py",
+  "fixtures/financial_av_v1.csv",
+  "fixtures/financial_us_v1.csv",
+  "fixtures/financial_av_v2.csv",
+  "fixtures/financial_edgar_v1.csv",
+  "fixtures/financial_edgar_v1_meta.json"
+ ],
+ "generated_at": "2026-12-20T13:50:14+08:00",
+ "model": null,
+ "schema": 1,
+ "src_sha1": "89f5a852e8ac0ef5e03b6604be7b0791d1f2aa17",
+ "tool_versions": {
+  "mtsa": "0.11.0",
+  "numpy": "2.5.3",
+  "pandas": "3.0.6",
+  "plotly": "7.1.0",
+  "python": "3.13.14",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0"
+ }
+}

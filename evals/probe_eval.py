@@ -26,6 +26,7 @@ from typing import Any, Optional
 from .agent_eval import ScriptedClient, _scripted_tools, run_case
 from .conclusion_common import ROOT
 from mtsa.llm_client import client_from_env
+from mtsa.evidence import write_sidecar  # noqa: E402
 
 DEFAULT_OUT = os.path.join(ROOT, "evals", "probe_eval_results.json")
 DEFAULT_OUT_ROOT = os.path.join(ROOT, "artifacts", "d_probe_eval")
@@ -219,8 +220,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                        else "mock-scripted")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump(result, f, ensure_ascii=False, sort_keys=True, indent=2)
         f.write("\n")
+    write_sidecar(args.out, model=result.get("model") or None)
     print()
     print(format_table(result))
     print()

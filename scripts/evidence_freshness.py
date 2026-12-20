@@ -16,9 +16,14 @@ git clone / 交接包解压后全部重置，实测新克隆上 18 项全判过�
 - 检查时按当前文件重算指纹并比对：指纹不同 → stale（列出变化的文件）；产物被改 → modified；
   没有清单条目 → unstamped；产物不存在 → missing；
 - 4 个锁定基线（真实数据 / D3 / holdout / benchmark）登记为 locked：不重跑、不参与判定；
-- 仍保守：依赖集合里任一文件内容变化（含新增文件）就判过期；换机器、换时区结论一致。
+- 仍保守：依赖集合里任一文件内容变化（含新增文件）就判过期；换机器、换时区结论一致；
+- 生成时侧车（#76 ②）：评估脚本写出产物时在旁写 `<artifact>.run.json`（含生成时的
+  `src_sha1`、`artifact_sha1`、`model`、`tool_versions`，实现见 `src/mtsa/evidence.py`）。
+  `check()` 要求清单与侧车两把钥匙都吻合——改源码后只盖戳不重跑仍判 stale；
+  缺侧车或侧车无效判 unverified（阻塞）。
 
-盖戳不等于重跑：`--stamp` 只记录「此刻」的源码指纹与产物哈希，只在评估批全部跑完后执行。
+盖戳不等于重跑：`--stamp` 只记录「此刻」的源码指纹与产物哈希，只在评估批全部跑完后执行；
+它不能替代侧车（侧车只在评估脚本产出产物时写入）。
 
 用法：
     python scripts/evidence_freshness.py            # 检查（读 evals/evidence_manifest.json）
@@ -38,101 +43,29 @@ from datetime import datetime
 from typing import Mapping
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MANIFEST = "evals/evidence_manifest.json"
-MANIFEST_SCHEMA = 1
+_SRC = os.path.join(ROOT, "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
 
-SRC = "src/mtsa/**/*.py"
-EVALS = "evals/*.py"
-
-# (证据文件, 它依赖的源码 glob, 一句话说明)
-# 只列 README 与文档实际引用的产物；未列出的不判，避免把一次性实验产物也算进来。
-EVIDENCE: list[tuple[str, tuple[str, ...], str]] = [
-    ("evals/test_logs/summary.json", (SRC, "tests/*.py"), "工程基线（测试汇总）"),
-    ("evals/robustness_results.json", (SRC, EVALS), "鲁棒性 37/37"),
-    ("evals/conclusion_gate_v2_results.json", (SRC, EVALS), "结论门禁 24/24"),
-    ("evals/eval_results.json", (SRC, EVALS), "22 项规则指标"),
-    ("evals/real_data_results.json", (SRC, EVALS), "真实数据 14 项验收"),
-    ("evals/d3_results.json", (SRC, EVALS), "数据扩容 D3"),
-    ("evals/forecast_results.json", (SRC, EVALS), "预测 F3–F6"),
-    ("evals/mode_compare_results.json", (SRC, "src/mtsa/agent*.py", EVALS), "Agent 对照 13 用例"),
-    ("evals/llm_eval_results.json", ("src/mtsa/planner.py", "src/mtsa/scenarios/*.py",
-                                     "evals/llm_eval.py"), "LLM 计划指标"),
-    ("evals/agent_eval_results.json", ("src/mtsa/agent_runtime.py", "src/mtsa/tools.py",
-                                       "src/mtsa/scenarios/*.py"), "Agent 指标"),
-    ("evals/agent_stock_results.json", ("src/mtsa/agent_runtime.py", "src/mtsa/engine.py",
-                                        "src/mtsa/scenarios/stock.py",
-                                        "evals/agent_stock_eval.py"), "股票 Agent 门控"),
-    ("evals/holdout_results.json", (SRC, "evals/holdout_eval.py"), "holdout 三折"),
-    ("evals/stability_results.json", (SRC, "evals/stability_eval.py"), "稳定性"),
-    ("evals/probe_eval_results.json", (SRC, "evals/probe_eval.py"), "探针"),
-    ("evals/conclusion_eval_results.json", (SRC, "evals/conclusion_eval.py"), "结论评估"),
-    ("evals/benchmark_results.json", (SRC, "evals/benchmark.py"), "规模与性能"),
-    ("evals/rule_results.json", ("src/mtsa/rules.py", "src/mtsa/scenarios/financial.py",
-                                "src/mtsa/industry.py", "evals/rule_eval.py",
-                                "fixtures/financial_av_v1.csv",
-                                "fixtures/financial_us_v1.csv",
-                                "fixtures/financial_av_v2.csv",
-                                "fixtures/financial_edgar_v1.csv",
-                                "fixtures/financial_edgar_v1_meta.json"),
-     "判据命中（按规则 ID；4 份数据 + 按行业）"),
-    ("evals/agent_financial_results.json", ("src/mtsa/agent_runtime.py", "src/mtsa/engine.py",
-                                            "src/mtsa/scenarios/financial.py",
-                                            "evals/agent_financial_eval.py"), "财务 Agent"),
-    ("evals/financial_golden_results.json",
-     ("src/mtsa/scenarios/financial.py", "evals/financial_golden_eval.py",
-      "fixtures/financial_golden_v1.json", "fixtures/financial_av_v1.csv"),
-     "财务金标准（3 家 × 6 比率）"),
-    ("evals/industry_results.json",
-     ("src/mtsa/industry.py", "src/mtsa/scenarios/financial.py", "src/mtsa/engine.py",
-      "src/mtsa/report.py", "evals/industry_eval.py", "scripts/import_edgar_financials.py",
-      "fixtures/financial_edgar_v1.csv", "fixtures/financial_edgar_v1_meta.json",
-      "fixtures/financial_golden_v1.json"),
-     "行业分组与 EDGAR 面板（#75）"),
-]
-
-# 锁定基线：阶段基线或长基准，设计上不重跑。登记为 locked，不参与「过期」判定。
-LOCKED: dict[str, str] = {
-    "evals/real_data_results.json":
-        "锁定基线（2026-10-24）：真实数据 14 项验收的阶段基线；registry 已从 10 份扩到 17 份，重跑会换源",
-    "evals/d3_results.json":
-        "锁定基线（2026-10-24）：数据扩容 D3 记录的是扩容当时的结果，重跑会换源",
-    "evals/holdout_results.json":
-        "锁定基线（2026-10-25）：冻结保留集，一次性结果，脚本拒绝重跑",
-    "evals/benchmark_results.json":
-        "锁定基线（2026-10-23）：规模与性能长基准，耗时随机器负载变化，重跑得到的不是「更真」的数",
-}
+# 证据清单、依赖模式与哈希实现与「生成时侧车」共用一份（src/mtsa/evidence.py），
+# 避免门禁与评估脚本各算各的指纹。
+from mtsa.evidence import (  # noqa: E402
+    EVIDENCE, EVALS, LOCKED, MANIFEST, MANIFEST_SCHEMA, SIDECAR_SCHEMA, SRC,
+    fingerprint, glob_files, read_sidecar, sha1_normalized, snapshot,
+)
 
 # 这些状态会阻塞（退出码 1）；locked 不算。
-BLOCKING = ("stale", "missing", "modified", "unstamped")
+# unverified = 产物缺少有效的生成时侧车 <artifact>.run.json（#76 ②）。
+BLOCKING = ("stale", "missing", "modified", "unstamped", "unverified")
 
 
-# ---------------------------------------------------------------- 哈希
-
+# 兼容旧调用名（测试与外部脚本可能直接引用带下划线的版本）
 def _sha1_normalized(path: str) -> str:
-    """内容 SHA1；CRLF 归一为 LF，使 Windows（autocrlf）与 Linux 检出得到同一哈希。"""
-    with open(path, "rb") as f:
-        data = f.read().replace(b"\r\n", b"\n")
-    return hashlib.sha1(data).hexdigest()
+    return sha1_normalized(path)
 
 
 def _glob_files(patterns: tuple[str, ...], root: str = ROOT) -> list[str]:
-    seen: set[str] = set()
-    for pat in patterns:
-        for path in glob.glob(os.path.join(root, pat), recursive=True):
-            if os.path.isfile(path):
-                seen.add(os.path.relpath(path, root).replace(os.sep, "/"))
-    return sorted(seen)
-
-
-def snapshot(patterns: tuple[str, ...], root: str = ROOT) -> dict[str, str]:
-    """依赖源码的文件级快照：{相对路径: 内容 SHA1}。"""
-    return {rel: _sha1_normalized(os.path.join(root, rel)) for rel in _glob_files(patterns, root)}
-
-
-def fingerprint(files: Mapping[str, str]) -> str:
-    """把文件级快照汇总成一个指纹（对排序后的 `路径\\0sha1\\n` 取 SHA1）。"""
-    payload = "".join(f"{rel}\0{files[rel]}\n" for rel in sorted(files))
-    return hashlib.sha1(payload.encode("utf-8")).hexdigest()
+    return glob_files(patterns, root)
 
 
 def _manifest_path(root: str, manifest: str | None) -> str:
@@ -228,7 +161,12 @@ def stamp(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
 
 def check(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
           root: str = ROOT, manifest: str | None = None) -> list[dict]:
-    """逐个证据判定：fresh / stale / locked / missing / modified / unstamped。"""
+    """逐个证据判定：fresh / stale / locked / missing / modified / unstamped / unverified。
+
+    新鲜需两把钥匙同时成立：门禁清单吻合（盖戳时指纹与产物哈希 == 当前值），且生成时侧车
+    `<artifact>.run.json` 吻合（生成时指纹与产物哈希 == 当前值）。只有清单吻合、侧车不吻合
+    → stale（仅盖戳）；侧车缺失/无效 → unverified（阻塞）。
+    """
     entries = _load_manifest(_manifest_path(root, manifest))
     rows: list[dict] = []
     for rel, patterns, label in evidence:
@@ -244,17 +182,36 @@ def check(evidence: list[tuple[str, tuple[str, ...], str]] = EVIDENCE,
         if not isinstance(ent, dict) or "src_sha1" not in ent or "artifact_sha1" not in ent:
             rows.append({**base, "status": "unstamped"})
             continue
-        if _sha1_normalized(path) != ent["artifact_sha1"]:
+        actual = _sha1_normalized(path)
+        if actual != ent["artifact_sha1"]:
             rows.append({**base, "status": "modified", "stamped_at": ent.get("stamped_at")})
             continue
         cur = snapshot(patterns, root)
-        if fingerprint(cur) != ent["src_sha1"]:
+        cur_fp = fingerprint(cur)
+        if cur_fp != ent["src_sha1"]:
             recorded = ent.get("files") or {}
             changed = sorted(k for k in set(recorded) | set(cur) if recorded.get(k) != cur.get(k))
             rows.append({**base, "status": "stale", "stamped_at": ent.get("stamped_at"),
                          "changed": changed})
             continue
-        rows.append({**base, "status": "fresh", "stamped_at": ent.get("stamped_at")})
+        # 生成时侧车（#76 ② B-minimal）：区分「由当前源码产出」与「仅盖戳」。
+        side = read_sidecar(path)
+        if (not isinstance(side, dict) or side.get("schema") != SIDECAR_SCHEMA
+                or not side.get("src_sha1") or not side.get("artifact_sha1")):
+            rows.append({**base, "status": "unverified", "stamped_at": ent.get("stamped_at")})
+            continue
+        if side.get("artifact_sha1") != actual:
+            rows.append({**base, "status": "stale", "stamped_at": ent.get("stamped_at"),
+                         "changed": [], "only_stamped": True,
+                         "detail": "产物哈希与生成时侧车不符（产物被替换后仅重新盖戳）"})
+            continue
+        if side.get("src_sha1") != cur_fp:
+            rows.append({**base, "status": "stale", "stamped_at": ent.get("stamped_at"),
+                         "changed": [], "only_stamped": True,
+                         "detail": "生成时侧车的源码指纹与当前不符（改源码后仅盖戳，未重跑评估）"})
+            continue
+        rows.append({**base, "status": "fresh", "stamped_at": ent.get("stamped_at"),
+                     "generated_at": side.get("generated_at")})
     return rows
 
 
@@ -291,6 +248,10 @@ def render(rows: list[dict]) -> str:
             verdict = "**未盖戳**（跑 `--stamp`）"
         elif st == "modified":
             verdict = "**产物已改动**（与盖戳时哈希不符，需重盖戳）"
+        elif st == "unverified":
+            verdict = "**未验证**（缺生成时侧车；需重跑评估产出侧车）"
+        elif r.get("only_stamped"):
+            verdict = "**过期**（仅盖戳，生成时指纹不符：需重跑评估）"
         else:  # stale
             verdict = "**过期**（依赖源码已变：%d 个文件）" % len(r.get("changed") or [])
         out.append("| `%s` | %s | %s | %s |" % (
@@ -321,13 +282,14 @@ def main(argv: list[str] | None = None) -> int:
 
     rows = check()
     counts = {k: sum(1 for r in rows if r["status"] == k)
-              for k in ("fresh", "locked", "stale", "missing", "unstamped", "modified")}
+              for k in ("fresh", "locked", "stale", "missing", "unstamped", "modified",
+                        "unverified")}
     if not args.quiet:
         print(render(rows))
         print()
-        print("新鲜 %d / 锁定基线 %d / 过期 %d / 缺失 %d / 未盖戳 %d / 产物改动 %d（共 %d）" % (
+        print("新鲜 %d / 锁定基线 %d / 过期 %d / 缺失 %d / 未盖戳 %d / 产物改动 %d / 未验证 %d（共 %d）" % (
             counts["fresh"], counts["locked"], counts["stale"], counts["missing"],
-            counts["unstamped"], counts["modified"], len(rows)))
+            counts["unstamped"], counts["modified"], counts["unverified"], len(rows)))
         if counts["stale"]:
             print("过期清单：")
             for r in rows:
@@ -336,15 +298,16 @@ def main(argv: list[str] | None = None) -> int:
                 changed = r.get("changed") or []
                 shown = "、".join(changed[:6]) + ("… 等" if len(changed) > 6 else "")
                 print("  - %s（%s；依赖源码已变：%s）" % (r["file"], r["label"], shown or "—"))
-        if counts["missing"] or counts["unstamped"] or counts["modified"]:
+        if counts["missing"] or counts["unstamped"] or counts["modified"] or counts["unverified"]:
             print("需处理：")
             for r in rows:
-                if r["status"] in ("missing", "unstamped", "modified"):
+                if r["status"] in ("missing", "unstamped", "modified", "unverified"):
                     print("  - %s（%s）：%s" % (r["file"], r["label"], r["status"]))
         print()
         print("判据：盖戳时记录的依赖源码内容指纹（SHA1，CRLF 归一为 LF）必须等于当前指纹，"
-              "且产物内容与盖戳时一致；不读 mtime，新克隆/换机器结论一致。"
-              "锁定基线不参与判定；改到无关代码仍会标过期（保守）。")
+              "且产物内容与盖戳时一致；同时产物旁的生成时侧车 <artifact>.run.json 的 "
+              "src_sha1 / artifact_sha1 必须与当前一致（只盖戳不重跑仍判过期）。"
+              "不读 mtime，新克隆/换机器结论一致。锁定基线不参与判定；改到无关代码仍会标过期（保守）。")
     blocking = [r for r in rows if r["status"] in BLOCKING]
     allowed = declared_pending() if args.allow_pending else set()
     undeclared = [r for r in blocking if r["file"] not in allowed]
