@@ -1,6 +1,6 @@
 # 行业分组评估（#75，步骤 3′）
 
-> 生成于 2026-12-20T13:16:23；数据 `fixtures/financial_edgar_v1.csv`（47 家 / 2984 行，14 家排除）；映射 `fixtures/financial_edgar_v1_meta.json`；门槛 min_group_size=20（且该比率有效值 ≥20）。
+> 生成于 2026-12-20T22:03:56；数据 `fixtures/financial_edgar_v1.csv`（47 家 / 2984 行，14 家排除）；映射 `fixtures/financial_edgar_v1_meta.json`；门槛 min_group_size=20（且该比率有效值 ≥20）。
 
 ## 1. 行业分组结果
 

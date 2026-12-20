@@ -111,8 +111,9 @@ def restricted_run(tmp_path_factory):
 def test_report_says_not_run_for_omitted_analysis(restricted_run):
     res, report = restricted_run
     assert "anomaly" not in res.data["plan"]["analyses"]
-    assert "异常点：**未执行**" in report
-    assert "变化点：**未执行**" in report
+    assert "异常候选与变化点" not in report
+    assert "未包含以下分析项：anomaly、changepoint、extreme" in report
+    assert "不能解读为「未发现问题」" in report
 
 
 def test_report_never_claims_zero_hits_when_not_run(restricted_run):
@@ -137,12 +138,13 @@ def test_extremes_not_computed_when_not_planned(restricted_run):
     """
     res, report = restricted_run
     assert res.data["extremes"] == []
-    assert "极端值：**未执行**" in report
+    assert "异常候选与变化点" not in report
+    assert "未包含以下分析项：anomaly、changepoint、extreme" in report
 
 
 def _run_with(tmp_path, keep, tag):
     req = AnalysisRequest(request_id="req_" + tag, input_path=WEATHER_CSV,
-                          scene_id="weather", question="分析温度的趋势与季节性",
+                          scene_id="weather", question="全面分析天气的趋势与季节性",
                           seed=20260927, output_dir=str(tmp_path / tag), planner="rule")
     original = engine.build_planner
     engine.build_planner = lambda *a, **k: _RestrictedPlanner(keep)

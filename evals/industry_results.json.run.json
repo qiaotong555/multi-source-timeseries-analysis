@@ -1,6 +1,6 @@
 {
  "artifact": "evals/industry_results.json",
- "artifact_sha1": "1c3303018f2514c231e0fc7ea20cb8d4d89c856b",
+ "artifact_sha1": "7609e37c268581e7214d96be0525e5960513c756",
  "deps": [
   "src/mtsa/industry.py",
   "src/mtsa/scenarios/financial.py",
@@ -12,10 +12,10 @@
   "fixtures/financial_edgar_v1_meta.json",
   "fixtures/financial_golden_v1.json"
  ],
- "generated_at": "2026-12-20T13:16:23+08:00",
+ "generated_at": "2026-12-20T22:03:56+08:00",
  "model": null,
  "schema": 1,
- "src_sha1": "c2ead35bed4e3adc28105b8664dc1330fbd24899",
+ "src_sha1": "00494ab8fc6735eeaabd4a7656dbd39e25347cf9",
  "tool_versions": {
   "mtsa": "0.11.0",
   "numpy": "2.5.3",

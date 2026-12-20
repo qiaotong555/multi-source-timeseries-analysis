@@ -558,6 +558,12 @@ def render_report(
     need_unmatched: Optional[list[str]] = None,
     review: Optional[dict] = None,
 ) -> Artifact:
+    if ctx.plan.parameters.get("question_focus") and not ctx.forecast:
+        from .focused_report import render_focused_report
+        return render_focused_report(ctx, artifacts, conclusions, evidences, quality,
+                                     dataset_info, outdir, warnings, agent,
+                                     need_answers=need_answers, need_unmatched=need_unmatched,
+                                     review=review)
     os.makedirs(outdir, exist_ok=True)
     lines: list[str] = []
     frame = ctx.clean.frame

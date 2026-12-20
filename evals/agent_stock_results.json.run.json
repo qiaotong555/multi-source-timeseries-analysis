@@ -1,16 +1,16 @@
 {
  "artifact": "evals/agent_stock_results.json",
- "artifact_sha1": "fa540c949c88c86236eeb30a4a764cdd86a8691b",
+ "artifact_sha1": "4c3ff0362fc9f5d0109300fea7c05f7cfe74f705",
  "deps": [
   "src/mtsa/agent_runtime.py",
   "src/mtsa/engine.py",
   "src/mtsa/scenarios/stock.py",
   "evals/agent_stock_eval.py"
  ],
- "generated_at": "2026-12-20T13:19:54+08:00",
+ "generated_at": "2026-12-20T22:13:29+08:00",
  "model": null,
  "schema": 1,
- "src_sha1": "e12d47a3022100906fd9210c5e111e1c39ef6ced",
+ "src_sha1": "68ffaf73a93237982193cf7932d8f7e093f9deca",
  "tool_versions": {
   "mtsa": "0.11.0",
   "numpy": "2.5.3",

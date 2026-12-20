@@ -1,9 +1,9 @@
 # 方案 2：独立结论门禁报告
 
-生成时间：2026-11-03T20:30:38
-数据：`fixtures/weather_eval_v2.csv`（SHA1 `2ee8077e5ddc8f446a793e04729ad50dd85c1eac`）
-标签：`fixtures/labels_weather_eval_v2.csv`（SHA1 `3afbe2a3ee7a1cc9e3d11ee7465c090fc92da460`）
-真值：`fixtures/truth_weather_eval_v2.json`（SHA1 `5ffb2e5eb29df3889fa2bf0c4a6887db19439d92`）
+生成时间：2026-12-20T22:44:03
+数据：`fixtures/weather_eval_v2.csv`（SHA1 `7a3542bababce1257bb8315da7b5f96e3fbef426`）
+标签：`fixtures/labels_weather_eval_v2.csv`（SHA1 `9d34d42281c551d9b02cccd338ddb5f9558d02ee`）
+真值：`fixtures/truth_weather_eval_v2.json`（SHA1 `806e9637937c6b59253c179b0b2d1c76564f6d94`）
 阈值：运行前冻结；agent 非劣于 pipeline − 0.10。
 
 ## 数据规格
@@ -30,10 +30,10 @@
 
 | 指标 | pipeline |
 | --- | --- |
-| 异常事件 Recall（未执行计入分母） | 0.9667 [0.917, 0.987] |
-| 异常事件 Precision | 1.0000 [0.968, 1.000] |
-| 异常事件 F1（未执行计入分母） | 0.9831 |
-| 异常点级 F1（参考，无门槛） | 0.9130 |
+| 异常事件 Recall（未执行计入分母） | 0.9333 [0.874, 0.966] |
+| 异常事件 Precision | 0.9032 [0.838, 0.944] |
+| 异常事件 F1（未执行计入分母） | 0.9180 |
+| 异常点级 F1（参考，无门槛） | 0.7607 |
 | 变化点 F1（未执行计入分母） | 1.0000 |
 | 趋势正确率 | 1.0000 [0.676, 1.000] |
 | 季节正确率 | 1.0000 [0.676, 1.000] |
@@ -49,10 +49,10 @@
 
 | 用例 | 模式 | 状态 | 步数 | 终止 | 结论数 | 证据覆盖 | 需求覆盖 | 异常点 TP/FP/FN | 异常事件 TP/FP/FN | 变化点 TP/FP/FN |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| v2_full_1 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 84/0/16 | 29/0/1 | 2/0/0 |
-| v2_full_2 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 84/0/16 | 29/0/1 | 2/0/0 |
-| v2_full_3 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 84/0/16 | 29/0/1 | 2/0/0 |
-| v2_full_4 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 84/0/16 | 29/0/1 | 2/0/0 |
+| v2_full_1 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
+| v2_full_2 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
+| v2_full_3 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
+| v2_full_4 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 
 ## 阈值检查
 

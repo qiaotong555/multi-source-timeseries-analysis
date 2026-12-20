@@ -93,6 +93,10 @@ class AnalysisRequest(MtsaModel):
     # 运行模式。Agent 支持天气与股票场景（见 agent_runtime.AGENT_SCENES）；
     # pipeline 是默认值，保持既有行为不变。
     mode: Literal["pipeline", "agent", "auto"] = "pipeline"
+    # 显式开启模型编写代码的分析闭环；与原有工具调度模式分开。
+    code_agent: bool = False
+    # 由服务端从已保存报告构建，普通提交接口不接收该字段。
+    parent_report: Optional[dict[str, Any]] = None
     # 计划器（决定"分析哪些项、哪些目标列"）。与 mode 不是同一个开关：
     #   None（默认）= 跟随环境变量 MTSA_PLANNER（其缺省为 auto）；
     #   "auto"      = 配了模型就用模型出计划，没配就用规则；
@@ -118,6 +122,9 @@ class AnalysisRequest(MtsaModel):
     # 打开后额外做「结论数值 vs 已落盘指标」的抽查，结果进 data.verify.advisory。
     strict_verify: bool = False
     agent_max_tokens: int = 0
+    # 专项裁剪：按问题关键词把天气/股票分析限制到目标列与分析项（见 doc/专项问题分析.md）。
+    # 默认关闭：既有的 22 项规则评估与冒烟用例都按完整规则计划标定，开启会改变这些口径。
+    question_focus: bool = False
     # 预测（F）：默认关闭，避免改变既有报告；开启后附带 walk-forward 回测。
     forecast: bool = False
     # 探索性分析：默认关闭。开启后由模型写一段受控代码（落盘、静态校验、隔离执行、
@@ -333,7 +340,7 @@ class ChangePoint(MtsaModel):
 
 class Artifact(MtsaModel):
     artifact_id: str
-    kind: Literal["figure_static", "figure_interactive", "table_csv", "report_md", "script"]
+    kind: Literal["figure_static", "figure_interactive", "table_csv", "report_md", "report_html", "script"]
     path: str
     title: str
     fields: list[str] = Field(default_factory=list)

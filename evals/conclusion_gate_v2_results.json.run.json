@@ -1,14 +1,14 @@
 {
  "artifact": "evals/conclusion_gate_v2_results.json",
- "artifact_sha1": "43fabd6b1fa3317f63e6acb22081e147924faed7",
+ "artifact_sha1": "747d9a51cc93da1d8fbcaaa3844df18e93167a79",
  "deps": [
   "src/mtsa/**/*.py",
   "evals/*.py"
  ],
- "generated_at": "2026-12-20T13:47:00+08:00",
+ "generated_at": "2026-12-20T22:45:40+08:00",
  "model": "deepseek-chat",
  "schema": 1,
- "src_sha1": "dbe8b863df460289ce6605a37ebb38f0b1fa6e0d",
+ "src_sha1": "dce17dbfbde1acf33ce1c059dc1072a5761b8be8",
  "tool_versions": {
   "mtsa": "0.11.0",
   "numpy": "2.5.3",

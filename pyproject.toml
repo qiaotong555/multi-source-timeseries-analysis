@@ -47,6 +47,9 @@ package-dir = { "" = "src" }
 where = ["src"]
 include = ["mtsa*"]
 
+[tool.setuptools.package-data]
+mtsa = ["web.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

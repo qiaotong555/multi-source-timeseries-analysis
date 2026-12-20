@@ -1,15 +1,15 @@
 {
  "artifact": "evals/mode_compare_results.json",
- "artifact_sha1": "5416b52d8f529f20c3a32c99392c3bc3bf71fc99",
+ "artifact_sha1": "920429890e19e4b934eba44f3d0c33bed8bff1c5",
  "deps": [
   "src/mtsa/**/*.py",
   "src/mtsa/agent*.py",
   "evals/*.py"
  ],
- "generated_at": "2026-12-20T13:32:16+08:00",
+ "generated_at": "2026-12-20T21:59:32+08:00",
  "model": "deepseek-chat",
  "schema": 1,
- "src_sha1": "dbe8b863df460289ce6605a37ebb38f0b1fa6e0d",
+ "src_sha1": "dce17dbfbde1acf33ce1c059dc1072a5761b8be8",
  "tool_versions": {
   "mtsa": "0.11.0",
   "numpy": "2.5.3",

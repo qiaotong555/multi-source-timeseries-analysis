@@ -90,6 +90,7 @@ def trajectory_hash(agent: dict[str, Any]) -> str:
         "model": agent.get("model") or "",
         "allowed_tools": list(agent.get("allowed_tools") or []),
         "steps": steps,
+        **({"assessment":agent["assessment"]} if agent.get("assessment") is not None else {}),
     }
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True,
                       separators=(",", ":"), default=str).encode("utf-8")
@@ -120,6 +121,12 @@ def replay_steps(source: dict[str, Any], ctx: tools.ToolContext) -> AgentTraject
             error=res.error, started_at=started,
         ))
     traj.terminate_reason = "replayed"
+    if recorded.get("assessment") is not None:
+        from .assessment import validate_assessment
+        try:
+            traj.assessment=validate_assessment(recorded['assessment'],traj.results)
+        except ValueError as exc:
+            raise ReplayError('已保存的模型解释无法关联重算证据：'+str(exc)) from exc
     return traj
 
 

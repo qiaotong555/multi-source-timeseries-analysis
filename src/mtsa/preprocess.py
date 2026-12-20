@@ -122,6 +122,29 @@ def clean_dataset(
                     if f"{c}@{g}" in frame.columns]
         if remapped:
             plan.target_columns = remapped
+        # 因素分析只接受单个目标列；多实体透视后裸列名不存在，统一映射到首个站点/实体，
+        # 并在 not_supported 中写明，避免 LLM 计划对多站点数据选 factors 时直接报「缺少字段」。
+        factor_target = plan.parameters.get("factor_target")
+        factor_candidates = list(plan.parameters.get("factor_candidates") or [])
+
+        def _entity_col(name):
+            if not isinstance(name, str) or "@" in name:
+                return name
+            candidate = f"{name}@{groups[0]}"
+            return candidate if candidate in frame.columns else name
+
+        if factor_target or factor_candidates:
+            new_target = _entity_col(factor_target)
+            new_candidates = [_entity_col(c) for c in factor_candidates]
+            if new_target != factor_target or new_candidates != factor_candidates:
+                plan.parameters["factor_target"] = new_target
+                plan.parameters["factor_candidates"] = new_candidates
+                note = (f"数据含多个实体（{'、'.join(groups[:6])}），因素分析默认在首个实体 {groups[0]} 上进行；"
+                        "如需其他实体请在问题中指明。")
+                if note not in plan.not_supported:
+                    plan.not_supported.append(note)
+                operations.append({"op": "factor_columns_remapped", "entity": groups[0],
+                                   "factor_target": new_target, "factor_candidates": new_candidates})
         numeric_cols = list(frame.columns)
         operations.append({"op": "pivot_wide", "groups": groups,
                            "columns": len(frame.columns),
@@ -171,7 +194,7 @@ def clean_dataset(
     imputed = 0
     imputed_index: list[str] = []
     imputed_columns: dict[str, list[str]] = {}
-    if numeric_cols:
+    if numeric_cols and plan.parameters.get("fill_missing", True):
         # **透视后的实体列不插值。** `revenue@AAPL` 这类列的时间轴是多个实体的并集，
         # 空值表示「这家公司在这个时点没有申报」，不是「这一个测量丢了」。
         # 填上会伪造季度值：实测（6 家美股财报，财季末日 9 月与 10 月混合）把

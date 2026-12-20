@@ -1,14 +1,14 @@
 {
  "artifact": "evals/forecast_results.json",
- "artifact_sha1": "4802cf2b3059986e1eb4cc1da260a1e3bbff1f03",
+ "artifact_sha1": "bc5a4fcdb36886f530de284d1dc97b3d4086d07a",
  "deps": [
   "src/mtsa/**/*.py",
   "evals/*.py"
  ],
- "generated_at": "2026-12-20T13:16:51+08:00",
+ "generated_at": "2026-12-20T21:50:34+08:00",
  "model": null,
  "schema": 1,
- "src_sha1": "dbe8b863df460289ce6605a37ebb38f0b1fa6e0d",
+ "src_sha1": "dce17dbfbde1acf33ce1c059dc1072a5761b8be8",
  "tool_versions": {
   "mtsa": "0.11.0",
   "numpy": "2.5.3",

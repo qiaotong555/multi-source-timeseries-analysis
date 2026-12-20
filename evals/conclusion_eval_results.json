@@ -5023,10 +5023,10 @@
       }
     }
   ],
-  "generated_at": "2026-12-20T13:47:03",
+  "generated_at": "2026-12-20T21:59:35",
   "labels": {
     "path": "fixtures\\labels_weather_v1.csv",
-    "sha1": "1f993091490790533c5d052671bd0c5cfc086f51"
+    "sha1": "523aba028c3b3002f55c8109e335345beca630cf"
   },
   "notes": [
     "13 个用例共用同一份 weather_v1.csv；跨用例累加是重复测量，不是 13 倍独立证据。",
@@ -5350,6 +5350,6 @@
   },
   "truth": {
     "path": "fixtures\\truth_weather_v1.json",
-    "sha1": "099624f076f75011e49211934c3637f766948581"
+    "sha1": "d2b71ea20ae3cb3c7921591e792d19918389d8a5"
   }
 }

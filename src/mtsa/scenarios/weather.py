@@ -225,6 +225,9 @@ class WeatherAdapter(ScenarioAdapter):
     def extra_metrics(self, clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
         frame = clean.frame
         rows: list[MetricRow] = []
+        if plan.parameters.get("question_focus") and not set(plan.analyses) & {"seasonal", "extreme"}:
+            return MetricTable(rows=[], generated_by="mtsa.scenarios.weather.extra_metrics",
+                               code_ref="src/mtsa/scenarios/weather.py::WeatherAdapter.extra_metrics")
 
         def add(mid, name, col, value, unit, method, formula, window=None, group=None):
             rows.append(MetricRow(
@@ -360,6 +363,22 @@ class WeatherAdapter(ScenarioAdapter):
         # 不再生成「各站点要素均值对比」：它把 hPa、°C、%、m/s 五种单位的均值画进
         # 同一根轴，只有气压可见（实测其余四类贴着零轴）。站点差异改由「月度均值」
         # 按要素呈现，那张图的纵轴只有一个单位。
+        if plan.parameters.get("question_focus"):
+            ids = {"wx_series"}
+            analyses = set(plan.analyses)
+            if analyses & {"corr", "lag"} and len(plan.target_columns) >= 2:
+                ids.add("wx_corr")
+            if "spectrum" in analyses:
+                ids.add("wx_spectrum")
+            if analyses & {"anomaly", "changepoint"}:
+                ids.add("wx_anomaly")
+            if "seasonal" in analyses:
+                ids.update({"wx_month", "wx_box_month"})
+            specs = [s for s in specs if s["id"] in ids]
+        if "factors" in plan.analyses:
+            specs.append({"id": "wx_factors", "kind": "factors",
+                          "title": "候选因素的增量关联（时间留出比较）",
+                          "columns": plan.target_columns})
         return specs
 
     # ---------------- 结论 ----------------
@@ -487,13 +506,16 @@ class WeatherAdapter(ScenarioAdapter):
                      and not _same_source_wind_pair(r.column)]
         strong = sorted(corr_rows, key=lambda r: abs(r.value or 0), reverse=True)[:3]
         for r in strong:
-            if r.value is None or abs(r.value) < 0.3:
+            focused_corr = ctx.plan.parameters.get("question_focus") and "corr" in ctx.plan.analyses
+            if r.value is None or (abs(r.value) < 0.3 and not focused_corr):
                 continue
+            relation = ("线性相关较弱" if abs(r.value) < 0.3 else
+                        f"{'正' if r.value > 0 else '负'}相关，{'强' if abs(r.value) >= 0.6 else '中等'}")
             add("相关性",
-                f"{r.column}：Pearson 相关系数 {r.value:.3f}（{'正' if r.value > 0 else '负'}相关，"
-                f"{'强' if abs(r.value) >= 0.6 else '中等'}）。",
+                f"{r.column}：Pearson 相关系数 {r.value:.3f}（{relation}）。",
                 [r.metric_id], ["art_fig_wx_corr"], "src/mtsa/metrics.py::compute_metrics",
-                "相关不等于因果；两列可能共同受季节驱动")
+                "相关不等于因果；两列可能共同受季节驱动"
+                + ("；此处比较同一时刻的观测值，不等同于变化率同步或领先滞后关系" if focused_corr else ""))
 
         lag_rows = [r for r in ctx.metrics.rows
                     if r.metric_id.startswith("ts.corr.best_lag:")

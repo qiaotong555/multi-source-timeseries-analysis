@@ -18,5 +18,5 @@ tests/test_benchmark.py: 10 warnings
     kpss_res = kpss(vals, regression="c", nlags="auto", result_object=False)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-6 passed, 18 warnings in 9.12s
+6 passed, 18 warnings in 9.46s
 

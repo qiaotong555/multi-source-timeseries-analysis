@@ -174,7 +174,7 @@
     "passed": true
   },
   "dataset": "fixtures/weather_eval_v2.csv",
-  "dataset_sha1": "2ee8077e5ddc8f446a793e04729ad50dd85c1eac",
+  "dataset_sha1": "7a3542bababce1257bb8315da7b5f96e3fbef426",
   "dataset_spec": {
     "anomaly_events": 30,
     "columns": [
@@ -217,9 +217,9 @@
       "value": 1.0
     }
   },
-  "generated_at": "2026-12-20T13:46:59",
+  "generated_at": "2026-12-20T22:45:40",
   "labels": "fixtures/labels_weather_eval_v2.csv",
-  "labels_sha1": "3afbe2a3ee7a1cc9e3d11ee7465c090fc92da460",
+  "labels_sha1": "9d34d42281c551d9b02cccd338ddb5f9558d02ee",
   "model": "deepseek-chat",
   "modes": [
     "pipeline",
@@ -392,7 +392,7 @@
       "need_coverage": 1.0,
       "status": "succeeded",
       "steps": 5,
-      "terminate_reason": "model_finished"
+      "terminate_reason": "token_budget"
     },
     {
       "anomaly_event": {
@@ -1107,5 +1107,5 @@
   },
   "truth": "fixtures/truth_weather_eval_v2.json",
   "truth_events": 30,
-  "truth_sha1": "5ffb2e5eb29df3889fa2bf0c4a6887db19439d92"
+  "truth_sha1": "806e9637937c6b59253c179b0b2d1c76564f6d94"
 }

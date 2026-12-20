@@ -99,7 +99,7 @@ ALL_ANALYSES: tuple[str, ...] = (
 
 
 def _plan_for_tool(plan: AnalysisPlan) -> AnalysisPlan:
-    """把分析开关全部打开，供工具内部使用。
+    """概览任务展开分析开关；明确专项任务保留其范围约束。
 
     底层函数会按 `plan.analyses` 二次过滤（如 `run_stat_tests` 只在含
     `stationarity`/`test` 时才跑 ADF）。模型选择了某工具，意味着要它跑完整分析；
@@ -109,7 +109,7 @@ def _plan_for_tool(plan: AnalysisPlan) -> AnalysisPlan:
     只改 `analyses`，`parameters`（阈值、窗口、列映射）原样保留：那些是标定结果，
     不能因开关而变。
     """
-    if set(ALL_ANALYSES).issubset(set(plan.analyses)):
+    if plan.parameters.get("question_focus") or set(ALL_ANALYSES).issubset(set(plan.analyses)):
         return plan
     expanded = plan.model_copy(deep=True)
     expanded.analyses = list(ALL_ANALYSES)
@@ -134,7 +134,7 @@ class Tool:
 
 class ComputeMetricsTool(Tool):
     name = "compute_metrics"
-    description = "计算时域量化指标：均值、标准差、分位数、趋势斜率，以及场景专属指标（如股票收益与回撤）。"
+    description = "计算计划要求的指标；因素任务执行控制时间背景的多变量回归、HAC检验和时间留出消融比较；也支持趋势、相关与股票收益回撤。"
     when_to_use = "问题涉及数值大小、波动程度、收益风险，或需要总体画像时。"
 
     def run(self, ctx: ToolContext) -> ToolResult:

@@ -115,7 +115,7 @@ def test_cancel_rejected_after_finish(client):
 
 def test_missing_input_goes_to_waiting_then_resumes(client):
     """场景识别不出 → waiting_for_input（不是 failed），补上 scene_id 后能跑成功。"""
-    rec = _submit(client, input_path=NEUTRAL)
+    rec = _submit(client, input_path=NEUTRAL, question="分析数据趋势")
     doc = _wait(client, rec["run_id"])
     assert doc["status"] == "waiting_for_input", doc
     assert doc["input_required"] == ["scene_id"]

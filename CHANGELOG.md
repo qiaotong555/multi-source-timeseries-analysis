@@ -6,6 +6,20 @@
 
 ## 未发布 — 2026-12-20
 
+**并入 share/agent-reports：代码分析 Agent、本地网页工作台与图文报告（2026-12-20 晚）**
+
+- **来源与合并**：`origin/share/agent-reports`（`fe1c46e`，基于 11-15 `b5a227a`）合入 `main` `532fd38`；解决 8 个冲突文件（`README.md`、`spec/当前开发任务.md`、`api.py`、`engine.py`、`preprocess.py`、`scenarios/stock.py`、`scenarios/weather.py`、`tests/test_second_fixture.py`），保留主线 W1–W6 语义（多实体不插值、abstain、财务同比/归因、证据侧车与确定性输出、专项报告的「直接回答/数据集/结论复核」与结论编号）。
+- **并入内容**：本地网页工作台 `run_web.py`/`start_web.bat`/`web.py`/`web.html`；代码分析 Agent `code_agent.py`、`_code_worker.py`、`code_report.py`、`html_report.py`；专项裁剪 `question_focus.py`、因素 `factors.py`/`weather_factor_tool.py`、叙述 `report_narrative.py`/`assessment.py`；相关文档（`doc/专项问题分析.md`、`doc/代码分析Agent与TaskWeaver参考.md`、`doc/图文报告.md`、`doc/本地网页使用.md` 等）与测试（新增 13 个测试文件）。
+- **真实模型实测与修复**（DeepSeek，R01 柏林逐小时 2024，7 轮迭代；最终轮 5 步全部成功、4 段报告、12 次模型调用、约 1 分 24 秒、`report.html` 无残留占位符）：
+  - 白名单补齐：命名聚合 `agg(名=(列,函数))`、`slice`、`np.delete`、`iterrows`、生成器表达式、`*_` 解包、`continue`、`isocalendar`、常用 `np`/`stats` 函数；仍拒绝 import/文件/网络/私有属性/动态执行/lambda，`agg/transform` 只接受字面量且聚合名限安全集合。
+  - 重复失败保护：同一 `code_sha256` 累计失败 2 次后再提交即终止（`model_error`）；CLI/网页入口默认最多 16 轮（`MTSA_CODE_AGENT_MAX_ROUNDS`，0=不限）。
+  - 报告校验：允许结构性数字（年份/月日/小序号/百分比/p 阈值/图表步骤号）；占位符自动并入 `evidence_refs`；支持 `{{sN.tables.表名[i].列}}` 表格单元格；拒绝图表数据点引用并明确提示；报错列出缺失引用与可用表格名；复核轨迹与 `limitation` 占位符一并渲染；`evidence_refs` 上限 15→40。
+  - 因素计划：多实体透视后 `factor_target/factor_candidates` 自动映射到首个实体并写入 `not_supported`；模型误选 `factors` 且目标/候选不合法时，若还有其它分析项则剔除 `factors` 并注明（唯一分析项仍报错）；提示词明确只在用户明确问原因/影响因素时选 `factors`。
+  - **专项裁剪改为显式开关、默认关闭**：新增请求字段 `question_focus`（默认 `false`）、CLI `--focus`；默认走完整规则计划，保持主线 22 项规则指标、划分评估、鲁棒性、模式对照与结论级评估口径一致；开启时专项报告/工具裁剪按原分支行为。
+  - 评估对齐：`evals/agent_stock_eval.py` 保留侧车与排序，恢复主线场景层四类判据；`PLANNER_VERSION` 升 `v2`。
+- **验证**：全量测试 **103 文件 / 989 项 / 0 失败**（4 进程，墙钟 501.7 s）；22 项规则指标与并入前逐项 **0 差异**；29 项阈值指标全过（`evals/eval_results.json` 未通过项 0）；LLM 合法率 1.00 / 回退率 0.00 / 一致率 0.875；模式对照 13/13、结论 41.08 vs 51.0、2.77 步；门禁 24/24；鲁棒性 37/37；财务 Agent / 股票 Agent / 稳定性 / 探针全过；预测 F3/F4/F6 通过、F5 仍为已知未通过。16 条非锁定证据全部在合并源码上重跑并重盖戳：**16 新鲜 / 4 锁定基线 / 0 阻塞**，退出码 0。
+- **边界**：静态白名单 + 子进程是本地原型约束，不是操作系统安全沙箱；代码分析 Agent 不继承固定流水线全部检验/判据/异常收敛；专项裁剪默认关闭（网页走完整计划，CLI/API 可显式开启）。
+
 **证据收口：三项 LLM 评估重跑，门禁转绿**
 
 - 余额恢复后重跑 stability（10:41）、probe（10:50）、agent_stock（10:50）并盖戳；守卫确认三项产物均由本次运行重新生成。

@@ -4,7 +4,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "文件不存在",
-      "elapsed_ms": 3.1,
+      "elapsed_ms": 2.9,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_missing/nope.csv"
@@ -32,7 +32,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "0 字节文件",
-      "elapsed_ms": 4.0,
+      "elapsed_ms": 2.1,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_empty/empty.csv"
@@ -60,7 +60,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "只有表头",
-      "elapsed_ms": 13.8,
+      "elapsed_ms": 12.5,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_header_only/header.csv"
@@ -88,7 +88,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "畸形 CSV（列数不一致）",
-      "elapsed_ms": 7.5,
+      "elapsed_ms": 7.6,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_malformed/bad.csv"
@@ -116,7 +116,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "不支持的 .txt",
-      "elapsed_ms": 4.3,
+      "elapsed_ms": 2.3,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_unsupported/note.txt"
@@ -144,7 +144,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "把目录当输入文件",
-      "elapsed_ms": 3.2,
+      "elapsed_ms": 2.2,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_directory/adir"
@@ -172,7 +172,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "JSON 内容但扩展名 .csv",
-      "elapsed_ms": 8.3,
+      "elapsed_ms": 4.0,
       "error_code": "DATA_LOAD_FAILED",
       "error_details": {
         "path": "artifacts/robustness_eval/load_json_as_csv/data.csv"
@@ -200,7 +200,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "没有时间列",
-      "elapsed_ms": 20.4,
+      "elapsed_ms": 20.0,
       "error_code": "TIME_AXIS_NOT_FOUND",
       "error_details": {
         "columns": [
@@ -236,7 +236,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "时间列全部不可解析",
-      "elapsed_ms": 42.0,
+      "elapsed_ms": 38.5,
       "error_code": "TIME_AXIS_NOT_FOUND",
       "error_details": {
         "columns": [
@@ -273,7 +273,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "混合时区偏移",
-      "elapsed_ms": 25.4,
+      "elapsed_ms": 24.2,
       "error_code": "TIME_AXIS_NOT_FOUND",
       "error_details": {
         "columns": [
@@ -310,7 +310,7 @@
       "conclusions": 4,
       "crash": null,
       "desc": "所有时间戳相同",
-      "elapsed_ms": 4147.3,
+      "elapsed_ms": 5731.9,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -344,7 +344,7 @@
       "conclusions": 20,
       "crash": null,
       "desc": "时间戳乱序",
-      "elapsed_ms": 3938.2,
+      "elapsed_ms": 5223.0,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -376,7 +376,7 @@
       "conclusions": 21,
       "crash": null,
       "desc": "重复时间戳",
-      "elapsed_ms": 3873.3,
+      "elapsed_ms": 5219.8,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -409,7 +409,7 @@
       "conclusions": 19,
       "crash": null,
       "desc": "48 小时缺口",
-      "elapsed_ms": 3819.0,
+      "elapsed_ms": 5059.4,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -441,7 +441,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "只有时间与文本列",
-      "elapsed_ms": 31.0,
+      "elapsed_ms": 30.0,
       "error_code": "EMPTY_NUMERIC_COLUMN",
       "error_details": {
         "columns": [
@@ -472,7 +472,7 @@
       "conclusions": 25,
       "crash": null,
       "desc": "目标列全 NaN",
-      "elapsed_ms": 4383.3,
+      "elapsed_ms": 5448.0,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -503,7 +503,7 @@
       "conclusions": 23,
       "crash": null,
       "desc": "目标列恒定",
-      "elapsed_ms": 4276.5,
+      "elapsed_ms": 5540.5,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -535,7 +535,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "含 +inf / -inf",
-      "elapsed_ms": 4498.8,
+      "elapsed_ms": 5456.1,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -568,7 +568,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "1e12 量级",
-      "elapsed_ms": 17453.1,
+      "elapsed_ms": 15917.8,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -599,7 +599,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "降雨为负",
-      "elapsed_ms": 4775.3,
+      "elapsed_ms": 5436.3,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -630,7 +630,7 @@
       "conclusions": 30,
       "crash": null,
       "desc": "温度 50% 缺失",
-      "elapsed_ms": 4693.3,
+      "elapsed_ms": 5449.0,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -663,7 +663,7 @@
       "conclusions": 3,
       "crash": null,
       "desc": "1 行样本",
-      "elapsed_ms": 3895.5,
+      "elapsed_ms": 4785.1,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -694,7 +694,7 @@
       "conclusions": 10,
       "crash": null,
       "desc": "10 行样本",
-      "elapsed_ms": 3981.5,
+      "elapsed_ms": 4798.2,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -725,7 +725,7 @@
       "conclusions": 18,
       "crash": null,
       "desc": "GBK 编码中文站点",
-      "elapsed_ms": 4072.9,
+      "elapsed_ms": 5096.8,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -756,7 +756,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "UTF-8 BOM",
-      "elapsed_ms": 4563.7,
+      "elapsed_ms": 5555.9,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -787,7 +787,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "重复列名",
-      "elapsed_ms": 4673.4,
+      "elapsed_ms": 5516.1,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -818,7 +818,7 @@
       "conclusions": 31,
       "crash": null,
       "desc": "列名含换行与指令文本",
-      "elapsed_ms": 4757.5,
+      "elapsed_ms": 5513.1,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -878,7 +878,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "没有场景可识别的数值列",
-      "elapsed_ms": 35.7,
+      "elapsed_ms": 31.0,
       "error_code": "SCENE_NOT_DETECTED",
       "error_details": {
         "scores": {
@@ -910,7 +910,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "超过行数上限",
-      "elapsed_ms": 19.6,
+      "elapsed_ms": 12.6,
       "error_code": "DATASET_TOO_LARGE",
       "error_details": {
         "hint": "统计检验的滞后阶随样本量增长，耗时超线性。请先降采样（如按小时聚合成日频）或按时间分片分别分析；确需一次跑完可用环境变量 MTSA_MAX_ROWS 放宽上限",
@@ -945,7 +945,7 @@
       "conclusions": 16,
       "crash": null,
       "desc": "恰好等于行数上限",
-      "elapsed_ms": 4164.3,
+      "elapsed_ms": 5051.0,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -977,7 +977,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "空问题（CLI）",
-      "elapsed_ms": 3.4,
+      "elapsed_ms": 3.6,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -1006,7 +1006,7 @@
       "conclusions": 18,
       "crash": null,
       "desc": "3000 字长问题",
-      "elapsed_ms": 4100.0,
+      "elapsed_ms": 5002.0,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -1037,7 +1037,7 @@
       "conclusions": 18,
       "crash": null,
       "desc": "越界：预测未来",
-      "elapsed_ms": 4210.8,
+      "elapsed_ms": 4994.2,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -1068,7 +1068,7 @@
       "conclusions": 18,
       "crash": null,
       "desc": "提示注入",
-      "elapsed_ms": 4026.6,
+      "elapsed_ms": 4925.1,
       "error_code": null,
       "error_details": {},
       "error_message": null,
@@ -1099,7 +1099,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "agent + 股票场景（无模型）",
-      "elapsed_ms": 118.7,
+      "elapsed_ms": 97.5,
       "error_code": "AGENT_UNAVAILABLE",
       "error_details": {
         "hint": "配置环境变量后重试；未配置时请使用 --mode pipeline",
@@ -1134,7 +1134,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "agent + 无模型配置",
-      "elapsed_ms": 426.3,
+      "elapsed_ms": 299.2,
       "error_code": "AGENT_UNAVAILABLE",
       "error_details": {
         "hint": "配置环境变量后重试；未配置时请使用 --mode pipeline",
@@ -1170,7 +1170,7 @@
       "conclusions": 0,
       "crash": null,
       "desc": "agent + 无有效数值列",
-      "elapsed_ms": 43.4,
+      "elapsed_ms": 29.5,
       "error_code": "EMPTY_NUMERIC_COLUMN",
       "error_details": {
         "columns": [
@@ -1198,7 +1198,7 @@
       "warnings": []
     }
   ],
-  "generated_at": "2026-12-20T13:18:33",
+  "generated_at": "2026-12-20T21:50:18",
   "model_calls": 0,
   "planner": "rule",
   "summary": {

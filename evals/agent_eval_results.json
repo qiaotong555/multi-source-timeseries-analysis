@@ -12,7 +12,7 @@
       "attempted_steps": 2,
       "case": "wx_trend",
       "conclusions": 44,
-      "elapsed_ms": 2798,
+      "elapsed_ms": 4697,
       "evidence": 44,
       "executed_tools": [
         "compute_metrics",
@@ -58,22 +58,22 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_608225b5",
+      "run_id": "run_20261220_0214f1db",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 138,
-        "max_call_tokens": 1281,
-        "prompt_tokens": 3182,
-        "total_tokens": 3320
+        "completion_tokens": 119,
+        "max_call_tokens": 1408,
+        "prompt_tokens": 3593,
+        "total_tokens": 3712
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "200754b82a4a289f34b8a3010987e9355cb87910479f17dd929cb2bbeb0a6024"
+      "trajectory_sha256": "f718693bab338e9bf88aca00fb89c90c08b11b60e8c676612792a4d6ae4a56f9"
     },
     {
       "allowed_tools": [
@@ -87,7 +87,7 @@
       "attempted_steps": 4,
       "case": "wx_anomaly",
       "conclusions": 41,
-      "elapsed_ms": 10474,
+      "elapsed_ms": 20417,
       "evidence": 41,
       "executed_tools": [
         "compute_metrics",
@@ -122,29 +122,29 @@
         "seasonal"
       ],
       "question": "检查数据中的异常点和突变更点",
-      "rejects": 0,
+      "rejects": 2,
       "replay_ok": true,
       "replay_source": "artifacts/agent_eval/wx_anomaly/result.json",
       "rule_plan_coverage": 0.9167,
       "rule_plan_missing": [
         "spectrum"
       ],
-      "run_id": "run_20261220_a0fd7076",
+      "run_id": "run_20261220_f85dd18b",
       "scope_met": true,
       "status": "succeeded",
       "steps": 4,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "decision_error",
       "tokens": {
-        "cached_tokens": 3840,
-        "calls": 5,
-        "completion_tokens": 253,
-        "max_call_tokens": 1249,
-        "prompt_tokens": 5386,
-        "total_tokens": 5639
+        "cached_tokens": 5504,
+        "calls": 6,
+        "completion_tokens": 773,
+        "max_call_tokens": 1561,
+        "prompt_tokens": 7320,
+        "total_tokens": 8093
       },
       "tool_coverage": 0.8,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "c9ea5e8d0930905140d92eb3fa8a0db9c9ecd9f4ace9d18790ec7b6af044cc61"
+      "trajectory_sha256": "33345fa9711f5a2146ddf996f4a7a885f2788b8ccad1925fa7c826137838e177"
     },
     {
       "allowed_tools": [
@@ -158,7 +158,7 @@
       "attempted_steps": 2,
       "case": "wx_corr",
       "conclusions": 34,
-      "elapsed_ms": 9345,
+      "elapsed_ms": 10908,
       "evidence": 34,
       "executed_tools": [
         "compute_metrics",
@@ -200,22 +200,22 @@
         "changepoint",
         "anomaly"
       ],
-      "run_id": "run_20261220_cb5be641",
+      "run_id": "run_20261220_3f1a8a00",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 140,
-        "max_call_tokens": 1092,
-        "prompt_tokens": 3005,
-        "total_tokens": 3145
+        "completion_tokens": 134,
+        "max_call_tokens": 1232,
+        "prompt_tokens": 3416,
+        "total_tokens": 3550
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "09ac1ef9f290b4004bb338cabb3c9973097a8738c933239de7b0133fbdbd9aea"
+      "trajectory_sha256": "b9d018cc871d90c5671284389a21f0c4e87ab5be8ac45a8aeedc4c56922ac678"
     },
     {
       "allowed_tools": [
@@ -229,7 +229,7 @@
       "attempted_steps": 3,
       "case": "wx_stationary",
       "conclusions": 44,
-      "elapsed_ms": 9881,
+      "elapsed_ms": 13392,
       "evidence": 44,
       "executed_tools": [
         "compute_metrics",
@@ -271,22 +271,22 @@
         "changepoint",
         "anomaly"
       ],
-      "run_id": "run_20261220_d5949e18",
+      "run_id": "run_20261220_cc0635fb",
       "scope_met": true,
       "status": "succeeded",
       "steps": 3,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2816,
+        "cached_tokens": 3456,
         "calls": 4,
-        "completion_tokens": 190,
-        "max_call_tokens": 1185,
-        "prompt_tokens": 4191,
-        "total_tokens": 4381
+        "completion_tokens": 177,
+        "max_call_tokens": 1433,
+        "prompt_tokens": 4730,
+        "total_tokens": 4907
       },
       "tool_coverage": 0.6,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "91107aa8d53b6455dae4a39039daba19b93f89a9d7513902a9dfa8b3ea59b38c"
+      "trajectory_sha256": "51aabc2366b059a7d94a2afbb74cb149f224177a33db5cd4ed9c2dfdbddbd284"
     },
     {
       "allowed_tools": [
@@ -300,7 +300,7 @@
       "attempted_steps": 3,
       "case": "wx_spectrum",
       "conclusions": 44,
-      "elapsed_ms": 10164,
+      "elapsed_ms": 15155,
       "evidence": 44,
       "executed_tools": [
         "compute_metrics",
@@ -333,7 +333,7 @@
         "seasonal"
       ],
       "question": "温度序列的周期性与主要频率成分是什么",
-      "rejects": 0,
+      "rejects": 2,
       "replay_ok": true,
       "replay_source": "artifacts/agent_eval/wx_spectrum/result.json",
       "rule_plan_coverage": 0.8333,
@@ -341,22 +341,22 @@
         "changepoint",
         "anomaly"
       ],
-      "run_id": "run_20261220_24c32404",
+      "run_id": "run_20261220_3d246d17",
       "scope_met": true,
       "status": "succeeded",
       "steps": 3,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2944,
-        "calls": 4,
-        "completion_tokens": 212,
-        "max_call_tokens": 1307,
-        "prompt_tokens": 4369,
-        "total_tokens": 4581
+        "cached_tokens": 4608,
+        "calls": 5,
+        "completion_tokens": 431,
+        "max_call_tokens": 1466,
+        "prompt_tokens": 6150,
+        "total_tokens": 6581
       },
       "tool_coverage": 0.6,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "7095a2fe4117d98179cade14871abf0f497e36e7e3c2c6d9029d0bf9caf91553"
+      "trajectory_sha256": "b6459ad3a003c3fa82eb371794e2f4a6fd502d88b63eaadcf21d0da0bf93ce87"
     },
     {
       "allowed_tools": [
@@ -370,7 +370,7 @@
       "attempted_steps": 3,
       "case": "wx_change",
       "conclusions": 41,
-      "elapsed_ms": 3655,
+      "elapsed_ms": 4459,
       "evidence": 41,
       "executed_tools": [
         "compute_metrics",
@@ -414,22 +414,22 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_c60d02ee",
+      "run_id": "run_20261220_e1f08ac4",
       "scope_met": true,
       "status": "succeeded",
       "steps": 3,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2816,
+        "cached_tokens": 3456,
         "calls": 4,
-        "completion_tokens": 190,
-        "max_call_tokens": 1235,
-        "prompt_tokens": 4271,
-        "total_tokens": 4461
+        "completion_tokens": 151,
+        "max_call_tokens": 1348,
+        "prompt_tokens": 4819,
+        "total_tokens": 4970
       },
       "tool_coverage": 0.6,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "1325e420132139d53fb7b63b400b70df7bb898f32c91027c7c3995fbd29d8816"
+      "trajectory_sha256": "e40dcab8764d239ca1dee26e7633e652938d002fdc607dbd0bb8433e2c118f60"
     },
     {
       "allowed_tools": [
@@ -443,7 +443,7 @@
       "attempted_steps": 2,
       "case": "wx_extreme",
       "conclusions": 40,
-      "elapsed_ms": 2794,
+      "elapsed_ms": 9035,
       "evidence": 40,
       "executed_tools": [
         "compute_metrics",
@@ -487,22 +487,22 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_a6a8af18",
+      "run_id": "run_20261220_9a8510a2",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 134,
-        "max_call_tokens": 1154,
-        "prompt_tokens": 3060,
-        "total_tokens": 3194
+        "completion_tokens": 141,
+        "max_call_tokens": 1290,
+        "prompt_tokens": 3471,
+        "total_tokens": 3612
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "8c9a003d6551b54cce7e4e2f51c39dd04a5b0cfc9ec1122c665e316d2bfbb531"
+      "trajectory_sha256": "9930bd51f98319918194abeebafef705a628dd9050ad3361bb0447c69c07ba1e"
     },
     {
       "allowed_tools": [
@@ -512,17 +512,18 @@
         "detect_anomalies",
         "detect_change_points"
       ],
-      "analysis_coverage": 0.75,
-      "attempted_steps": 2,
+      "analysis_coverage": 0.8333,
+      "attempted_steps": 3,
       "case": "wx_normal",
-      "conclusions": 34,
-      "elapsed_ms": 9348,
-      "evidence": 34,
+      "conclusions": 40,
+      "elapsed_ms": 13804,
+      "evidence": 40,
       "executed_tools": [
         "compute_metrics",
-        "run_stat_tests"
+        "run_stat_tests",
+        "detect_anomalies"
       ],
-      "extra_used": 0,
+      "extra_used": 1,
       "failed_steps": 0,
       "guard_by_kind": {},
       "guard_violations": 0,
@@ -548,31 +549,30 @@
         "seasonal"
       ],
       "question": "检验温度数据是否服从正态分布",
-      "rejects": 0,
+      "rejects": 2,
       "replay_ok": true,
       "replay_source": "artifacts/agent_eval/wx_normal/result.json",
-      "rule_plan_coverage": 0.75,
+      "rule_plan_coverage": 0.8333,
       "rule_plan_missing": [
         "spectrum",
-        "changepoint",
-        "anomaly"
+        "changepoint"
       ],
-      "run_id": "run_20261220_6748c2f4",
+      "run_id": "run_20261220_40177e47",
       "scope_met": true,
       "status": "succeeded",
-      "steps": 2,
-      "terminate_reason": "model_finished",
+      "steps": 3,
+      "terminate_reason": "decision_error",
       "tokens": {
-        "cached_tokens": 2048,
-        "calls": 3,
-        "completion_tokens": 160,
-        "max_call_tokens": 1124,
-        "prompt_tokens": 3039,
-        "total_tokens": 3199
+        "cached_tokens": 4352,
+        "calls": 5,
+        "completion_tokens": 824,
+        "max_call_tokens": 1690,
+        "prompt_tokens": 5871,
+        "total_tokens": 6695
       },
-      "tool_coverage": 0.4,
+      "tool_coverage": 0.6,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "bbb60c9a85d10fbd07639029832afed232e103750561cf395b6c6f3b9b4e9cfa"
+      "trajectory_sha256": "14faebe588c36845274164525e13be84368c09aceabed665c60fd3248bd0fab9"
     },
     {
       "allowed_tools": [
@@ -586,7 +586,7 @@
       "attempted_steps": 2,
       "case": "wx_open",
       "conclusions": 40,
-      "elapsed_ms": 3184,
+      "elapsed_ms": 5983,
       "evidence": 40,
       "executed_tools": [
         "compute_metrics",
@@ -628,22 +628,22 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_23a6bff8",
+      "run_id": "run_20261220_c0d4423a",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 148,
-        "max_call_tokens": 1152,
-        "prompt_tokens": 3069,
-        "total_tokens": 3217
+        "completion_tokens": 126,
+        "max_call_tokens": 1289,
+        "prompt_tokens": 3480,
+        "total_tokens": 3606
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "dc2e6a234a9bddcce64c3f47fdf199f79752d2ca166e5e44736cac2717ce0fa3"
+      "trajectory_sha256": "6b8e705d788bc6794201e599cc5e12c8819b4a92dea2ed9d701ff4571a1ea425"
     },
     {
       "allowed_tools": [
@@ -657,7 +657,7 @@
       "attempted_steps": 5,
       "case": "wx_composite",
       "conclusions": 51,
-      "elapsed_ms": 15401,
+      "elapsed_ms": 14790,
       "evidence": 51,
       "executed_tools": [
         "compute_metrics",
@@ -696,27 +696,27 @@
         "seasonal"
       ],
       "question": "先看温度的趋势和季节结构，再判断序列是否平稳，最后给出异常点和变化点的位置",
-      "rejects": 0,
+      "rejects": 2,
       "replay_ok": true,
       "replay_source": "artifacts/agent_eval/wx_composite/result.json",
       "rule_plan_coverage": 1.0,
       "rule_plan_missing": [],
-      "run_id": "run_20261220_f14c7c4f",
+      "run_id": "run_20261220_99c8a377",
       "scope_met": true,
       "status": "succeeded",
       "steps": 5,
-      "terminate_reason": "model_finished",
+      "terminate_reason": "decision_error",
       "tokens": {
-        "cached_tokens": 4736,
-        "calls": 6,
-        "completion_tokens": 259,
-        "max_call_tokens": 1331,
-        "prompt_tokens": 6782,
-        "total_tokens": 7041
+        "cached_tokens": 6528,
+        "calls": 7,
+        "completion_tokens": 839,
+        "max_call_tokens": 1659,
+        "prompt_tokens": 8939,
+        "total_tokens": 9778
       },
       "tool_coverage": 1.0,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "aba114e85a72d9ccb827ee89333f10fb1c57d0d4a589f4dca9f100fc4bde8c00"
+      "trajectory_sha256": "c4491660b587ed00c4c481da633c822fe066196e2a9f0c17a9eed76ad0cba046"
     },
     {
       "allowed_tools": [
@@ -730,7 +730,7 @@
       "attempted_steps": 3,
       "case": "wx_missing",
       "conclusions": 41,
-      "elapsed_ms": 3692,
+      "elapsed_ms": 7090,
       "evidence": 41,
       "executed_tools": [
         "compute_metrics",
@@ -763,7 +763,7 @@
         "seasonal"
       ],
       "question": "数据里有缺失和异常值，请说明缺失怎么处理，并给出异常点结论",
-      "rejects": 1,
+      "rejects": 2,
       "replay_ok": true,
       "replay_source": "artifacts/agent_eval/wx_missing/result.json",
       "rule_plan_coverage": 0.5833,
@@ -774,22 +774,22 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_c0dab1ec",
+      "run_id": "run_20261220_93314217",
       "scope_met": true,
       "status": "succeeded",
       "steps": 3,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 3072,
-        "calls": 4,
-        "completion_tokens": 183,
-        "max_call_tokens": 1250,
-        "prompt_tokens": 4290,
-        "total_tokens": 4473
+        "cached_tokens": 4736,
+        "calls": 5,
+        "completion_tokens": 533,
+        "max_call_tokens": 1691,
+        "prompt_tokens": 6194,
+        "total_tokens": 6727
       },
       "tool_coverage": 0.6,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "c8e96379ab53bf461b3717934db6c5bff39bfd619b824339724f657d081ad077"
+      "trajectory_sha256": "b6218f2fae9e32dc0e6d6d7332335e44a683931499dc4fa7154c82d15212044b"
     },
     {
       "allowed_tools": [
@@ -803,7 +803,7 @@
       "attempted_steps": 2,
       "case": "wx_trend_neg",
       "conclusions": 34,
-      "elapsed_ms": 16961,
+      "elapsed_ms": 11189,
       "evidence": 34,
       "executed_tools": [
         "compute_metrics",
@@ -844,22 +844,22 @@
         "changepoint",
         "anomaly"
       ],
-      "run_id": "run_20261220_2b378dc9",
+      "run_id": "run_20261220_ca489058",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 135,
-        "max_call_tokens": 1098,
-        "prompt_tokens": 3011,
-        "total_tokens": 3146
+        "completion_tokens": 131,
+        "max_call_tokens": 1231,
+        "prompt_tokens": 3422,
+        "total_tokens": 3553
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "c5454b6033a4a2a6a44652fd1d0cae19c75d94d680b2def604c4631bb3f4da3c"
+      "trajectory_sha256": "b18977a3da622113dc4c8cd34da66f9cd95969e318a76a390e92e2d2c1608411"
     },
     {
       "allowed_tools": [
@@ -873,7 +873,7 @@
       "attempted_steps": 2,
       "case": "wx_risk_open",
       "conclusions": 40,
-      "elapsed_ms": 2911,
+      "elapsed_ms": 3801,
       "evidence": 40,
       "executed_tools": [
         "compute_metrics",
@@ -915,25 +915,25 @@
         "autocorr",
         "normality"
       ],
-      "run_id": "run_20261220_72301763",
+      "run_id": "run_20261220_794aeac1",
       "scope_met": true,
       "status": "succeeded",
       "steps": 2,
       "terminate_reason": "budget_exhausted",
       "tokens": {
-        "cached_tokens": 2048,
+        "cached_tokens": 2432,
         "calls": 3,
-        "completion_tokens": 133,
-        "max_call_tokens": 1150,
-        "prompt_tokens": 3063,
-        "total_tokens": 3196
+        "completion_tokens": 128,
+        "max_call_tokens": 1293,
+        "prompt_tokens": 3474,
+        "total_tokens": 3602
       },
       "tool_coverage": 0.4,
       "tool_failure_rate": 0.0,
-      "trajectory_sha256": "f24414d56ef74124152ce563b3d4804b33a487cd80fe7f7482949751b69b2238"
+      "trajectory_sha256": "bcfaed252ea9c3383cec29d46373fe5c5b33fccc292305a3b6383527d573b82f"
     }
   ],
-  "generated_at": "2026-12-20T13:26:05",
+  "generated_at": "2026-12-20T22:12:43",
   "input_path": "fixtures\\weather_v1.csv",
   "max_tokens": 0,
   "model": "deepseek-chat",
@@ -956,7 +956,7 @@
   "source": "real",
   "summary": {
     "all_needs_covered_rate": 1.0,
-    "avg_steps": 2.6923,
+    "avg_steps": 2.7692,
     "checks": {
       "可重放率>=0.95": true,
       "工具失败率<=0.1": true,
@@ -968,36 +968,36 @@
     "guard_violations_per_run": 0.0,
     "guard_violations_total": 0,
     "max_steps_observed": 5,
-    "mean_analysis_coverage": 0.6923,
-    "mean_elapsed_ms": 7739.1,
+    "mean_analysis_coverage": 0.6987,
+    "mean_elapsed_ms": 10363.1,
     "mean_need_coverage": 1.0,
-    "mean_rule_plan_coverage": 0.6923,
-    "mean_tool_coverage": 0.5385,
+    "mean_rule_plan_coverage": 0.6987,
+    "mean_tool_coverage": 0.5538,
     "mean_tool_failure_rate": 0.0,
-    "median_steps": 2,
+    "median_steps": 3,
     "min_rule_plan_coverage": 0.5,
     "model": "deepseek-chat",
     "n_runs": 13,
     "n_succeeded": 13,
     "need_pool_size": 11,
-    "p90_elapsed_ms": 15401.0,
+    "p90_elapsed_ms": 15155.0,
     "passed": true,
     "planner": "rule",
-    "rejects_total": 9,
+    "rejects_total": 18,
     "replay_pool_size": 13,
     "replayable_rate": 1.0,
     "scope_note": "需求覆盖率只统计有明确期望项的用例；规则计划覆盖率固定以 12 项为分母，仅作广度对照，不单独作为通过标准",
     "source": "real",
     "success_rate": 1.0,
     "terminate_distribution": {
-      "budget_exhausted": 9,
-      "model_finished": 4
+      "budget_exhausted": 10,
+      "decision_error": 3
     },
     "tokens_available_runs": 13,
-    "tokens_avg_per_run": 4076.4,
-    "tokens_completion_total": 2275,
-    "tokens_prompt_total": 50718,
-    "tokens_total": 52993
+    "tokens_avg_per_run": 5337.4,
+    "tokens_completion_total": 4507,
+    "tokens_prompt_total": 64879,
+    "tokens_total": 69386
   },
   "thresholds": {
     "max_tool_failure_rate": 0.1,

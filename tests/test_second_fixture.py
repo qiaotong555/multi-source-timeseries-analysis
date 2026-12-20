@@ -61,7 +61,7 @@ def test_short_pipeline_reproducible_and_warns(tmp_path, monkeypatch):
     b = _run(tmp_path / "r2", "short_r2")
     cmp = compare(a, b)
     assert cmp["identical"] is True, cmp["diffs"]
-    assert len(a["conclusions"]) >= 10
+    assert {"趋势", "周期", "异常检测"} <= {c["category"] for c in a["conclusions"]}
     joined = "\n".join(a["warnings"])
     # 断言语义（不足 5000）而不是具体措辞：这句话改过两次措辞，测试不该跟着抖
     assert "不足 5000" in joined and "最大缺失率" in joined

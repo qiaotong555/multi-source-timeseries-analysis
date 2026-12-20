@@ -97,6 +97,8 @@ def _build_parser() -> argparse.ArgumentParser:
                         "优先级高于关键词裁剪与模型计划；只接受对应场景支持的分析项；"
                         "与 --replay 互斥")
     r.add_argument("--output", default=None, help="产物目录，默认 artifacts/<run_id>")
+    r.add_argument("--code-agent", action="store_true",
+                   help="模型规划、编写分析代码、执行并复核后生成图文报告（本地原型）")
     r.add_argument("--request-id", default=None)
     r.add_argument("--mode", choices=("pipeline", "agent", "auto"), default=None,
                    help="运行模式：pipeline 固定流水线；agent 由模型选择工具（支持天气/股票）；"
@@ -112,6 +114,9 @@ def _build_parser() -> argparse.ArgumentParser:
                         "不写产物、不运行检测器。用于确认分析目标是否正确")
     r.add_argument("--agent-max-steps", type=int, default=8, metavar="N",
                    help="Agent 模式最大决策步数，默认 8")
+    r.add_argument("--focus", action="store_true",
+                   help="专项裁剪：按问题关键词把天气/股票分析限制到目标列与分析项（默认关闭，"
+                        "保持完整规则计划与既有评估口径）")
     r.add_argument("--forecast", action="store_true",
                    help="附加预测：点预测 + 90%% 区间 + walk-forward 回测（仅天气）")
     r.add_argument("--forecast-horizon", type=int, default=None, metavar="N",
@@ -266,6 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         output_dir=args.output,
         mode=mode,
+        code_agent=args.code_agent,
         planner=args.planner,
         agent_max_steps=args.agent_max_steps,
         agent_scope=args.agent_scope,
@@ -276,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
         strict_verify=args.strict_verify,
         explore=args.explore,
         replay_from=args.replay,
+        question_focus=args.focus,
         forecast=args.forecast,
         forecast_horizon=args.forecast_horizon,
     )

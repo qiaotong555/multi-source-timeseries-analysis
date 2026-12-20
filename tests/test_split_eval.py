@@ -283,7 +283,7 @@ def test_param_override_applied(tmp_path):
     p = tmp_path / "w.csv"
     df.to_csv(p, index=False)
     req = AnalysisRequest(request_id="ov_ok", input_path=str(p), scene_id="weather",
-                          question="分析温度", param_overrides={"anomaly_threshold": 6.0},
+                          question="分析温度异常", param_overrides={"anomaly_threshold": 6.0},
                           output_dir=str(tmp_path / "out"))
     res = run_analysis(req, verbose=False)
     assert res.status == "succeeded"
@@ -296,7 +296,7 @@ def test_unknown_param_override_fails_explicitly(tmp_path):
     p = tmp_path / "w.csv"
     df.to_csv(p, index=False)
     req = AnalysisRequest(request_id="ov_bad", input_path=str(p), scene_id="weather",
-                          question="分析温度", param_overrides={"anomaly_treshold": 6.0},
+                          question="分析温度异常", param_overrides={"anomaly_treshold": 6.0},
                           output_dir=str(tmp_path / "out2"))
     res = run_analysis(req, verbose=False)
     assert res.status == "failed"

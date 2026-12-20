@@ -135,6 +135,7 @@ def evaluate(out_root: str, cases: list[dict] | None = None) -> dict:
         ok, problems = _gate_ok(row)
         row["gate_ok"] = ok
         row["problems"] = problems
+        row["expected_categories"] = list(SCENARIO_CATEGORIES)
         row["scenario_layer_ok"] = all(c in row["categories"] for c in SCENARIO_CATEGORIES)
         row["need_coverage"] = (
             sum(1 for t in row["need"] if t in row["tools_run"]) / len(row["need"])

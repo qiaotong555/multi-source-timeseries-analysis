@@ -5,10 +5,10 @@
     "mean_need_coverage": 1.0,
     "mean_rule_plan_coverage": 0.7,
     "mean_steps": 2.77,
-    "mean_wall_ms": 13628,
+    "mean_wall_ms": 17988.85,
     "success": 13,
-    "tokens_avg_per_run": 4156.4,
-    "tokens_total": 54033
+    "tokens_avg_per_run": 5356.8,
+    "tokens_total": 69639
   },
   "cases": [
     {
@@ -21,21 +21,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2048,
+          "cached_tokens": 1792,
           "calls": 3,
-          "completion_tokens": 131,
-          "max_call_tokens": 1279,
-          "prompt_tokens": 3182,
-          "total_tokens": 3313
+          "completion_tokens": 113,
+          "max_call_tokens": 1406,
+          "prompt_tokens": 3593,
+          "total_tokens": 3706
         },
-        "wall_ms": 9273
+        "wall_ms": 12309
       },
       "case": "wx_trend",
       "delta": {
         "conclusions": -7,
         "evidence": -7,
         "steps": -3,
-        "wall_ms": -5648
+        "wall_ms": -5143
       },
       "expect": [
         "trend",
@@ -53,7 +53,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14921
+        "wall_ms": 17452
       }
     },
     {
@@ -64,23 +64,23 @@
         "rule_plan_coverage": 0.9167,
         "status": "succeeded",
         "steps": 4,
-        "terminate_reason": "model_finished",
+        "terminate_reason": "decision_error",
         "tokens": {
-          "cached_tokens": 3840,
-          "calls": 5,
-          "completion_tokens": 244,
-          "max_call_tokens": 1250,
-          "prompt_tokens": 5386,
-          "total_tokens": 5630
+          "cached_tokens": 4096,
+          "calls": 6,
+          "completion_tokens": 856,
+          "max_call_tokens": 1586,
+          "prompt_tokens": 7320,
+          "total_tokens": 8176
         },
-        "wall_ms": 16515
+        "wall_ms": 23883
       },
       "case": "wx_anomaly",
       "delta": {
         "conclusions": -10,
         "evidence": -10,
         "steps": -1,
-        "wall_ms": 2398
+        "wall_ms": 7065
       },
       "expect": [
         "anomaly",
@@ -97,7 +97,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14117
+        "wall_ms": 16818
       }
     },
     {
@@ -110,21 +110,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2048,
+          "cached_tokens": 1792,
           "calls": 3,
-          "completion_tokens": 138,
-          "max_call_tokens": 1092,
-          "prompt_tokens": 3005,
-          "total_tokens": 3143
+          "completion_tokens": 137,
+          "max_call_tokens": 1232,
+          "prompt_tokens": 3416,
+          "total_tokens": 3553
         },
-        "wall_ms": 15377
+        "wall_ms": 19541
       },
       "case": "wx_corr",
       "delta": {
         "conclusions": -17,
         "evidence": -17,
         "steps": -3,
-        "wall_ms": 915
+        "wall_ms": 3033
       },
       "expect": [
         "corr",
@@ -141,7 +141,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14462
+        "wall_ms": 16508
       }
     },
     {
@@ -154,21 +154,21 @@
         "steps": 3,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2816,
+          "cached_tokens": 2432,
           "calls": 4,
-          "completion_tokens": 197,
-          "max_call_tokens": 1184,
-          "prompt_tokens": 4191,
-          "total_tokens": 4388
+          "completion_tokens": 167,
+          "max_call_tokens": 1431,
+          "prompt_tokens": 4730,
+          "total_tokens": 4897
         },
-        "wall_ms": 17696
+        "wall_ms": 21756
       },
       "case": "wx_stationary",
       "delta": {
         "conclusions": -7,
         "evidence": -7,
         "steps": -2,
-        "wall_ms": 3542
+        "wall_ms": 3148
       },
       "expect": [
         "stationarity",
@@ -185,7 +185,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14154
+        "wall_ms": 18608
       }
     },
     {
@@ -196,23 +196,23 @@
         "rule_plan_coverage": 0.8333,
         "status": "succeeded",
         "steps": 3,
-        "terminate_reason": "model_finished",
+        "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2944,
-          "calls": 4,
-          "completion_tokens": 214,
-          "max_call_tokens": 1311,
-          "prompt_tokens": 4369,
-          "total_tokens": 4583
+          "cached_tokens": 3456,
+          "calls": 5,
+          "completion_tokens": 508,
+          "max_call_tokens": 1551,
+          "prompt_tokens": 6150,
+          "total_tokens": 6658
         },
-        "wall_ms": 16320
+        "wall_ms": 21721
       },
       "case": "wx_spectrum",
       "delta": {
         "conclusions": -7,
         "evidence": -7,
         "steps": -2,
-        "wall_ms": 2056
+        "wall_ms": 2958
       },
       "expect": [
         "spectrum"
@@ -228,7 +228,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14264
+        "wall_ms": 18763
       }
     },
     {
@@ -241,21 +241,21 @@
         "steps": 3,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2816,
+          "cached_tokens": 2432,
           "calls": 4,
-          "completion_tokens": 179,
-          "max_call_tokens": 1231,
-          "prompt_tokens": 4271,
-          "total_tokens": 4450
+          "completion_tokens": 161,
+          "max_call_tokens": 1348,
+          "prompt_tokens": 4819,
+          "total_tokens": 4980
         },
-        "wall_ms": 10207
+        "wall_ms": 13634
       },
       "case": "wx_change",
       "delta": {
         "conclusions": -10,
         "evidence": -10,
         "steps": -2,
-        "wall_ms": -4160
+        "wall_ms": -4213
       },
       "expect": [
         "changepoint"
@@ -271,7 +271,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14367
+        "wall_ms": 17847
       }
     },
     {
@@ -284,21 +284,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2048,
+          "cached_tokens": 1792,
           "calls": 3,
-          "completion_tokens": 134,
-          "max_call_tokens": 1154,
-          "prompt_tokens": 3060,
-          "total_tokens": 3194
+          "completion_tokens": 141,
+          "max_call_tokens": 1294,
+          "prompt_tokens": 3471,
+          "total_tokens": 3612
         },
-        "wall_ms": 10220
+        "wall_ms": 11583
       },
       "case": "wx_extreme",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
         "steps": -3,
-        "wall_ms": -4146
+        "wall_ms": -5969
       },
       "expect": [
         "extreme"
@@ -314,7 +314,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14366
+        "wall_ms": 17552
       }
     },
     {
@@ -325,23 +325,23 @@
         "rule_plan_coverage": 0.8333,
         "status": "succeeded",
         "steps": 3,
-        "terminate_reason": "model_finished",
+        "terminate_reason": "decision_error",
         "tokens": {
-          "cached_tokens": 2816,
-          "calls": 4,
-          "completion_tokens": 215,
-          "max_call_tokens": 1107,
-          "prompt_tokens": 4048,
-          "total_tokens": 4263
+          "cached_tokens": 3456,
+          "calls": 5,
+          "completion_tokens": 862,
+          "max_call_tokens": 1658,
+          "prompt_tokens": 5871,
+          "total_tokens": 6733
         },
-        "wall_ms": 17282
+        "wall_ms": 22765
       },
       "case": "wx_normal",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
         "steps": -2,
-        "wall_ms": 1806
+        "wall_ms": 4325
       },
       "expect": [
         "normality"
@@ -357,7 +357,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 15476
+        "wall_ms": 18440
       }
     },
     {
@@ -370,21 +370,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2048,
+          "cached_tokens": 2432,
           "calls": 3,
-          "completion_tokens": 149,
-          "max_call_tokens": 1155,
-          "prompt_tokens": 3069,
-          "total_tokens": 3218
+          "completion_tokens": 132,
+          "max_call_tokens": 1288,
+          "prompt_tokens": 3480,
+          "total_tokens": 3612
         },
-        "wall_ms": 11256
+        "wall_ms": 11995
       },
       "case": "wx_open",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
         "steps": -3,
-        "wall_ms": -4228
+        "wall_ms": -6292
       },
       "expect": [],
       "pipeline": {
@@ -398,7 +398,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 15484
+        "wall_ms": 18287
       }
     },
     {
@@ -409,23 +409,23 @@
         "rule_plan_coverage": 1.0,
         "status": "succeeded",
         "steps": 5,
-        "terminate_reason": "model_finished",
+        "terminate_reason": "decision_error",
         "tokens": {
-          "cached_tokens": 4736,
-          "calls": 6,
-          "completion_tokens": 256,
-          "max_call_tokens": 1331,
-          "prompt_tokens": 6782,
-          "total_tokens": 7038
+          "cached_tokens": 4864,
+          "calls": 7,
+          "completion_tokens": 855,
+          "max_call_tokens": 1689,
+          "prompt_tokens": 8939,
+          "total_tokens": 9794
         },
-        "wall_ms": 17483
+        "wall_ms": 25016
       },
       "case": "wx_composite",
       "delta": {
         "conclusions": 0,
         "evidence": 0,
         "steps": 0,
-        "wall_ms": 2259
+        "wall_ms": 6522
       },
       "expect": [
         "trend",
@@ -445,7 +445,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 15224
+        "wall_ms": 18494
       }
     },
     {
@@ -458,21 +458,21 @@
         "steps": 3,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 3200,
-          "calls": 4,
-          "completion_tokens": 173,
-          "max_call_tokens": 1245,
-          "prompt_tokens": 4290,
-          "total_tokens": 4463
+          "cached_tokens": 3584,
+          "calls": 5,
+          "completion_tokens": 550,
+          "max_call_tokens": 1714,
+          "prompt_tokens": 6194,
+          "total_tokens": 6744
         },
-        "wall_ms": 10509
+        "wall_ms": 18166
       },
       "case": "wx_missing",
       "delta": {
         "conclusions": -10,
         "evidence": -10,
         "steps": -2,
-        "wall_ms": -3946
+        "wall_ms": 47
       },
       "expect": [
         "anomaly"
@@ -488,7 +488,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14455
+        "wall_ms": 18119
       }
     },
     {
@@ -501,21 +501,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2432,
+          "cached_tokens": 1792,
           "calls": 3,
-          "completion_tokens": 137,
-          "max_call_tokens": 1097,
-          "prompt_tokens": 3011,
-          "total_tokens": 3148
+          "completion_tokens": 139,
+          "max_call_tokens": 1237,
+          "prompt_tokens": 3422,
+          "total_tokens": 3561
         },
-        "wall_ms": 15508
+        "wall_ms": 19222
       },
       "case": "wx_trend_neg",
       "delta": {
         "conclusions": -17,
         "evidence": -17,
         "steps": -3,
-        "wall_ms": 1099
+        "wall_ms": 1500
       },
       "expect": [
         "trend"
@@ -531,7 +531,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14409
+        "wall_ms": 17722
       }
     },
     {
@@ -544,21 +544,21 @@
         "steps": 2,
         "terminate_reason": "budget_exhausted",
         "tokens": {
-          "cached_tokens": 2048,
+          "cached_tokens": 2432,
           "calls": 3,
           "completion_tokens": 139,
-          "max_call_tokens": 1155,
-          "prompt_tokens": 3063,
-          "total_tokens": 3202
+          "max_call_tokens": 1293,
+          "prompt_tokens": 3474,
+          "total_tokens": 3613
         },
-        "wall_ms": 9518
+        "wall_ms": 12264
       },
       "case": "wx_risk_open",
       "delta": {
         "conclusions": -11,
         "evidence": -11,
         "steps": -3,
-        "wall_ms": -4846
+        "wall_ms": -6117
       },
       "expect": [],
       "pipeline": {
@@ -572,7 +572,7 @@
         "status": "succeeded",
         "steps": 5,
         "tests": 50,
-        "wall_ms": 14364
+        "wall_ms": 18381
       }
     }
   ],
@@ -585,9 +585,9 @@
     "mean_conclusions": -9.92,
     "mean_evidence": -9.92,
     "mean_rule_plan_coverage": -0.3,
-    "mean_wall_ms": -992.2
+    "mean_wall_ms": 66.5
   },
-  "generated_at": "2026-12-20T13:32:16",
+  "generated_at": "2026-12-20T21:59:32",
   "model": "deepseek-chat",
   "n_cases": 13,
   "passed": true,
@@ -597,7 +597,7 @@
     "mean_need_coverage": 1.0,
     "mean_rule_plan_coverage": 1.0,
     "mean_steps": 5,
-    "mean_wall_ms": 14620.23,
+    "mean_wall_ms": 17922.38,
     "success": 13,
     "tokens_total": 0
   },

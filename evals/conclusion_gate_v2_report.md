@@ -1,9 +1,9 @@
 # 方案 2：独立结论门禁报告
 
-生成时间：2026-12-20T13:46:59
-数据：`fixtures/weather_eval_v2.csv`（SHA1 `2ee8077e5ddc8f446a793e04729ad50dd85c1eac`）
-标签：`fixtures/labels_weather_eval_v2.csv`（SHA1 `3afbe2a3ee7a1cc9e3d11ee7465c090fc92da460`）
-真值：`fixtures/truth_weather_eval_v2.json`（SHA1 `5ffb2e5eb29df3889fa2bf0c4a6887db19439d92`）
+生成时间：2026-12-20T22:45:40
+数据：`fixtures/weather_eval_v2.csv`（SHA1 `7a3542bababce1257bb8315da7b5f96e3fbef426`）
+标签：`fixtures/labels_weather_eval_v2.csv`（SHA1 `9d34d42281c551d9b02cccd338ddb5f9558d02ee`）
+真值：`fixtures/truth_weather_eval_v2.json`（SHA1 `806e9637937c6b59253c179b0b2d1c76564f6d94`）
 阈值：运行前冻结；agent 非劣于 pipeline − 0.10。
 
 ## 数据规格
@@ -26,7 +26,7 @@
 
 读数注意：
 
-- agent 终止原因：budget_exhausted 3 次，model_finished 1 次。
+- agent 终止原因：budget_exhausted 3 次，token_budget 1 次。
 - `budget_exhausted` 指 guided 模式下限之外的**追加步数**用尽，不是 token 预算耗尽（见 `rejects[].kind=scope_exceeded` 与 `tokens`）。
 - agent 未执行工具：run_stat_tests 3 次。结论级指标相同不等于工具覆盖相同，应结合 `data.agent.coverage` 阅读。
 
@@ -56,7 +56,7 @@
 | v2_full_1 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 | v2_full_1 | agent | succeeded | 4 | budget_exhausted | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 | v2_full_2 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
-| v2_full_2 | agent | succeeded | 5 | model_finished | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
+| v2_full_2 | agent | succeeded | 5 | token_budget | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 | v2_full_3 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 | v2_full_3 | agent | succeeded | 4 | budget_exhausted | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |
 | v2_full_4 | pipeline | succeeded | — | — | 50 | 1.000 | 1.00 | 62/1/38 | 28/3/2 | 2/0/0 |

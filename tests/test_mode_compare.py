@@ -103,6 +103,7 @@ def test_mock_case_runs_both_modes(tmp_path):
                                  ["compute_metrics", "analyze_spectrum"]))
     assert p["status"] == "succeeded", p.get("error")
     assert a["status"] == "succeeded", a.get("error")
+    # 默认（未开专项裁剪）按完整规则计划运行，覆盖率以 12 项为分母为 1.0。
     assert p["rule_plan_coverage"] == 1.0
     assert a["need_coverage"] == 1.0
     # guided 下限含 compute_metrics，脚本又追加了 analyze_spectrum

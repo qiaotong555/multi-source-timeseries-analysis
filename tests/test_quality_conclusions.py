@@ -63,7 +63,7 @@ def _run(tmp_path, name, frame, mode="pipeline", **kw) -> dict:
     out = tmp_path / name
     res = engine.run_analysis(AnalysisRequest(
         request_id=name, input_path=str(path), scene_id="weather",
-        question="检查数据质量并分析异常", mode=mode, seed=20260927,
+        question="全面检查数据质量并分析异常", mode=mode, seed=20260927,
         output_dir=str(out), **kw), verbose=False)
     assert res.status == "succeeded", res.error
     return json.loads((out / "result.json").read_text(encoding="utf-8"))

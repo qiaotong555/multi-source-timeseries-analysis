@@ -44,7 +44,7 @@ def test_zero_or_negative_k_is_passthrough():
 
 def test_engine_writes_both_sets(tmp_path):
     req = AnalysisRequest(request_id="conv", input_path=os.path.join(FIX, "weather_short_v1.csv"),
-                          scene_id="weather", question="分析温度的趋势、季节性和异常点",
+                          scene_id="weather", question="分析这份数据的趋势、季节性和异常点",
                           output_dir=str(tmp_path), mode="pipeline", planner="rule")
     res = engine.run_analysis(req, verbose=False)
     assert res.status == "succeeded", res.error

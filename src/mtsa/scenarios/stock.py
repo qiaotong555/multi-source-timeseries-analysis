@@ -175,6 +175,12 @@ class StockAdapter(ScenarioAdapter):
         frame = clean.frame
         rows: list[MetricRow] = []
         p = plan.parameters
+        focused = bool(p.get("question_focus"))
+        tasks = set(p.get("stock_tasks", []))
+
+        def wants(task):
+            return not focused or task in tasks
+
         close_col = p.get("close_column")
         vol_col = p.get("volume_column")
         bench_col = p.get("benchmark_column")
@@ -193,6 +199,7 @@ class StockAdapter(ScenarioAdapter):
         px = pd.to_numeric(frame[close_col], errors="coerce")
         rets = px.pct_change().fillna(0.0)
         nav = (1.0 + rets).cumprod()
+        n = len(rets)
 
         # 复权检查
         factor = next((c for c in frame.columns if "adjust_factor" in str(c).lower()), None)
@@ -211,31 +218,33 @@ class StockAdapter(ScenarioAdapter):
                 add("stk.adj.recomputed_mean", "重算复权价均值", close_col,
                     float(recomputed.mean()), None, "mean", "mean(close*adjust_factor)")
 
-        # 收益
+        # 内部依赖可以计算，但只输出本次请求的指标族。
         cum = float(nav.iloc[-1] - 1.0)
-        add("stk.ret.cumulative", "累计收益", close_col, cum, None, "cumprod", "prod(1+r)-1")
-        n = len(rets)
-        ann_ret = float((1.0 + cum) ** (TRADING_DAYS / max(n, 1)) - 1.0) if n else float("nan")
-        add("stk.ret.annualized", "年化收益", close_col, ann_ret, None, "geometric",
-            "(1+cum)^(252/n)-1")
-
-        # 风险
-        vol = float(rets.std(ddof=1) * math.sqrt(TRADING_DAYS))
-        add("stk.risk.ann_vol", "年化波动率", close_col, vol, None, "std_sqrt_252", "std(r)*sqrt(252)")
-        downside = float(np.sqrt(np.mean(np.minimum(rets.to_numpy(), 0.0) ** 2)) * math.sqrt(TRADING_DAYS))
-        add("stk.risk.sortino", "索提诺比率", close_col, (ann_ret - RF) / downside if downside else None,
-            None, "sortino", "(ann_ret - rf)/downside_vol")
-        add("stk.risk.sharpe", "夏普比率", close_col, (ann_ret - RF) / vol if vol else None,
-            None, "sharpe", "(ann_ret - rf)/ann_vol")
-        mdd, mi, ti = max_drawdown(nav.to_numpy())
-        add("stk.risk.max_drawdown", "最大回撤", close_col, mdd, None, "peak_to_trough",
-            "min(nav/cummax(nav) - 1)")
-        add("stk.risk.dd_peak_index", "回撤起点序号", close_col, float(mi), "采样点", "argmax_before", "argmax(nav[:t])")
-        add("stk.risk.dd_trough_index", "回撤终点序号", close_col, float(ti), "采样点", "argmin", "argmin(nav/cummax(nav))")
-        add("stk.risk.win_rate", "日胜率", close_col, float((rets > 0).mean()), None, "mean", "mean(r > 0)")
+        if wants("return") or wants("ratios"):
+            ann_ret = float((1.0 + cum) ** (TRADING_DAYS / max(n, 1)) - 1.0) if n else float("nan")
+            if wants("return"):
+                add("stk.ret.cumulative", "累计收益", close_col, cum, None, "cumprod", "prod(1+r)-1")
+                add("stk.ret.annualized", "年化收益", close_col, ann_ret, None, "geometric", "(1+cum)^(252/n)-1")
+        if wants("volatility") or wants("ratios"):
+            vol = float(rets.std(ddof=1) * math.sqrt(TRADING_DAYS))
+            if wants("volatility"):
+                add("stk.risk.ann_vol", "年化波动率", close_col, vol, None, "std_sqrt_252", "std(r)*sqrt(252)")
+        if wants("ratios"):
+            downside = float(np.sqrt(np.mean(np.minimum(rets.to_numpy(), 0.0) ** 2)) * math.sqrt(TRADING_DAYS))
+            add("stk.risk.sortino", "索提诺比率", close_col, (ann_ret - RF) / downside if downside else None,
+                None, "sortino", "(ann_ret - rf)/downside_vol")
+            add("stk.risk.sharpe", "夏普比率", close_col, (ann_ret - RF) / vol if vol else None,
+                None, "sharpe", "(ann_ret - rf)/ann_vol")
+        if wants("drawdown"):
+            mdd, mi, ti = max_drawdown(nav.to_numpy())
+            add("stk.risk.max_drawdown", "最大回撤", close_col, mdd, None, "peak_to_trough", "min(nav/cummax(nav) - 1)")
+            add("stk.risk.dd_peak_index", "回撤起点序号", close_col, float(mi), "采样点", "argmax_before", "argmax(nav[:t])")
+            add("stk.risk.dd_trough_index", "回撤终点序号", close_col, float(ti), "采样点", "argmin", "argmin(nav/cummax(nav))")
+        if wants("ratios"):
+            add("stk.risk.win_rate", "日胜率", close_col, float((rets > 0).mean()), None, "mean", "mean(r > 0)")
 
         # 量价关系
-        if vol_col and vol_col in frame.columns:
+        if wants("volprice") and vol_col and vol_col in frame.columns:
             v = pd.to_numeric(frame[vol_col], errors="coerce")
             mask = v.notna() & rets.notna()
             if mask.sum() > 30:
@@ -250,7 +259,7 @@ class StockAdapter(ScenarioAdapter):
                         "pearson", "corr(diff(volume), r)")
 
         # 与基准的滚动相关
-        if bench_col and bench_col in frame.columns:
+        if wants("benchmark") and bench_col and bench_col in frame.columns:
             b = pd.to_numeric(frame[bench_col], errors="coerce").pct_change()
             w = int(p.get("rolling_window", 20))
             rc = rets.rolling(w, min_periods=w).corr(b)
@@ -260,33 +269,34 @@ class StockAdapter(ScenarioAdapter):
                 add("stk.corr.rolling_min", "与基准滚动相关最低", bench_col, float(rc.min()),
                     None, "rolling_corr_min", f"min(rolling({w}).corr(r, r_bench))", window=str(w))
 
-        # Walk-forward 回测：信号只用历史，决策 T-1、执行 T
-        mom = px / px.shift(20) - 1.0
-        sig = (mom - mom.rolling(120, min_periods=60).mean()) / mom.rolling(120, min_periods=60).std()
-        pos = (sig.shift(1) > 0).astype(float).fillna(0.0)
-        strat = rets * pos
-        folds = int(p.get("n_folds", N_FOLDS))
-        for k in range(folds):
-            a = n * k // folds
-            b = n * (k + 1) // folds
-            if b - a < 10:
-                continue
-            sret = float((1.0 + strat.iloc[a:b]).prod() - 1.0)
-            bret = float((1.0 + rets.iloc[a:b]).prod() - 1.0)
-            add(f"stk.bt.fold{k}_strategy", f"第 {k + 1} 段策略收益", close_col, sret, None,
-                "walk_forward", f"prod(1+r*pos)-1, 区间[{a},{b})", window=f"fold{k}")
-            add(f"stk.bt.fold{k}_benchmark", f"第 {k + 1} 段基准收益", close_col, bret, None,
-                "walk_forward", f"prod(1+r)-1, 区间[{a},{b})", window=f"fold{k}")
-            add(f"stk.bt.fold{k}_excess", f"第 {k + 1} 段超额收益", close_col, sret - bret, None,
-                "walk_forward", "strategy - benchmark", window=f"fold{k}")
+        if wants("backtest"):
+            # Walk-forward 回测：信号只用历史，决策 T-1、执行 T
+            mom = px / px.shift(20) - 1.0
+            sig = (mom - mom.rolling(120, min_periods=60).mean()) / mom.rolling(120, min_periods=60).std()
+            pos = (sig.shift(1) > 0).astype(float).fillna(0.0)
+            strat = rets * pos
+            folds = int(p.get("n_folds", N_FOLDS))
+            for k in range(folds):
+                a = n * k // folds
+                b = n * (k + 1) // folds
+                if b - a < 10:
+                    continue
+                sret = float((1.0 + strat.iloc[a:b]).prod() - 1.0)
+                bret = float((1.0 + rets.iloc[a:b]).prod() - 1.0)
+                add(f"stk.bt.fold{k}_strategy", f"第 {k + 1} 段策略收益", close_col, sret, None,
+                    "walk_forward", f"prod(1+r*pos)-1, 区间[{a},{b})", window=f"fold{k}")
+                add(f"stk.bt.fold{k}_benchmark", f"第 {k + 1} 段基准收益", close_col, bret, None,
+                    "walk_forward", f"prod(1+r)-1, 区间[{a},{b})", window=f"fold{k}")
+                add(f"stk.bt.fold{k}_excess", f"第 {k + 1} 段超额收益", close_col, sret - bret, None,
+                    "walk_forward", "strategy - benchmark", window=f"fold{k}")
 
-        strat_nav = float((1.0 + strat).prod() - 1.0)
-        add("stk.bt.total_strategy", "全区间策略累计收益", close_col, strat_nav, None, "cumprod", "prod(1+r*pos)-1")
-        add("stk.bt.total_benchmark", "全区间基准累计收益", close_col, cum, None, "cumprod", "prod(1+r)-1")
-        add("stk.bt.win_folds", "跑赢基准的段数", close_col,
-            float(sum(1 for k in range(folds)
-                      if (r1 := next((r.value for r in rows if r.metric_id == f"stk.bt.fold{k}_excess"), None)) is not None
-                      and r1 > 0)), "段", "count", "count(fold_excess > 0)")
+            strat_nav = float((1.0 + strat).prod() - 1.0)
+            add("stk.bt.total_strategy", "全区间策略累计收益", close_col, strat_nav, None, "cumprod", "prod(1+r*pos)-1")
+            add("stk.bt.total_benchmark", "全区间基准累计收益", close_col, cum, None, "cumprod", "prod(1+r)-1")
+            add("stk.bt.win_folds", "跑赢基准的段数", close_col,
+                float(sum(1 for k in range(folds)
+                          if (r1 := next((r.value for r in rows if r.metric_id == f"stk.bt.fold{k}_excess"), None)) is not None
+                          and r1 > 0)), "段", "count", "count(fold_excess > 0)")
 
         return MetricTable(rows=rows, generated_by="mtsa.scenarios.stock.extra_metrics",
                            code_ref="src/mtsa/scenarios/stock.py::StockAdapter.extra_metrics")
@@ -296,6 +306,33 @@ class StockAdapter(ScenarioAdapter):
         p = plan.parameters
         close = p.get("close_column")
         cols = [c for c in (close, p.get("benchmark_column")) if c]
+        if p.get("question_focus"):
+            tasks = p.get("stock_tasks", [])
+            specs = []
+            nav_tasks = [t for t in tasks if t in ("return", "drawdown")]
+            if nav_tasks:
+                title = "与".join({"return": "收益", "drawdown": "回撤"}[t] for t in nav_tasks)
+                specs.append({"id": "stk_nav", "kind": "stock_task", "title": title,
+                              "columns": [close], "tasks": nav_tasks})
+            rolling = [t for t in tasks if t in ("volatility", "benchmark", "ratios")]
+            if rolling:
+                specs.append({"id": "stk_rolling", "kind": "stock_task", "title": "滚动指标",
+                              "columns": [c for c in cols if c in plan.target_columns], "tasks": rolling})
+            if "volprice" in tasks:
+                specs.append({"id": "stk_volprice", "kind": "stock_task", "title": "成交量与绝对收益",
+                              "columns": [close, p.get("volume_column")], "tasks": ["volprice"]})
+            if "backtest" in tasks:
+                specs.append({"id": "stk_fold", "kind": "fold", "title": "Walk-forward 分段收益", "columns": []})
+            if "trend" in plan.analyses or "adjustment" in tasks:
+                specs.append({"id": "stk_series", "kind": "series", "title": "价格走势", "columns": [close]})
+            if "spectrum" in plan.analyses:
+                specs.append({"id": "stk_spectrum", "kind": "spectrum", "title": "价格频谱", "columns": [close]})
+            if set(plan.analyses) & {"anomaly", "changepoint"}:
+                specs.append({"id": "stk_anomaly", "kind": "anomaly", "title": "异常点与变化点", "columns": [close]})
+            if "factors" in plan.analyses:
+                specs.append({"id":"stk_factors","kind":"factors","title":"同期收益候选因素（时间留出比较）",
+                              "columns":plan.target_columns})
+            return specs
         return [
             {"id": "stk_series", "kind": "series", "title": "价格与基准走势", "columns": cols},
             {"id": "stk_nav", "kind": "nav", "title": "累计收益与回撤", "columns": [close] if close else []},
@@ -328,7 +365,35 @@ class StockAdapter(ScenarioAdapter):
 
         ret, vol, mdd, sharpe = m("stk.ret.cumulative"), m("stk.risk.ann_vol"), \
             m("stk.risk.max_drawdown"), m("stk.risk.sharpe")
-        if ret and vol and mdd:
+        focused = bool(ctx.plan.parameters.get("question_focus"))
+        if focused:
+            for task, category, mids, figure in (
+                ("return", "收益", ["stk.ret.cumulative", "stk.ret.annualized"], "nav"),
+                ("drawdown", "回撤", ["stk.risk.max_drawdown"], "nav"),
+                ("volatility", "波动", ["stk.risk.ann_vol"], "rolling"),
+                ("ratios", "风险比率", ["stk.risk.sharpe", "stk.risk.sortino"], "rolling"),
+                ("benchmark", "基准相关", ["stk.corr.rolling_mean", "stk.corr.rolling_min"], "rolling"),
+            ):
+                values = [m(mid) for mid in mids if m(mid) and m(mid).value is not None]
+                if values:
+                    text = "，".join(f"{r.name} {r.value:.2%}" if task in {"return", "drawdown", "volatility"}
+                                     else f"{r.name} {r.value:.4f}" for r in values)
+                    add(category, text + "。", [r.metric_id for r in values], [f"art_fig_stk_{figure}"],
+                        "src/mtsa/scenarios/stock.py::extra_metrics",
+                        "按当前输入价格口径计算；复权偏差见校验记录，结果不代表未来收益")
+            for col in ctx.plan.target_columns:
+                trend = m(f"ts.trend.ols_slope_per_day:{col}")
+                if trend and trend.value is not None:
+                    add("趋势", f"{col} 的 OLS 趋势斜率为 {trend.value:.6g} 单位/天。",
+                        [trend.metric_id], ["art_fig_stk_series"], "src/mtsa/metrics.py::compute_metrics",
+                        "描述样本区间的线性走向，不代表未来趋势")
+                for i, spec in enumerate(ctx.spectrum):
+                    if spec.column == col:
+                        add("周期", f"{col} 的频谱主周期为 {spec.dominant_period}。", [],
+                            ["art_fig_stk_spectrum"], "src/mtsa/freq.py::analyze_spectrum",
+                            "交易日间隔与样本长度会影响周期解释，不构成交易信号",
+                            data_refs=[f"data.spectrum[{i}]"])
+        if not focused and ret and vol and mdd:
             add("收益风险",
                 f"区间累计收益 {ret.value:.2%}，年化波动率 {vol.value:.2%}，最大回撤 {mdd.value:.2%}"
                 f"，夏普比率 {(sharpe.value if sharpe else float('nan')):.3f}（无风险利率 2%）。",
@@ -347,7 +412,7 @@ class StockAdapter(ScenarioAdapter):
                 + ("分段数不足 3，无法判断稳定性——证据不足。" if weak else ""),
                 [r.metric_id for r in folds], ["art_fig_stk_fold"],
                 "src/mtsa/scenarios/stock.py::extra_metrics",
-                "信号为 20 日动量的滚动 Z 值，参数未做敏感性扫描；分段边界为等分切割",
+                "信号为 20 日动量的滚动 Z 值，参数未做敏感性扫描；分段边界为等分切割；T-1 决策、T 执行，不含交易成本与滑点",
                 support="abstain" if weak else "supported",
                 support_reason=(f"仅 {len(folds)} 段，少于判断稳定性所需的 3 段" if weak else ""))
 
@@ -364,8 +429,9 @@ class StockAdapter(ScenarioAdapter):
                 scope = f"已检查 {len(cands)} 个信号列（" + "、".join(cands[:5]) + \
                         ("等" if len(cands) > 5 else "") + "）"
                 text = (f"未检出未来数据泄漏：{scope}，与次日收益的相关系数绝对值均低于 "
-                        f"{LOOKAHEAD_CORR_THRESHOLD:.2f} 阈值，"
-                        f"回测采用 T-1 决策、T 执行，且分段严格按时间切分无重叠。")
+                        f"{LOOKAHEAD_CORR_THRESHOLD:.2f} 阈值。")
+                if not focused or ("backtest" in ctx.plan.parameters.get("stock_tasks", []) and ctx.tool_ran("compute_metrics")):
+                    text += "回测采用 T-1 决策、T 执行，且分段严格按时间切分无重叠。"
             else:
                 # 一列都没进检查时说「未检出」是空话：要么列名不像信号列，要么重叠样本不足 30。
                 text = (f"未做未来数据泄漏检查：没有列名匹配 signal/factor/信号/因子 且与次日收益"
@@ -384,7 +450,10 @@ class StockAdapter(ScenarioAdapter):
             add("量价关系",
                 f"成交量与绝对收益相关系数 {vp.value:.3f}，"
                 f"{'呈现' if abs(vp.value) > 0.2 else '未呈现'}明显的量价同步特征。",
-                [vp.metric_id], ["art_fig_stk_corr"], "src/mtsa/scenarios/stock.py::extra_metrics",
+                [vp.metric_id],
+                ["art_fig_stk_volprice" if focused and "volprice" in ctx.plan.parameters.get("stock_tasks", [])
+                 else "art_fig_stk_corr"],
+                "src/mtsa/scenarios/stock.py::extra_metrics",
                 "相关关系受样本区间影响，不构成交易依据")
 
         adj = m("stk.adj.max_rel_diff")
