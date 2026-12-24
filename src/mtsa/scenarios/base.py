@@ -138,6 +138,18 @@ class ScenarioAdapter(ABC):
     def conclusions(self, ctx: ScenarioContext) -> tuple[list[Conclusion], list[Evidence]]:
         """生成结论与证据绑定；每条结论必须有 evidence。"""
 
+    def extra_tests(self, clean: CleanDataset, plan: AnalysisPlan) -> list[TestResultRow]:
+        """场景专属统计检验（可选）。返回 TestResultRow 并入报告第 7 节。"""
+        return []
+
+    def report_sections(self, ctx: ScenarioContext) -> list[tuple[str, list[str]]]:
+        """场景专属报告章节（可选）：[(小节标题, Markdown 行列表)]。
+
+        由 `report.render_report` 在第 5 节量化指标之后调用，标题需要自带编号
+        （例如 `## 5b. CSI 信号质量与活动片段`），保证章节编号连续。
+        """
+        return []
+
 
 _REGISTRY: dict[str, ScenarioAdapter] = {}
 

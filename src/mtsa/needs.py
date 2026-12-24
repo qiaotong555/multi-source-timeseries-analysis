@@ -92,6 +92,59 @@ TERMS: tuple[_Term, ...] = (
     _Term("red_flag", "红旗", (r"红旗", r"造假", r"粉饰", r"应收", r"存货", r"风险信号"),
           scenes=("financial",), categories=("红旗",),
           metric_prefixes=("fin.receivables_gap@", "fin.receivables_yoy@")),
+
+    # ---- WiFi CSI 场景 ----
+    _Term("csi_denoise", "去噪与信噪比", (r"去噪", r"信噪比", r"\bsnr\b", r"噪声", r"降噪"),
+          scenes=("csi",), categories=("去噪与信噪比",),
+          metric_prefixes=("csi.signal.", "csi.denoise.")),
+    _Term("csi_packet", "丢包与采样间隔", (r"丢包", r"丢帧", r"采样间隔", r"采样率", r"链路质量"),
+          scenes=("csi",), categories=("链路质量",),
+          metric_prefixes=("csi.link.",)),
+    _Term("csi_phase", "幅相校准", (r"相位", r"幅相", r"校准", r"卷绕", r"unwrap"),
+          scenes=("csi",), categories=("相位校准",),
+          metric_prefixes=("csi.phase.",)),
+    _Term("csi_pca", "主成分", (r"主成分", r"\bpca\b", r"降维"),
+          scenes=("csi",), categories=("主成分",),
+          metric_prefixes=("csi.pca.",)),
+    _Term("csi_activity", "活动片段", (r"活动", r"动作", r"片段", r"事件", r"时间线"),
+          scenes=("csi",), categories=("活动片段",),
+          metric_prefixes=("csi.activity.",)),
+
+    # ---- 彩票场景 ----
+    _Term("lot_predict", "可预测性", (r"预测", r"中奖号码", r"规律", r"推荐号码", r"能买吗", r"下一期"),
+          scenes=("lottery",), categories=("免责声明",)),
+    _Term("lot_freq", "号码频率", (r"频率", r"冷热", r"冷号", r"热号", r"出现次数", r"频次", r"频数"),
+          scenes=("lottery",), categories=("号码频率",),
+          metric_prefixes=("lot.freq.",)),
+    _Term("lot_dist", "位置与区间分布",
+          (r"位置", r"分布", r"区间", r"奇偶", r"大小", r"号段", r"均匀"),
+          scenes=("lottery",), categories=("位置分布", "奇偶与区间"),
+          metric_prefixes=("lot.position.", "lot.zone.", "lot.oddeven.")),
+    _Term("lot_random", "随机性检验", (r"随机", r"游程", r"卡方", r"自相关", r"独立"),
+          scenes=("lottery",), categories=("随机性检验", "自相关"),
+          metric_prefixes=("lot.autocorr.", "lot.run.")),
+    _Term("lot_window", "时间窗口稳定性", (r"窗口", r"稳定", r"前后", r"变化趋势", r"随时间"),
+          scenes=("lottery",), categories=("时间窗口稳定性",),
+          metric_prefixes=("lot.window.",)),
+)
+
+# 场景通用的词表（趋势/频谱/异常等）里追加 csi / lottery 适用的项：
+# - csi 支持频谱、相关、异常、变化点、极值与统计检验；
+# - lottery 只适用数据质量与随机性；趋势/季节/预测等写进 not_supported，首屏标「不适用」。
+_CSI_COMMON = {"quality", "corr", "anomaly", "changepoint", "extreme", "spectrum",
+               "test", "stationarity", "normality", "autocorr", "seasonal", "forecast", "trend"}
+_LOTTERY_COMMON = {"quality", "trend", "seasonal", "forecast", "spectrum", "anomaly",
+                   "changepoint", "extreme", "corr", "lag", "test", "stationarity",
+                   "normality", "autocorr"}
+TERMS = tuple(
+    _Term(t.key, t.label, t.patterns,
+          scenes=tuple(dict.fromkeys(
+              t.scenes + (("csi",) if t.key in _CSI_COMMON else ())
+              + (("lottery",) if t.key in _LOTTERY_COMMON else ()))),
+          categories=t.categories, metric_prefixes=t.metric_prefixes,
+          metric_hints=t.metric_hints)
+    if t.key in (_CSI_COMMON | _LOTTERY_COMMON) else t
+    for t in TERMS
 )
 
 # 子句里点了名的列，优先引用它对应的结论。
@@ -114,17 +167,48 @@ _COMPILED: dict[str, re.Pattern[str]] = {
 }
 
 # 需求没被回答时的原因。`不适用` 只用于场景显式关闭的项。
+# 旧表里的文字按财务季度数据写；新场景（csi / lottery）按场景单独给原因，
+# 避免彩票问「异常」时被解释成「季度序列上点检器候选过多」。
 _UNSUPPORTED_REASON = {
     "spectrum": "季度频率（约 40 个点）估不出有意义的频谱",
-    "seasonal": "季度数据不做季节分解",
-    "anomaly": "季度序列上点检器给出的候选过多（实测 143 个），暂关闭",
-    "changepoint": "季度数据的变化点定位精度不足，暂关闭",
+    "seasonal": "该场景不做季节分解",
+    "anomaly": "该场景不做通用离群点检测",
+    "changepoint": "该场景不做均值变化点检测",
+}
+_SCENE_UNSUPPORTED_REASON = {
+    "csi": {
+        "seasonal": "CSI 为秒级短序列，不做季节分解",
+        "forecast": "CSI 场景不做未来走势预测",
+        "factors": "CSI 场景不做因果/因素归因",
+        "trend": "CSI 幅度不做长期趋势外推",
+    },
+    "lottery": {
+        "trend": "彩票号码不构成时间趋势：本场景只做频率、分布与随机性检验",
+        "seasonal": "彩票不做季节分解",
+        "spectrum": "彩票号码序列不做频谱/周期分析",
+        "changepoint": "彩票不做均值变化点检测",
+        "anomaly": "彩票不做通用离群点检测",
+        "extreme": "彩票不做极值外推",
+        "corr": "彩票不做号码间相关分析",
+        "lag": "彩票不做领先滞后分析",
+        "test": "彩票只做频率/分布/随机性检验（见卡方、游程与 Ljung-Box）",
+        "stationarity": "彩票号码序列不做平稳性检验",
+        "normality": "彩票号码离散取值，不做正态性检验",
+        "autocorr": "自相关以 Ljung-Box 形式在随机性检验中给出",
+        "forecast": "不预测中奖号码：彩票各期独立随机，历史频率不能提高下一期中奖概率",
+    },
 }
 
 _NULL_NAME = {"adf": "单位根", "kpss": "平稳", "ljungbox": "无自相关",
               "jarque_bera": "正态", "mann_kendall": "无趋势"}
 _TEST_LABEL = {"adf": "ADF", "kpss": "KPSS", "ljungbox": "Ljung-Box",
-               "jarque_bera": "Jarque-Bera", "mann_kendall": "Mann-Kendall"}
+               "jarque_bera": "Jarque-Bera", "mann_kendall": "Mann-Kendall",
+               "lot_freq": "号码频率卡方", "lot_odd_even": "奇偶卡方",
+               "lot_zone": "区间卡方", "lot_window": "窗口同质性卡方",
+               "lot_run": "每期奇数个数游程", "lot_ljungbox": "Ljung-Box"}
+_NULL_NAME.update({"lot_freq": "号码均匀分布", "lot_odd_even": "奇偶各半",
+                   "lot_zone": "各区间占比相等", "lot_window": "各窗口分布相同",
+                   "lot_run": "随机", "lot_ljungbox": "无自相关"})
 # 需求项依赖的工具。agent 模式下「计划里有、但工具没被调用」与「数据不足」
 # 是两回事——前者要写「未执行」，不能拿「样本长度不足」搪塞过去。
 _NEED_TOOL = {
@@ -368,6 +452,7 @@ def resolve(needs: Iterable[Need],
             metrics: Sequence[Any] = (),
             scenario_metrics: Sequence[Any] = (),
             executed_tools: Optional[set[str]] = None,
+            scene_id: Optional[str] = None,
             ) -> list[NeedAnswer]:
     """逐项判定「有没有回答」。
 
@@ -400,7 +485,8 @@ def resolve(needs: Iterable[Need],
             continue
 
         if need.key in unsupported:
-            reason = _UNSUPPORTED_REASON.get(need.key, "该场景显式关闭此项")
+            reason = (_SCENE_UNSUPPORTED_REASON.get(scene_id or "", {}).get(need.key)
+                      or _UNSUPPORTED_REASON.get(need.key, "该场景显式关闭此项"))
             # 状态列已经写了「不适用」，正文再重复一遍是噪音；这里只给原因与出处。
             out.append(NeedAnswer(need=need, status="unsupported",
                                   summary=f"{reason}（第 3 节 not_supported）",
@@ -465,4 +551,4 @@ def resolve(needs: Iterable[Need],
 
 def analyze(question: str, scene_id: str, **kwargs: Any) -> tuple[list[NeedAnswer], list[str]]:
     needs, unmatched = extract(question, scene_id)
-    return resolve(needs, **kwargs), unmatched
+    return resolve(needs, scene_id=scene_id, **kwargs), unmatched

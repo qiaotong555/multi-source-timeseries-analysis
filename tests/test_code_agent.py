@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from mtsa._code_worker import check_code
-from mtsa.code_agent import ReportSection, execute_code, run_research, validate_sections
+from mtsa.code_agent import ReportSection, _model_step, execute_code, run_research, validate_sections
 
 
 CODE = '''def analyze(df):
@@ -41,6 +41,9 @@ def plan():
 
 def finish(sid='s1'):
     return {'decision': 'finish', 'reason': '所需指标已计算，现有样本只能描述时间变化',
+            'summary': ['有效观测的平均温度为 {{'+sid+'.metrics.均温}}。',
+                        '样本内温度呈上升变化，幅度受观测时段限制。',
+                        '短样本只支持描述，不能归因于外部因素。'],
             'sections': [{'title': '温度水平与变化',
                           'paragraph': '有效观测的平均温度为 {{'+sid+'.metrics.均温}}。图中呈上升变化；均值概括整体水平，不能单独说明变化原因。',
                           'evidence_refs': [sid+'.metrics.均温'], 'chart_ids': [sid+'.chart1'],
@@ -93,6 +96,16 @@ def test_invalid_plan_is_corrected_before_execution(frame, tmp_path):
     assert len(trace['steps']) == 1
 
 
+def test_plan_ignores_extra_explanation_but_keeps_validated_fields(frame, tmp_path):
+    draft = {**plan(), 'limitations_note': '单位尚未确认',
+             'target_columns_note': '仅分析温度'}
+    client = ScriptedClient([draft, {'purpose': '计算均温', 'code': CODE}, finish()])
+    trace = run_research(frame, {'numeric_columns': ['temperature']}, client, tmp_path)
+    assert trace['terminate_reason'] == 'model_finished'
+    assert trace['plan'] == {**plan(), 'hypotheses': []}
+    assert len(client.requests) == 3
+
+
 def test_all_planned_steps_execute_without_step_cap(frame, tmp_path, monkeypatch):
     planned = [f'分析项 {i}' for i in range(9)]
     monkeypatch.setattr('mtsa.code_agent.execute_code', lambda *args: {
@@ -122,11 +135,27 @@ def test_supplement_analysis_and_evidence_validation(frame, tmp_path):
 def test_hallucinated_report_is_not_success(frame, tmp_path):
     invalid = finish()
     invalid['sections'][0]['paragraph'] = '平均温度是999。'
-    client = ScriptedClient([plan(), {'purpose': '计算', 'code': CODE}, invalid])
+    client = ScriptedClient([plan(), {'purpose': '计算', 'code': CODE}, invalid, invalid, invalid])
     trace = run_research(frame, {'numeric_columns': ['temperature']}, client, tmp_path, max_rounds=1)
-    assert trace['terminate_reason'] == 'budget_exhausted'
+    assert trace['terminate_reason'] == 'model_error'
     assert not trace['sections']
     assert trace['reviews'][0]['decision'] == 'rejected'
+    assert len(trace['steps']) == 1
+
+
+def test_model_observation_keeps_evidence_without_full_chart_arrays():
+    points = list(range(800))
+    step = {'id': 's1', 'action': 'execute_analysis_code', 'outcome': 'ok',
+            'result': {'metrics': {'均温': {'value': 13, 'unit': '', 'method': '平均值'}},
+                       'tables': {}, 'notes': [], 'charts': [
+                           {'title': '温度趋势', 'kind': 'line', 'x': points, 'y': points}]}}
+    view = _model_step(step)
+    assert view['result']['metrics']['均温']['value'] == 13
+    chart = view['result']['charts'][0]
+    assert chart['id'] == 's1.chart1' and chart['point_count'] == 800
+    assert chart['extrema']['max']['y'] == 799
+    assert len(chart['sample']) <= 13
+    assert len(json.dumps(view)) < len(json.dumps(step)) / 5
 
 
 def test_unknown_or_null_evidence_is_rejected():
@@ -168,6 +197,7 @@ def test_engine_report_and_saved_scripts(monkeypatch, frame, tmp_path):
         dataset_note='离线协议测试数据，不是真实模型生成', output_dir=str(tmp_path/'out')), verbose=False)
     assert result.status == 'succeeded', result.error
     assert result.datasets[0]['mode'] == 'code_agent'
+    assert result.data['research']['limits']['max_rounds'] is None
     assert source.read_bytes() == original
     report = (tmp_path/'out/report.html').read_text(encoding='utf8')
     assert '平均温度为 13' in report and 'Plotly.newPlot' in report

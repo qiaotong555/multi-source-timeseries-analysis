@@ -107,7 +107,7 @@ def render_html_report(result, outdir, filename='report.html'):
         # 旧结果在追加因素结论前保留了无结论占位；阅读正文应展示最终有效结论。
         claims=[c for c in claims if not (c.get('category')=='总体' and
             c.get('text')=='样本量或字段不足，未生成可支持的结构化结论。')]
-    scene={'weather':'天气','stock':'股票'}.get(plan.get('scene_id'),'时序')
+    scene={'weather':'天气','stock':'股票','financial':'财务报表','csi':'WiFi CSI','lottery':'彩票统计','csi':'WiFi CSI','lottery':'彩票'}.get(plan.get('scene_id'),'时序')
     question=plan.get('question') or info.get('question') or '本次时序分析'
 
     def evidence_links(ids):

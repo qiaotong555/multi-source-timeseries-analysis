@@ -4,6 +4,19 @@
 已发布 **0.11.0**（2026-12-20）；0.7.0–0.10.0 未上传（当时缺发布令牌）。
 每个版本的能力边界与实测数字见 `README.md` 第 3、4 节，完整评估结论在 `evals/`。
 
+## 未发布 — 2026-12-23
+
+**新增 WiFi CSI 与彩票场景（任务书 S06 要求的另外两个场景适配器）**
+
+- **CSI（`--scene csi`）**：`scenarios/csi.py`。按长表角色识别（amplitude/phase/subcarrier/antenna/activity_label），按 `(antenna, subcarrier)` 复合实体透视；指标 `csi.link.*`（丢包率/采样间隔/最大缺口）、`csi.signal.*`（滑动平均 SNR、去噪高频下降）、`csi.corr.*`（子载波相关）、`csi.phase.*`（解卷绕+线性去趋势校准残差与卷绕比例）、`csi.pca.*`（PC1/PC2 方差解释率、90% 方差所需成分数）、`csi.activity.*`（活动片段）；7 张专属图（波形/热力图/功率谱/时频图/PCA 投影/事件时间线/异常）；报告新增第 5b 节。
+- **彩票（`--scene lottery`）**：`scenarios/lottery.py`。按 `(region, position)` 复合实体透视；`lot.*` 指标（频率、最热/最冷、位置均值与熵、奇偶、区间、窗口同质性、前后半段偏差、自相关）；`extra_tests` 输出 `lot_freq/lot_odd_even/lot_zone/lot_window/lot_run/lot_ljungbox` 六族检验并走 Holm 校正；4 张专属图；结论显式拒绝预测中奖号码，`trend/spectrum/anomaly` 等进入 `not_supported`。
+- **基础设施**：`DatasetProfile.entity_columns`（最小唯一分组列组合）；profiler/quality 按复合实体判重/缺口/跳变；preprocess 支持 `group_key_columns`、`carry_columns`、`exclude_columns`；`ScenarioAdapter.extra_tests` / `report_sections` 可选钩子；engine 合并场景专属检验并把 `--code-agent` 接到新场景；`freq.sampling_rate_hz` 与 `metrics.periods_per_year` 改为纳秒换算（修复 10 Hz 数据采样率=0）；quality 跳过角度列（phase）的水平跳变/单位变化误报；`chi_square_uniformity` 对整数小范围按各箱实际整数个数算期望；needs 新增 csi/lottery 词表与场景专属「不适用」原因；API/模型 SceneId 增加 `csi`/`lottery`。
+- **代码分析 Agent（2026-12-24 修订）**：`code_agent.py` 为 `csi` / `lottery` 增加场景规则（CSV 长表/相位坐标/频谱缺口/彩票合法号码池与不预测约束），`run_code_analysis` 透传适配器参数（含 `number_ranges`）；模型生成的 `analyze(df)` 在无密钥子进程执行两次复算、错误反馈修正、报告段落证据校验后生成 `report.html`。网页样例与场景下拉已支持两场景；旧工具调度 Agent 仍返回 `AGENT_SCENE_UNSUPPORTED`。彩票 `number_max` 缺失时相关理论检验弃判；CSI 频谱/时频只用最长连续等间隔有效片段。
+- **正文深度（2026-12-24 晚）**：`REVIEW_PROMPT` 增加写作深度要求——分析主题 `paragraph` 目标 450–800 字、至少 2 个自然段（`\n\n` 分隔），按「事实与证据 → 解读与边界」展开；`chart_reading` 目标 150–300 字、`limitation` 80–200 字；建议 3–6 个主题并可选「综合讨论」。`code_report.py` 按空行把正文/图表解读拆成多个 `<p>` 段落渲染；`evals/financial_review_demo.py` 的预设报告文本扩写为多段深入分析示例（同时在天气因素自检语料中计入渲染器固定写出的「p 值未做多重比较校正」说明）。
+- **报告增强（2026-12-24）**：`Review` 新增 `summary`（结束时 3–5 条结论摘要，数值同样走占位符并校验）；复核提示要求写明统计方法前提、多重比较校正与阈值/窗口敏感性，正文出现「显著」必须引用 p 值类指标（`validate_sections` 强制校验）；`code_report.py` 渲染「结论摘要」、图编号「图 N · 标题」、正文引用表格为 HTML 数据表、行内来源引用、p 值可读格式（`<0.001`）、坐标轴单位缺失时标注「原始单位」，并新增按指标名/关键词自动生成的「统计口径自检」章节与含模型/数据 SHA1/生成时间的页脚。新增 `tests/test_code_agent_report_extras.py`（5 项）。
+- **夹具与测试**：`fixtures/gen_csi_lottery.py` → `csi_v1.csv` / `lottery_v1.csv`（含 `number_max`）；新增 `tests/test_csi_scene.py`（7 项）与 `tests/test_lottery_scene.py`（7 项，含偏置检出、空值/重复、拒绝 trend 与 agent）、`tests/test_csi_lottery_revision.py`（含网页代码分析 Agent 两场景端到端）；`tests/test_scene.py` 的未注册场景样例改名 `not_a_scene`。
+- **边界**：`csi`/`lottery` 支持固定流水线与代码分析 Agent，不支持旧工具调度 Agent；不预测中奖号码；活动片段来自标签，不代表动作语义识别；CSI 去噪/相位校准为派生指标，不写回原始列；代码分析 Agent 是本地静态白名单 + 子进程原型，不是 OS 安全沙箱，也不继承固定流水线的全部检验/判据。
+
 ## 未发布 — 2026-12-20
 
 **并入 share/agent-reports：代码分析 Agent、本地网页工作台与图文报告（2026-12-20 晚）**

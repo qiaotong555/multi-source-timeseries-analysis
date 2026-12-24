@@ -528,7 +528,281 @@ def _fig_factors(ctx: ScenarioContext, spec: dict) -> go.Figure:
     return fig
 
 
+def _fig_csi_waveform(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """CSI 原始波形与滑动平均去噪波形叠加（每条代表子载波一组）。"""
+    from .scenarios.csi import denoise_series, entity_of
+    frame = ctx.clean.frame
+    cols = [c for c in spec.get("columns", []) if c in frame.columns]
+    window = int(spec.get("denoise_window") or ctx.plan.parameters.get("denoise_window", 5) or 5)
+    d = _downsample(frame, 1200)
+    fig = go.Figure()
+    palette = [("#1f4e79", "#c0392b"), ("#176b58", "#d97706")]
+    for i, c in enumerate(cols):
+        raw = pd.to_numeric(d[c], errors="coerce")
+        sm = denoise_series(raw, window)
+        name = entity_of(c) or c
+        col_raw, col_sm = palette[i % len(palette)]
+        fig.add_trace(go.Scatter(x=d.index, y=raw, mode="lines", name=f"{name} 原始",
+                                 line=dict(color=col_raw, width=0.9), opacity=0.55))
+        fig.add_trace(go.Scatter(x=d.index, y=sm, mode="lines",
+                                 name=f"{name} 去噪（窗口 {window}）",
+                                 line=dict(color=col_sm, width=1.8)))
+    fig.update_layout(title=spec.get("title", "原始与去噪波形"), height=FIG_HEIGHT, width=FIG_WIDTH,
+                      template="plotly_white", legend=dict(orientation="h"),
+                      xaxis_title="时间", yaxis_title="幅度",
+                      margin=dict(l=60, r=30, t=50, b=50))
+    return fig
+
+
+def _fig_csi_heatmap(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """子载波幅度热力图：y=实体（天线/子载波），x=时间，颜色=幅度。"""
+    from .scenarios.csi import subcarrier_matrix
+    cols = [c for c in spec.get("columns", []) if c in ctx.clean.frame.columns]
+    if not cols:
+        raise ValueError("csi_heatmap 没有可用列")
+    mat = subcarrier_matrix(ctx.clean.frame, cols, max_points=300)
+    fig = go.Figure(go.Heatmap(z=mat["z"], x=mat["times"], y=mat["entities"],
+                               colorscale="Viridis", colorbar=dict(title="幅度"),
+                               connectgaps=False))
+    fig.update_layout(title=spec.get("title", "子载波幅度热力图"), height=FIG_HEIGHT,
+                      width=FIG_WIDTH, template="plotly_white",
+                      xaxis_title="时间", yaxis_title="实体（天线/子载波）",
+                      margin=dict(l=100, r=30, t=50, b=50))
+    return fig
+
+
+def _fig_csi_spectrogram(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """时频图：对全子载波平均幅度做 STFT，色深为 dB 功率。"""
+    from .scenarios.csi import spectrogram_data
+    cols = [c for c in spec.get("columns", []) if c in ctx.clean.frame.columns]
+    data = spectrogram_data(ctx.clean.frame, cols)
+    if data is None:
+        raise ValueError("csi_spectrogram 可用样本不足")
+    fig = go.Figure(go.Heatmap(z=data["power_db"], x=data["times"], y=data["freqs"],
+                               colorscale="Viridis", colorbar=dict(title="功率 (dB)")))
+    fig.update_layout(title=spec.get("title", "时频图"), height=FIG_HEIGHT, width=FIG_WIDTH,
+                      template="plotly_white", xaxis_title="时间", yaxis_title="频率 (Hz)",
+                      margin=dict(l=70, r=30, t=50, b=50))
+    return fig
+
+
+def _fig_csi_pca(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """PCA 投影：PC1–PC2 散点，按 activity_label 着色（无标签则按时间顺序着色）。"""
+    from .scenarios.csi import entity_of, pca_projection
+    frame = ctx.clean.frame
+    cols = [c for c in spec.get("columns", []) if c in frame.columns]
+    pca = pca_projection(frame, cols)
+    if pca is None:
+        raise ValueError("csi_pca 可用样本或子载波不足")
+    scores = pca["scores"]
+    explained = [float(v) for v in pca["var_ratio"][:2]]
+    fig = go.Figure()
+    label_col = ctx.plan.parameters.get("label_column")
+    x, y = scores[:, 0], scores[:, 1] if scores.shape[1] > 1 else np.zeros(len(scores))
+    if label_col and label_col in frame.columns:
+        labels = frame.loc[pca["index"], label_col].astype(str).to_numpy()
+        # 同一标签点用同一颜色；标签只用于着色，不参与 PCA 计算
+        for lab in sorted(set(labels.tolist())):
+            mask = labels == lab
+            fig.add_trace(go.Scatter(x=x[mask], y=y[mask], mode="markers", name=lab,
+                                     marker=dict(size=5, opacity=0.7)))
+    else:
+        order = np.arange(len(x))
+        fig.add_trace(go.Scatter(x=x, y=y, mode="markers", name="样本",
+                                 marker=dict(size=5, opacity=0.7, color=order,
+                                             colorscale="Viridis", showscale=True,
+                                             colorbar=dict(title="采样序号"))))
+    fig.update_layout(title=spec.get("title", "PCA 投影"), height=FIG_HEIGHT, width=FIG_WIDTH,
+                      template="plotly_white",
+                      xaxis_title=f"PC1（{explained[0]:.1%} 方差）" if explained else "PC1",
+                      yaxis_title=(f"PC2（{explained[1]:.1%} 方差）"
+                                   if len(explained) > 1 else "PC2（不足两维）"),
+                      legend=dict(orientation="h"), margin=dict(l=70, r=30, t=50, b=50))
+    return fig
+
+
+def _fig_csi_timeline(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """事件时间线：全子载波平均幅度的滑动波动，叠加活动片段色带与变化点竖线。"""
+    from .scenarios.csi import activity_segments, entity_of
+    frame = ctx.clean.frame
+    params = ctx.plan.parameters or {}
+    cols = [c for c in spec.get("columns", []) if c in frame.columns]
+    fig = go.Figure()
+    if cols:
+        mean_amp = frame[cols].apply(pd.to_numeric, errors="coerce").mean(axis=1)
+        w = int(params.get("rolling_window", 10) or 10)
+        w = max(3, min(w, max(3, len(mean_amp) // 5)))
+        fluct = mean_amp.rolling(w, min_periods=max(3, w // 2)).std()
+        fig.add_trace(go.Scatter(x=fluct.index, y=fluct, mode="lines", name=f"滑动波动（窗口 {w}）",
+                                 line=dict(color="#1f4e79", width=1.4)))
+    segs = activity_segments(frame, params.get("label_column"))
+    colors = ["rgba(22,163,74,0.10)", "rgba(192,57,43,0.12)", "rgba(30,79,168,0.10)",
+              "rgba(217,119,6,0.12)"]
+    label_color: dict[str, str] = {}
+    for i, seg in enumerate(segs):
+        color = label_color.setdefault(seg["label"], colors[i % len(colors)])
+        try:
+            x0, x1 = pd.Timestamp(seg["start"]), pd.Timestamp(seg["end"])
+        except (ValueError, TypeError):
+            continue
+        fig.add_vrect(x0=x0, x1=x1, fillcolor=color, opacity=1, line_width=0,
+                      annotation_text=f"{seg['label']}（{seg['duration_s']:.1f}s）",
+                      annotation_position="top left", annotation_font_size=11)
+    for cp in ctx.change_points[:10]:
+        try:
+            x = pd.Timestamp(cp.timestamp)
+        except (ValueError, TypeError):
+            continue
+        fig.add_vline(x=x, line_width=1.2, line_dash="dash", line_color="#c0392b",
+                      annotation_text=f"变化点 {cp.column}", annotation_font_size=10)
+    note = ("色带=activity_label 片段（仅示意标签），竖线=均值变化点；"
+            "波动线为全子载波平均幅度的滑动标准差")
+    fig.update_layout(title=dict(text=spec.get("title", "活动片段与事件时间线"),
+                                 subtitle=dict(text=note, font=dict(size=12, color="#4A5568"))),
+                      height=FIG_HEIGHT, width=FIG_WIDTH, template="plotly_white",
+                      xaxis_title="时间", yaxis_title="滑动标准差",
+                      legend=dict(orientation="h"), margin=dict(l=60, r=30, t=70, b=50))
+    return fig
+
+
+def _lottery_analysis(ctx: ScenarioContext):
+    from .scenarios.lottery import analyze_lottery
+    return analyze_lottery(ctx.clean.frame, ctx.plan.parameters or {})
+
+
+def _fig_lottery_freq(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """号码频率柱状图：每个区域一行子图，柱=出现次数，虚线=均匀期望。"""
+    analysis = _lottery_analysis(ctx)
+    regions = list(analysis["regions"].items())
+    if not regions:
+        raise ValueError("lottery_freq 没有可绘制的区域")
+    fig = make_subplots(rows=len(regions), cols=1,
+                        subplot_titles=[f"{r}（{st['n_draws']} 期，{st['n_balls']} 个号码）"
+                                        for r, st in regions],
+                        vertical_spacing=0.12 if len(regions) > 1 else 0.0)
+    for i, (region, st) in enumerate(regions, start=1):
+        nums = list(range(1, st["k"] + 1))
+        fig.add_trace(go.Bar(x=nums, y=st["counts"], name=f"{region} 出现次数",
+                             marker_color="#1E4FA8", showlegend=False), row=i, col=1)
+        if st["range_known"]:
+            fig.add_hline(y=st["expected"], line_dash="dash", line_color="#c0392b",
+                          annotation_text=f"均匀期望 {st['expected']:.1f}", row=i, col=1)
+    fig.update_xaxes(title_text="号码")
+    fig.update_yaxes(title_text="出现次数")
+    fig.update_layout(title=spec.get("title", "号码频率柱状图"), height=max(FIG_HEIGHT, 300 * len(regions)),
+                      width=FIG_WIDTH, template="plotly_white",
+                      margin=dict(l=60, r=30, t=60, b=50))
+    return fig
+
+
+def _fig_lottery_heatmap(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """位置 × 号码 出现次数热力图：行为区域·位置，列为号码，空白表示该号码不在该区域范围。"""
+    from .scenarios.lottery import _col_meta
+    analysis = _lottery_analysis(ctx)
+    frame = ctx.clean.frame
+    params = ctx.plan.parameters or {}
+    regions = analysis["regions"]
+    if not regions:
+        raise ValueError("lottery_heatmap 没有可绘制的区域")
+    max_k = max(st["k"] for st in regions.values())
+    labels: list[str] = []
+    rows: list[np.ndarray] = []
+    for region, st in regions.items():
+        for c, ps in st["per_position"].items():
+            meta = _col_meta(c, params)
+            pos = meta.get("position", _entity_of(c))
+            labels.append(f"{region}·位置{pos}" if region != "全部" else f"位置{pos}")
+            arr = np.full(max_k, np.nan)
+            arr[:st["k"]] = ps["counts"]
+            rows.append(arr)
+    z = np.vstack(rows)
+    fig = go.Figure(go.Heatmap(z=z, x=list(range(1, max_k + 1)), y=labels,
+                               colorscale="Blues", colorbar=dict(title="次数"),
+                               connectgaps=False))
+    fig.update_layout(title=spec.get("title", "位置 × 号码热力图"), height=FIG_HEIGHT,
+                      width=FIG_WIDTH, template="plotly_white",
+                      xaxis_title="号码", yaxis_title="区域·位置",
+                      margin=dict(l=100, r=30, t=50, b=50))
+    return fig
+
+
+def _fig_lottery_zone(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """区间分布与奇偶占比：每个区域一行，柱=各号码区间实际占比，虚线=均匀期望占比。"""
+    analysis = _lottery_analysis(ctx)
+    regions = list(analysis["regions"].items())
+    if not regions:
+        raise ValueError("lottery_zone 没有可绘制的区域")
+    fig = make_subplots(rows=len(regions), cols=1,
+                        subplot_titles=[f"{r}（奇数占比 {st['odd_ratio']:.1%}；" +
+                                        (f"理论 {st['odd_expected_ratio']:.1%}）" if st['range_known'] else "合法范围未知）")
+                                        for r, st in regions],
+                        vertical_spacing=0.14 if len(regions) > 1 else 0.0)
+    for i, (region, st) in enumerate(regions, start=1):
+        xs = [f"{lo}–{hi}" for lo, hi, _, _ in st["zones"]]
+        obs = [o / st["n_balls"] if st["n_balls"] else 0.0 for _, _, o, _ in st["zones"]]
+        exp = [e / st["n_balls"] if st["n_balls"] and st["range_known"] else None for _, _, _, e in st["zones"]]
+        fig.add_trace(go.Bar(x=xs, y=obs, name=f"{region} 实际占比", marker_color="#176b58",
+                             showlegend=False), row=i, col=1)
+        fig.add_trace(go.Scatter(x=xs, y=exp, mode="lines+markers", name=f"{region} 均匀期望",
+                                 line=dict(color="#c0392b", dash="dash"), showlegend=False),
+                      row=i, col=1)
+    fig.update_yaxes(title_text="占比", tickformat=".0%")
+    fig.update_xaxes(title_text="号码区间")
+    fig.update_layout(title=spec.get("title", "区间分布与奇偶占比"),
+                      height=max(FIG_HEIGHT, 320 * len(regions)), width=FIG_WIDTH,
+                      template="plotly_white", margin=dict(l=60, r=30, t=60, b=50))
+    return fig
+
+
+def _fig_lottery_rolling(ctx: ScenarioContext, spec: dict) -> go.Figure:
+    """滚动窗口稳定性：各位置号码的滚动均值，虚线为均匀分布理论均值 (k+1)/2。"""
+    analysis = _lottery_analysis(ctx)
+    frame = ctx.clean.frame
+    params = ctx.plan.parameters or {}
+    regions = list(analysis["regions"].items())
+    if not regions:
+        raise ValueError("lottery_rolling 没有可绘制的区域")
+    w = int(params.get("rolling_window", 20) or 20)
+    w = max(5, min(w, max(5, len(frame) // 3)))
+    fig = make_subplots(rows=len(regions), cols=1,
+                        subplot_titles=[f"{r}（滚动窗口 {w} 期）" for r, _ in regions],
+                        vertical_spacing=0.12 if len(regions) > 1 else 0.0)
+    for i, (region, st) in enumerate(regions, start=1):
+        for c in st["positions"]:
+            s = pd.to_numeric(frame[c], errors="coerce")
+            roll = s.rolling(w, min_periods=max(3, w // 2)).mean()
+            label = f"{region}·位置{_col_meta_pos(c, params)}"
+            fig.add_trace(go.Scatter(x=frame.index, y=roll, mode="lines", name=label,
+                                     line=dict(width=1.2)), row=i, col=1)
+        fig.add_hline(y=(st["k"] + 1) / 2.0, line_dash="dash", line_color="#6b7280",
+                      annotation_text=f"理论均值 {(st['k'] + 1) / 2.0:.1f}", row=i, col=1)
+    fig.update_yaxes(title_text="滚动均值（号码）")
+    fig.update_layout(title=spec.get("title", "滚动窗口稳定性"), height=max(FIG_HEIGHT, 320 * len(regions)),
+                      width=FIG_WIDTH, template="plotly_white", legend=dict(orientation="h"),
+                      margin=dict(l=60, r=30, t=60, b=50))
+    return fig
+
+
+def _entity_of(column: Any) -> str:
+    text = str(column)
+    return text.split("@", 1)[1] if "@" in text else ""
+
+
+def _col_meta_pos(column: str, params: dict) -> str:
+    from .scenarios.lottery import _col_meta
+    return _col_meta(column, params).get("position") or _entity_of(column)
+
+
 _BUILDERS = {
+    "lottery_freq": _fig_lottery_freq,
+    "lottery_heatmap": _fig_lottery_heatmap,
+    "lottery_zone": _fig_lottery_zone,
+    "lottery_rolling": _fig_lottery_rolling,
+    "csi_waveform": _fig_csi_waveform,
+    "csi_heatmap": _fig_csi_heatmap,
+    "csi_spectrogram": _fig_csi_spectrogram,
+    "csi_pca": _fig_csi_pca,
+    "csi_timeline": _fig_csi_timeline,
     "factors": _fig_factors,
     "stock_task": _fig_stock_task,
     "series": lambda ctx, spec: _fig_series(ctx.clean.frame, spec),

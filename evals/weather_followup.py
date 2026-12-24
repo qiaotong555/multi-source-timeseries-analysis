@@ -55,7 +55,13 @@ class ScriptedWeatherModel:
             sections.append({'title': '原始温湿度关联', 'evidence_refs': ['s2.metrics.总体相关'],
                 'paragraph': '原始同期相关为 {{s2.metrics.总体相关}}。它提供未控制时间背景的对照。',
                 'limitation': '原始相关包含共同周期及其他因素。'})
-        return {'decision': 'finish', 'reason': '已有逐项留出对照和关联系数', 'sections': sections}
+        if followup:
+            summary = [sections[0]['paragraph'], '不同时段与样本口径下的系数和留出差异不能直接外推。']
+        else:
+            summary = ['控制时间背景后，各候选因素与温度的关系需结合逐项移除对照和留出表现判断。',
+                       '未控制时间背景时，温度与湿度的原始同期相关为 {{s2.metrics.总体相关}}。']
+        return {'decision': 'finish', 'reason': '已有逐项留出对照和关联系数',
+                'summary': summary, 'sections': sections}
 
 
 def run_case(request, offline=False):
@@ -89,6 +95,13 @@ def run_case(request, offline=False):
         assert original['data']['research']['reviews'][0]['decision'] == 'continue'
         assert followup['data']['research']['steps'][0]['parameters']['months'] == [6, 7, 8]
         assert '与上一轮的对照' in (Path(second['out_dir'])/'report.html').read_text(encoding='utf8')
+        comparison = request('/api/v1/analyses/compare?baseline='+first['run_id']+'&candidate='+second['run_id'])
+        assert comparison['dataset_relation'] == 'same'
+        assert comparison['rows'] and all(row['metric_id'].startswith('ts.factor.') for row in comparison['rows'])
+        humidity = next(row for row in comparison['rows']
+                        if row['metric_id'] == 'ts.factor.delta_r2:temperature~humidity')
+        assert humidity['baseline_months'] == [] and humidity['candidate_months'] == [6, 7, 8]
+        assert humidity['difference'] == humidity['candidate_value'] - humidity['baseline_value']
     for run, result in ((first, original), (second, followup)):
         report = Path(run['out_dir']) / 'report.html'
         assert report.is_file()

@@ -25,7 +25,7 @@ Status = Literal[
     "queued", "running", "waiting_for_input", "cancel_requested",
     "succeeded", "failed", "cancelled",
 ]
-SceneId = Literal["weather", "stock", "financial"]
+SceneId = Literal["weather", "stock", "financial", "csi", "lottery"]
 
 ERR_DATA_LOAD_FAILED = "DATA_LOAD_FAILED"
 ERR_TIME_AXIS_NOT_FOUND = "TIME_AXIS_NOT_FOUND"
@@ -177,6 +177,10 @@ class DatasetProfile(MtsaModel):
     numeric_columns: list[str] = Field(default_factory=list)
     categorical_columns: list[str] = Field(default_factory=list)
     group_columns: list[str] = Field(default_factory=list)
+    # 真正标识「一个观测对象」的列：多实体长表里常需要多列组合才有唯一性
+    # （CSI 的 antenna×subcarrier、彩票的 region×position）。单列足够时就是该列本身；
+    # 质量检查、缺口检测、重复判定都按 (实体, 时间) 口径，不能用 group_columns[0] 代替。
+    entity_columns: list[str] = Field(default_factory=list)
     sampling: SamplingInfo = Field(default_factory=SamplingInfo)
     row_count: int
     column_count: int

@@ -15,9 +15,30 @@ from .models import AnalysisPlan, CleanDataset, SpectrumResult
 from .metrics import periods_per_year
 
 
+def longest_regular_segment(series: pd.Series) -> pd.Series:
+    """选择最长的连续等间隔有效片段，保留真实时间戳，不跨缺口拼接。"""
+    series = series.sort_index()
+    if not isinstance(series.index, pd.DatetimeIndex) or len(series) < 3:
+        return series.iloc[:0]
+    deltas = np.diff(series.index.values).astype("timedelta64[ns]").astype(float) / 1e9
+    positive = deltas[deltas > 0]
+    if not len(positive):
+        return series.iloc[:0]
+    step = float(np.median(positive))
+    valid = np.isfinite(pd.to_numeric(series, errors="coerce").to_numpy(dtype=float))
+    cuts = np.r_[True, ~np.isclose(deltas, step, rtol=1e-4, atol=1e-9) | ~valid[:-1] | ~valid[1:]]
+    starts = np.flatnonzero(valid & cuts)
+    ends = np.flatnonzero(valid & np.r_[cuts[1:], True]) + 1
+    if not len(starts):
+        return series.iloc[:0]
+    best = int(np.argmax(ends - starts))
+    return series.iloc[starts[best]:ends[best]]
+
+
 def sampling_rate_hz(index: pd.Index) -> float:
     if isinstance(index, pd.DatetimeIndex) and len(index) > 2:
-        deltas = np.diff(index.values).astype("timedelta64[s]").astype(float)
+        # 用纳秒再换算成秒：CSI 这类 10 Hz 数据的间隔是 0.1 s，按整秒截断会得到 0。
+        deltas = np.diff(index.values).astype("timedelta64[ns]").astype(float) / 1e9
         med = float(np.median(deltas[deltas > 0])) if np.any(deltas > 0) else 0.0
         if med > 0:
             return 1.0 / med
@@ -61,11 +82,14 @@ def analyze_spectrum(clean: CleanDataset, plan: AnalysisPlan) -> list[SpectrumRe
         if col not in frame.columns:
             continue
         s = pd.to_numeric(frame[col], errors="coerce")
-        if s.notna().sum() < nperseg * 2:
+        if plan.scene_id == "csi":
+            s = longest_regular_segment(s)
+        segment_size = min(nperseg, len(s) // 2) if plan.scene_id == "csi" else nperseg
+        if segment_size < 8 or s.notna().sum() < segment_size * 2:
             continue
         s = s.interpolate(limit_direction="both").fillna(0.0)
         vals = s.to_numpy(dtype=float)
-        freqs, power = signal.welch(vals, fs=fs, nperseg=nperseg)
+        freqs, power = signal.welch(vals, fs=fs, nperseg=segment_size)
         # 忽略直流与极低频趋势分量以寻找真实周期
         mask = freqs > 0
         if not mask.any():
@@ -93,7 +117,8 @@ def analyze_spectrum(clean: CleanDataset, plan: AnalysisPlan) -> list[SpectrumRe
             dominant_period_value=_period_parts(dom_f)[0],
             dominant_period_unit=_period_parts(dom_f)[1],
             band_power={k: round(v, 6) for k, v in bands.items()},
-            method=f"welch(nperseg={nperseg})",
+            method=(f"welch(nperseg={segment_size}; longest regular segment {s.index[0]}..{s.index[-1]})"
+                    if plan.scene_id == "csi" else f"welch(nperseg={nperseg})"),
         ))
     return out
 

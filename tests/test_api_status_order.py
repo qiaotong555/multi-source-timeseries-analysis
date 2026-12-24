@@ -68,3 +68,24 @@ def test_status_is_published_only_after_artifacts(tmp_path, monkeypatch):
     assert len(rec.artifacts) == 60
     assert seen, "产物路径一次都没被读，测试没有覆盖到窗口"
     assert set(seen) == {"running"}, "status 在 artifacts 之前发布了：%s" % sorted(set(seen))
+
+
+def test_code_agent_has_separate_total_timeout(tmp_path, monkeypatch):
+    monkeypatch.delenv("MTSA_CODE_AGENT_RUN_TIMEOUT", raising=False)
+    app = api.create_app("t", run_timeout=300, db_path="off")
+    seen = []
+
+    def fake_run(req, **kwargs):
+        seen.append(kwargs["timeout_s"])
+        return SimpleNamespace(status="succeeded", run_id="run_fake",
+                               error=None, events=[], artifacts=[])
+
+    monkeypatch.setattr(api, "run_with_timeout", fake_run)
+    for code_agent in (False, True):
+        rec = api._new_run(input_path="fixtures/weather_short_v1.csv",
+                           question="趋势", mode="agent", code_agent=code_agent)
+        app.state.records[rec.run_id] = rec
+        api._execute(app, rec.run_id)
+        assert rec.status == "succeeded"
+    app.state.pool.shutdown(wait=True)
+    assert seen == [300, 0]

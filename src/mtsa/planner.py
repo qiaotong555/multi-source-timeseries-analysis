@@ -314,9 +314,14 @@ class LLMPlanner:
                 'constraints': ('股票因素仅检验收盘价同期收益与基准收益、成交量变化；不能用价格派生特征自我解释。未请求回测时stock_tasks不能含backtest。'
                     if base.scene_id=='stock' else '天气变量需统一单位，同实体同时间口径比较；共同周期可能产生伪相关。'),
                 'not_supported':base.not_supported}
-            if base.scene_id=='weather':
+            if base.scene_id == 'weather':
                 from .scenarios.weather import _canon_map
                 summary['adapter_rules']['field_mapping']=_canon_map(frame.columns)
+            if base.scene_id not in ('weather', 'stock'):
+                summary['adapter_rules']['constraints'] = {
+                    'csi': 'CSI 目标列为幅度（amplitude）实体列；不做季节分解、趋势外推、预测或因素因果。',
+                    'lottery': '彩票只做频率、分布与随机性（randomness）检验；不做趋势、频谱、异常、变化点、预测，绝不预测中奖号码。',
+                }.get(base.scene_id, summary['adapter_rules']['constraints'])
         return json.dumps(summary, ensure_ascii=False)
 
     # ---- 缓存 ----

@@ -63,10 +63,10 @@ def test_explicit_scene_overrides_detection(tmp_path):
 
 def test_registry_contains_two_scenarios():
     from mtsa.scenarios.base import _REGISTRY
-    assert set(_REGISTRY) >= {"weather", "stock"}
+    assert set(_REGISTRY) >= {"weather", "stock", "financial", "csi", "lottery"}
 
 
 def test_get_unregistered_adapter_raises():
     from mtsa.scenarios.base import get_adapter
     with pytest.raises(KeyError):
-        get_adapter("lottery")
+        get_adapter("not_a_scene")

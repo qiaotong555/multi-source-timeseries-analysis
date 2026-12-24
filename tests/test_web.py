@@ -19,6 +19,9 @@ def test_web_contract_and_authentication():
         assert 'api_key' not in info
         assert isinstance(info['model_ready'], bool)
         assert client.get('/web/sample/weather', headers=headers).status_code == 200
+        financial = client.get('/web/sample/financial', headers=headers)
+        assert financial.status_code == 200 and 'net_income' in financial.text
+        assert '历史分析与对比' in page.text
         assert client.get('/web/sample/invalid', headers=headers).status_code == 404
         assert client.get('/web/example/artifacts/../README.md', headers=headers).status_code == 404
 

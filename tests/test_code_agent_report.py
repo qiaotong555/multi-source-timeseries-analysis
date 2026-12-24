@@ -63,6 +63,27 @@ def test_chart_reading_is_prose_and_linked_to_actual_evidence(tmp_path):
     assert '查看计算代码与执行记录' in html
 
 
+def test_report_does_not_duplicate_unit_written_after_placeholder(tmp_path):
+    from mtsa.code_report import render_code_report
+    from mtsa.models import AnalysisResult, Conclusion, Evidence
+    frame = pd.DataFrame({'temperature': [10., 12., 14., 16.]},
+                         index=pd.date_range('2024-01-01', periods=4, freq='h'))
+    answer = finish()
+    answer['sections'][0]['paragraph'] = '平均温度为 {{s1.metrics.均温}}摄氏度。'
+    client = ScriptedClient([plan(), {'purpose': '检查均温', 'code': CODE}, answer])
+    trace = run_research(frame, {'numeric_columns': ['temperature']}, client, tmp_path/'trace')
+    trace['steps'][0]['result']['metrics']['均温']['unit'] = '摄氏度'
+    result = AnalysisResult(request_id='test', run_id='test', status='succeeded', data={'research': trace},
+        conclusions=[Conclusion(conclusion_id='c1', category='温度', text='')],
+        evidence=[Evidence(evidence_id='e1', claim='', code_ref='trace')])
+    context = {'question': '平均温度', 'dataset_note': '测试数据', 'rows_original': 4,
+               'rows_prepared': 4, 'time_start': '2024-01-01', 'time_end': '2024-01-01',
+               'scene': 'weather', 'missing': {}, 'quality': {'issues': []}}
+    render_code_report(result, context, tmp_path)
+    assert '平均温度为 13摄氏度。' in (tmp_path/'report.html').read_text(encoding='utf8')
+    assert '摄氏度摄氏度' not in result.conclusions[0].text
+
+
 def test_helper_does_not_bypass_file_permission():
     code = 'def analyze(df):\n    def helper():\n        return open("secret")\n    return helper()'
     with pytest.raises(ValueError):

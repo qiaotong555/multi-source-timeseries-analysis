@@ -113,19 +113,73 @@ def _gaps_for(ts: pd.Series, group: Optional[str] = None) -> list[dict]:
     return out
 
 
+def _entity_keys(frame: pd.DataFrame, entity_columns: list[str]) -> pd.Series:
+    """把实体列拼成一个可分组、可读的键（多列用 `/` 连接）。"""
+    cols = [c for c in entity_columns if c in frame.columns]
+    if not cols:
+        return pd.Series([""] * len(frame), index=frame.index)
+    if len(cols) == 1:
+        return frame[cols[0]].astype(str)
+    return frame[cols].astype(str).agg("/".join, axis=1)
+
+
+def _entity_dup_count(parsed: pd.Series, frame: pd.DataFrame, cols: list[str]) -> int:
+    """(实体, 时间) 口径下的重复行数。"""
+    valid = parsed.notna()
+    if not valid.any():
+        return 0
+    arrays = [frame.loc[valid, c].astype(str).to_numpy() for c in cols]
+    arrays.append(parsed[valid].astype(str).to_numpy())
+    return int(pd.MultiIndex.from_arrays(arrays).duplicated().sum())
+
+
+def _detect_entity_columns(parsed: Optional[pd.Series], frame: pd.DataFrame,
+                           group_cols: list[str]) -> list[str]:
+    """选出让 (实体, 时间) 唯一的最小分组列集合。
+
+    长表里一个观测对象常由多列共同标识：CSI 的 (antenna, subcarrier)、彩票的
+    (region, position)。只看 `group_columns[0]` 会把「同一时刻的不同子载波/位置」
+    误判成重复时间戳，所以这里优先找单列即可唯一的选择；单列都不行时再试两列组合。
+    只在组合能把重复数严格降下来时才升级为组合，避免给普通多站数据硬凑实体键。
+    """
+    if parsed is None or not group_cols:
+        return []
+    cands = [c for c in group_cols if c in frame.columns][:6]
+    if not cands:
+        return []
+    singles = sorted(((_entity_dup_count(parsed, frame, [c]), [c]) for c in cands),
+                     key=lambda x: x[0])
+    best_dup, best_cols = singles[0]
+    if best_dup == 0 or len(cands) < 2:
+        return best_cols
+    best_pair: Optional[tuple[int, list[str]]] = None
+    for i in range(len(cands)):
+        for j in range(i + 1, len(cands)):
+            d = _entity_dup_count(parsed, frame, [cands[i], cands[j]])
+            if best_pair is None or d < best_pair[0]:
+                best_pair = (d, [cands[i], cands[j]])
+            if d == 0:
+                break
+        if best_pair is not None and best_pair[0] == 0:
+            break
+    if best_pair is not None and best_pair[0] < best_dup:
+        return best_pair[1]
+    return best_cols
+
+
 def _gap_report(parsed: pd.Series, frame: Optional[pd.DataFrame] = None,
-                group_columns: Optional[list] = None) -> tuple[int, list[dict]]:
+                entity_columns: Optional[list[str]] = None) -> tuple[int, list[dict]]:
     """采样缺口检测。
 
     多实体数据必须按实体分别判断：不同实体共享时间轴时，某一实体缺失的时间点
     仍会由其他实体出现在时间戳并集里，按并集检测会漏掉真实缺口。
+    实体列可以是多列组合（见 `_detect_entity_columns`）。
     """
     gaps: list[dict] = []
-    group_col = None
-    if frame is not None and group_columns:
-        group_col = next((c for c in group_columns if c in frame.columns), None)
-    if group_col:
-        for gval, sub in frame.groupby(group_col):
+    cols = [c for c in (entity_columns or []) if frame is not None and c in frame.columns]
+    if cols:
+        keys = _entity_keys(frame, cols)
+        for gval, sub in frame.groupby(keys, sort=False):
             gaps.extend(_gaps_for(parsed.loc[sub.index], str(gval)))
     else:
         gaps.extend(_gaps_for(parsed))
@@ -198,18 +252,21 @@ def profile_dataset(raw: RawDataset) -> tuple[DatasetProfile, Optional[pd.Series
         if 2 <= k <= min(20, upper) and k < n * 0.02:
             group_cols.append(c)
 
+    # 实体列（(实体, 时间) 唯一的最小分组组合）先于缺口与判重使用。
+    entity_cols = _detect_entity_columns(parsed, frame, group_cols)
+
     # 缺口检测需要分组信息，因此放在分组列识别之后
     if parsed is not None:
-        gap_count, gaps = _gap_report(parsed, frame, group_cols)
+        gap_count, gaps = _gap_report(parsed, frame, entity_cols)
         sampling.gap_count = gap_count
         sampling.gaps = gaps
 
     # 多实体共享同一时间轴时，整表判重会把「不同实体的同一时刻」算成重复。
     # 有分组列时改用 (实体, 时间) 口径，与清洗阶段的去重键保持一致。
-    if time_info is not None and parsed is not None and group_cols:
-        group_col = group_cols[0]
+    if time_info is not None and parsed is not None and entity_cols:
+        keys = _entity_keys(frame, entity_cols)
         dup, out_of_order = 0, 0
-        for _, sub in frame.groupby(group_col, dropna=False):
+        for _, sub in frame.groupby(keys, sort=False):
             v = parsed.loc[sub.index].dropna()
             dup += int(v.duplicated().sum())
             if len(v) > 1:
@@ -222,6 +279,7 @@ def profile_dataset(raw: RawDataset) -> tuple[DatasetProfile, Optional[pd.Series
         numeric_columns=numeric,
         categorical_columns=categorical,
         group_columns=group_cols,
+        entity_columns=entity_cols,
         sampling=sampling,
         row_count=n,
         column_count=len(frame.columns),

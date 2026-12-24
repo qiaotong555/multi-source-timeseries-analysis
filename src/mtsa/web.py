@@ -42,8 +42,10 @@ def create_web_app(token=None, **kwargs):
         if scene == 'weather':
             from .demo import build_demo_frame
             return Response(build_demo_frame().to_csv(index=False), media_type='text/csv; charset=utf-8')
-        if scene == 'stock' and (root / 'fixtures/stock_v1.csv').is_file():
-            return FileResponse(root / 'fixtures/stock_v1.csv', media_type='text/csv')
+        name = {'stock': 'stock_v1.csv', 'financial': 'financial_us_v1.csv',
+                'csi': 'csi_v1.csv', 'lottery': 'lottery_v1.csv'}.get(scene)
+        if name and (root / 'fixtures' / name).is_file():
+            return FileResponse(root / 'fixtures' / name, media_type='text/csv')
         raise HTTPException(404, '没有该场景的内置样例')
 
     @app.get('/web/example/result')

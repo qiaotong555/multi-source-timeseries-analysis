@@ -95,6 +95,23 @@ def clean_dataset(
 
     # 3) 时间索引 + 排序 + 去重
     group = plan.group_column if plan.group_column in frame.columns else None
+    # 复合实体键：长表里一个观测对象可能由多列标识（如 CSI 的 antenna×subcarrier、
+    # 彩票的 region×position）。plan.parameters["group_key_columns"] 给出这些列，
+    # 这里拼一个临时键列再按 (时间, 实体) 透视，不改原始输入。
+    key_cols = [c for c in (plan.parameters.get("group_key_columns") or [])
+                if c in frame.columns]
+    # 需要随宽表保留的非数值列（如 CSI 的 activity_label）：同一时刻各实体共用，
+    # 按时间取首个值即可；它们不进入数值列，不参与插值/标准化/检验。
+    carry_cols = [c for c in (plan.parameters.get("carry_columns") or [])
+                  if c in frame.columns and c != TIMESTAMP and c not in numeric_cols]
+    carry_map = {c: frame.groupby(TIMESTAMP, sort=False)[c].first() for c in carry_cols}
+    if len(key_cols) >= 2:
+        frame["__entity__"] = frame[key_cols].astype(str).agg("/".join, axis=1)
+        group = "__entity__"
+        operations.append({"op": "composite_group", "columns": key_cols,
+                           "groups": int(frame[group].nunique(dropna=True))})
+    elif len(key_cols) == 1 and group is None:
+        group = key_cols[0]
     if group and frame[group].nunique(dropna=True) < 2:
         # 只有一个分组时无需透视，直接丢弃该列，避免列名被改写
         operations.append({"op": "drop_single_value_group", "column": group})
@@ -118,10 +135,21 @@ def clean_dataset(
         wide.columns = new_cols
         groups = sorted({c.split("@")[-1] for c in new_cols})
         frame = wide.sort_index()
+        for c in carry_cols:
+            frame[c] = carry_map[c].reindex(frame.index)
         remapped = [f"{c}@{g}" for c in plan.target_columns for g in groups
                     if f"{c}@{g}" in frame.columns]
         if remapped:
             plan.target_columns = remapped
+        # 中间标识列（如 packet_id / antenna / subcarrier）：透视后是每列一份的常量，
+        # 保留只会撑大 clean_data.csv 与指标表，按适配器声明丢弃。
+        excluded_bases = {str(x) for x in (plan.parameters.get("exclude_columns") or [])}
+        if excluded_bases:
+            dropped = [c for c in frame.columns
+                       if "@" in str(c) and str(c).split("@", 1)[0] in excluded_bases]
+            if dropped:
+                frame = frame.drop(columns=dropped)
+                operations.append({"op": "drop_helper_columns", "columns": dropped})
         # 因素分析只接受单个目标列；多实体透视后裸列名不存在，统一映射到首个站点/实体，
         # 并在 not_supported 中写明，避免 LLM 计划对多站点数据选 factors 时直接报「缺少字段」。
         factor_target = plan.parameters.get("factor_target")
@@ -145,7 +173,7 @@ def clean_dataset(
                     plan.not_supported.append(note)
                 operations.append({"op": "factor_columns_remapped", "entity": groups[0],
                                    "factor_target": new_target, "factor_candidates": new_candidates})
-        numeric_cols = list(frame.columns)
+        numeric_cols = [c for c in frame.columns if c not in carry_cols]
         operations.append({"op": "pivot_wide", "groups": groups,
                            "columns": len(frame.columns),
                            "target_columns": plan.target_columns})

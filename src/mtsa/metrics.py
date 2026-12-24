@@ -21,7 +21,8 @@ YEAR_SECONDS = 365.25 * 86400.0
 def periods_per_year(index: pd.Index) -> float:
     """按中位采样间隔估算每年的采样点数，用于年化。"""
     if isinstance(index, pd.DatetimeIndex) and len(index) > 2:
-        deltas = np.diff(index.values).astype("timedelta64[s]").astype(float)
+        # 纳秒精度换算：10 Hz 这类亚秒间隔按整秒截断会得到 0。
+        deltas = np.diff(index.values).astype("timedelta64[ns]").astype(float) / 1e9
         med = float(np.median(deltas[deltas > 0])) if np.any(deltas > 0) else 0.0
         if med > 0:
             return YEAR_SECONDS / med
@@ -77,7 +78,9 @@ def compute_metrics(clean: CleanDataset, plan: AnalysisPlan) -> MetricTable:
             table.rows.extend(compute_metrics(clean, other).rows)
         return table
     frame = clean.frame
-    focused = bool(plan.parameters.get("question_focus"))
+    # 彩票场景只检验频率/分布/随机性：按 focused 口径产出通用描述统计，
+    # 不计算趋势斜率、年化波动、极值分位与相关矩阵（它们会被误读成「号码有走势」）。
+    focused = bool(plan.parameters.get("question_focus")) or plan.scene_id == "lottery"
     analyses = set(plan.analyses)
     rows: list[MetricRow] = []
     if focused and plan.scene_id == "stock" and not analyses - {"scenario_metrics"}:

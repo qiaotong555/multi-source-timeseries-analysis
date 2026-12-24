@@ -2,10 +2,21 @@
 
 ## 网页工作台与代码分析 Agent（2026-12-20 并入）
 
+- 网页顶部的「历史分析与对比」可打开已保存的报告、对照同场景的计算指标和导出 JSON。场景列表可直接运行内置财务报表样例。见 [网页工作台说明](doc/本地网页使用.md)。
+
 - 本地网页：`python -m pip install -e ".[api]"` 后运行 `python run_web.py`（或 `start_web.bat`），打开 `http://127.0.0.1:8765`；可上传 CSV、输入问题，执行模式有「固定流水线」「工具调度 Agent」「代码分析 Agent（新）」三选一。
+- 报告增强（2026-12-24）：`report.html` 顶部有 3–5 条**结论摘要**（模型撰写、数值占位符绑定证据）；正文数值带行内来源编号，图按「图 N · 标题」编号，正文引用的表格渲染为 HTML 数据表；p 值按可读精度显示（如 `<0.001`），单位未知的纵轴标注「原始单位」；「统计口径自检」章节自动列出 p 值指标是否被引用，并检查正文是否说明多重比较校正、方法前提与阈值敏感性；正文出现「显著」必须引用 p 值指标（校验强制）。
 - **代码分析 Agent**（`--code-agent` / 请求字段 `code_agent=true`）：模型拆解问题 → 调用现有工具（目前天气侧为 `weather_factors`）或生成受限 `analyze(df)` Python 代码 → 读取结果或错误 → 修正/补算 → 复核并生成图文 HTML 报告（`report.html`）。详见 [`doc/代码分析Agent与TaskWeaver参考.md`](doc/代码分析Agent与TaskWeaver参考.md) 与 [`doc/本地网页使用.md`](doc/本地网页使用.md)。
 - 安全边界：生成代码经 AST 白名单校验、在无密钥子进程执行并二次复算；**这是本地原型约束，不是操作系统安全沙箱**，不要开放给不可信公网。输出不自动继承固定流水线全部检验/判据，引用时须看报告内局限。
 - 天气/股票专项问题（如「分析温度的趋势、周期和异常点」「分析收益和最大回撤，不进行回测」）：**默认关闭**专项裁剪（保持主线完整规则计划与 22 项规则评估口径），加 `--focus` 或请求字段 `question_focus=true` 后按问题裁剪分析与图表，见 [`doc/专项问题分析.md`](doc/专项问题分析.md)；图文报告说明见 [`doc/图文报告.md`](doc/图文报告.md)。
+
+## WiFi CSI 与彩票场景（2026-12-23 新增）
+
+- 共 5 个场景：`weather`（主）、`stock`、`financial`、`csi`（WiFi CSI）、`lottery`（彩票号码）。`csi` / `lottery` 支持固定流水线，也支持**代码分析 Agent**（`--code-agent` / 网页「代码分析 Agent（新）」 / 请求 `code_agent=true`：模型规划步骤、生成并本地执行 `analyze(df)`、读错误修正、按计算结果复核并写图文 HTML 报告）。旧「工具调度 Agent」（`--mode agent` 且不带 `code_agent`）未登记这两场景，返回 `AGENT_SCENE_UNSUPPORTED`；`--mode auto` 回退 pipeline 并写 warning。
+- **WiFi CSI**：`python -m mtsa.cli run --scene csi --input fixtures/csi_v1.csv --question "分析CSI的丢包、去噪、子载波相关性、相位校准、活动片段与异常" --planner rule`；代码分析 Agent 加 `--code-agent`（网页默认选「代码分析 Agent（新）」）。长表按 `(antenna, subcarrier)` 复合实体透视；产出丢包率/采样间隔、中心滑动平均 SNR 与高频差分下降、子载波幅度相关、相位解卷绕+线性去趋势校准残差、PCA 主成分方差解释率、按 `activity_label` 切分的活动片段；图表 7 张：原始/去噪波形、子载波热力图、Welch 功率谱、STFT 时频图、PCA 投影、活动片段时间线、异常点与变化点。相位列不做「水平跳变/疑似单位变化」判定（2π 卷绕不是量纲变化）。
+- **彩票**：`python -m mtsa.cli run --scene lottery --input fixtures/lottery_v1.csv --question "分析号码频率、位置分布、奇偶区间、随机性，能不能预测下一期中奖号码" --planner rule`；代码分析 Agent 同样加 `--code-agent`。只做频率/分布/随机性检验：号码频率卡方（按区域）、位置均值与归一化熵、奇偶与区间卡方、窗口同质性卡方、前后半段占比差、每期奇数个数游程、各位置 Ljung-Box；全部走 Holm 校正。**不预测中奖号码**，结论与报告显式声明历史频率不能提高下一期中奖概率；`trend`/`spectrum`/`anomaly` 等分析项在 `not_supported` 中，显式 `--analyses trend` 会中止并列出允许项。长表应带 `number_max` 列声明每区域合法号码池 `1..number_max`；缺失时仍可做历史频率描述，但均匀性/奇偶/区间理论检验弃判，不能从观测最大值或区域名猜规则。
+- **复合实体**：`profiler` 新增 `entity_columns`（让 `(实体, 时间)` 唯一的最小分组列组合），质量检查、缺口检测与判重都按这个口径；`preprocess` 支持 `plan.parameters` 的 `group_key_columns`（多列透视）、`carry_columns`（随宽表保留的非数值列，如 `activity_label`）与 `exclude_columns`（丢弃透视后的中间标识列）。采样率/年化周期改用纳秒间隔计算，亚秒采样（如 10 Hz）不再得到 0。
+- 夹具生成：`python fixtures/gen_csi_lottery.py` → `fixtures/csi_v1.csv`（2 天线 × 4 子载波 × 591 个保留包，含 9 个丢包与 3 个注入跳点）、`fixtures/lottery_v1.csv`（500 期 6 红 1 蓝，未注入偏置）。测试：`tests/test_csi_scene.py`、`tests/test_lottery_scene.py`。
 
 > 本页是项目概览（一页看完）：它是什么、一条链路怎么走、做到哪一步、哪些没达标、从哪开始看。
 > 完整手册（安装、全部命令、运行保护、能力边界）：[`doc/使用手册.md`](doc/使用手册.md)　|　首次运行：[`doc/安装与首次运行.md`](doc/安装与首次运行.md)
@@ -79,6 +90,8 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 - 这些比率比去年好还是差？（每个有方向的比率给出上年同期基准与「改善/恶化」，只看方向、不看幅度显著性；基准是公司自身上年同期，不是行业中位数）
 - 同行之间比一比？（`--industry-map`，仅财务：按 EDGAR 的 SIC 分组，组内公司数 ≥20 且该比率有效值 ≥20 才给「样本内同行中位数」；不足 20 家明确拒绝，不拿小样本冒充行业）
 - 变好/变差是谁造成的？（杜邦三因子：净利率 / 周转 / 杠杆；净利润两因子：收入 / 净利率。恒等分解、残差落盘，**不是因果**）
+- 这段 WiFi CSI 有没有丢包、采样是否均匀？去噪后 SNR 与高频起伏改善多少？子载波相关、相位校准残差、PCA 主成分与活动片段是什么？（`--scene csi`，7 张专属图）
+- 这批彩票号码的频率/位置/奇偶/区间分布在样本内是否偏离均匀？游程与自相关是否显著？各时间窗口是否稳定？（`--scene lottery`，只检验不预测）
 - 固定 12 项覆盖不到的问题怎么办？（`--explore`：模型写一段分析代码，落盘、校验、二次复算）
 - 我这句话里的每一项，报告都答了吗？（报告首屏「直接回答」逐条给状态，见 `doc/改进记录.md` #52）
 - 结果能否复现？每条结论对应哪个数字、哪个文件、哪一行代码？
@@ -89,7 +102,7 @@ mtsa-api --port 8000               # 提交 202 → 轮询状态 → 取 result.
 - 默认路径不让模型参与数值计算（模型只决定「先跑哪个工具」）；`--explore` 是例外——
   模型写代码，但数值仍由代码算出，脚本落盘并二次复算，且不参与 22 项指标；
 - 不改原始输入文件，所有产物写入独立 `artifacts/<run_id>/`；
-- 彩票 / CSI 场景、多模型对比、对外 REST 服务，均未实现。
+- 不预测彩票中奖号码（彩票场景只检验频率/分布/随机性）；`csi` / `lottery` 支持网页代码分析 Agent（`--code-agent`）；旧工具调度模式仍明确报错；多模型对比、对外 REST 服务未实现（本地 HTTP 薄壳已提供）。
 
 ### 两种运行模式
 
@@ -284,7 +297,7 @@ python -m mtsa.cli run --scene weather --input fixtures/weather_v1.csv \
 
 ```text
 src/mtsa/            引擎：导入 / 摘要 / 质量 / 预处理 / 指标 / 频域 / 检验 / 异常 / 图表 / 报告 / 编排
-  scenarios/         场景适配器（weather 主场景；stock、financial 均已接入 Agent）
+  scenarios/         场景适配器（weather 主场景；stock、financial 已接入 Agent；csi、lottery 支持 pipeline 与代码分析 Agent）
 scripts/             一键 demo、真实数据抓取与标注、Word/PDF 文档生成
 tests/               90 个测试文件
 evals/               28 个 py（评估脚本与工具）+ 结果 JSON + 评估记录

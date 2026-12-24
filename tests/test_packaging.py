@@ -74,7 +74,7 @@ def test_installed_command_works_or_is_skipped():
     exe = _console_script()
     if not exe:
         pytest.skip("当前环境未安装 mtsa 命令（pip install -e . 后才会出现）")
-    out = subprocess.run([exe, "list-scenes"], capture_output=True, text=True, timeout=60)
+    out = subprocess.run([exe, "list-scenes"], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert out.returncode == 0, out.stderr
     assert "weather" in out.stdout and "stock" in out.stdout
 

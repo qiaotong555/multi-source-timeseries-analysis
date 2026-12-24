@@ -1,4 +1,5 @@
 """代码分析闭环的图文报告：文字来自模型，数值占位符来自执行证据。"""
+from datetime import datetime
 from html import escape
 import json
 from pathlib import Path
@@ -18,10 +19,57 @@ WEATHER_BACKGROUND = {
 }
 WEATHER_LABELS = {'humidity': '湿度', 'pressure': '气压', 'wind': '风速', 'rainfall': '降雨'}
 
+_PVALUE_HINT = re.compile(r'(?:^|[^a-z])p(?:$|[^a-z])|p值|p_value|pvalue|显著性|sig(?:\b|_)', re.I)
+_SIGNIFICANT_HINT = re.compile(r'显著|\bsignificant(?:ly)?\b', re.I)
+_UNIT_HINT = re.compile(r'[（(]|单位|摄氏|℃|°|%|dB|Hz|元|美元|万|个|次|kg|m/|秒|小时|天|'
+                        r'率|占比|比例|熵|相关|系数|得分', re.I)
+_EXTRA_CSS = """
+.summary{padding-left:24px}.summary li{margin:8px 0;line-height:1.9}
+.chart .caption{margin:10px 16px 0;font-size:13px;font-weight:600;color:var(--muted)}
+.subtable-caption{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 0}
+.selfcheck{padding-left:22px}.selfcheck li{margin:6px 0;font-size:14px}
+"""
+
+
+def _is_pvalue(name, metric=None):
+    method = (metric or {}).get('method', '')
+    return bool(_PVALUE_HINT.search(f'{name} {method}'.lower()))
+
+
+def _format_number(value, pvalue=False):
+    """p 值按可读精度输出，其余保留 6 位有效数字，避免正文出现过长小数。"""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return str(value)
+    if pvalue:
+        if value < 0.001:
+            return '<0.001'
+        return f'{value:.3g}'
+    return f'{value:.6g}'
+
+
+def _table_text(cell):
+    if cell is None:
+        return '—'
+    if isinstance(cell, bool):
+        return str(cell)
+    if isinstance(cell, (int, float)):
+        return _format_number(cell)
+    return str(cell)
+
+
+def _axis_label(label, fallback, is_y=False):
+    text = (label or '').strip()
+    if not text:
+        return fallback
+    if is_y and not _UNIT_HINT.search(text):
+        return text + '（原始单位）'
+    return text
+
 
 def render_code_report(result, context, outdir):
     outdir = Path(outdir)
     trace = result.data['research']
+    summary = [item for item in (trace.get('summary') or []) if str(item).strip()]
     metrics = {f"{s['id']}.metrics.{k}": v for s in trace['steps'] if s['outcome'] == 'ok'
                for k, v in s['result']['metrics'].items()}
     table_values = {}
@@ -36,14 +84,33 @@ def render_code_report(result, context, outdir):
                     if cell is None or cell == '':
                         continue
                     table_values[f"{step['id']}.tables.{table_name}[{row_index}].{column}"] = cell
-    used_refs = list(dict.fromkeys(ref for section in trace['sections'] for ref in section['evidence_refs']))
+    used_refs = []
+
+    def add_ref(ref):
+        if ref in used_refs:
+            return
+        if ref in table_values or (ref in metrics and metrics[ref]['value'] is not None):
+            used_refs.append(ref)
+
+    for item in summary:
+        for ref in re.findall(r'\{\{([^{}]+)\}\}', item):
+            add_ref(ref)
+    for section in trace['sections']:
+        for ref in section['evidence_refs']:
+            add_ref(ref)
     factor_steps = [step for step in trace['steps']
                     if step['action'] == 'weather_factors' and step['outcome'] == 'ok']
     prefixes = tuple(f"{step['id']}.metrics." for step in factor_steps)
-    used_refs.extend(ref for ref, metric in metrics.items()
-                     if ref.startswith(prefixes) and ref not in used_refs and metric['value'] is not None)
+    for ref, metric in metrics.items():
+        if ref.startswith(prefixes) and ref not in used_refs and metric['value'] is not None:
+            used_refs.append(ref)
     sources = {ref: f'S{index+1}' for index, ref in enumerate(used_refs)}
     figures, artifacts = {}, []
+
+    def anchor(ref):
+        import hashlib
+        return 'evidence-'+hashlib.sha1(ref.encode()).hexdigest()[:12]
+
     for step in trace['steps']:
         if step['outcome'] != 'ok':
             continue
@@ -61,9 +128,11 @@ def render_code_report(result, context, outdir):
             else:
                 figure.add_scatter(x=spec['x'], y=spec['y'],
                     mode='markers' if spec['kind'] == 'scatter' else 'lines')
-            figure.update_layout(title=spec['title'], xaxis_title=spec['x_label'],
-                yaxis_title=spec['y_label'], template='plotly_white', height=420,
-                margin=dict(l=55, r=25, t=60, b=55))
+            figure.update_layout(title=None,
+                xaxis_title=_axis_label(spec.get('x_label'), '时间 / 序号'),
+                yaxis_title=_axis_label(spec.get('y_label'), '数值（原始单位）', is_y=True),
+                template='plotly_white', height=420,
+                margin=dict(l=65, r=25, t=25, b=55))
             filename = f"code_{step['id']}_chart{index+1}.html"
             figure.write_html(outdir/filename, include_plotlyjs=True, config={'responsive': True})
             figures[chart_id] = (spec['title'], figure.to_html(full_html=False,
@@ -71,30 +140,68 @@ def render_code_report(result, context, outdir):
             artifacts.append(Artifact(artifact_id=chart_id, kind='figure_interactive',
                 path=str(outdir/filename), title=spec['title']))
 
-    def value(ref):
-        if ref in metrics:
-            metric = metrics[ref]
-            unit = '' if metric['unit'] in ('无量纲', '—', '1') else metric['unit']
-            return ('无法计算' if metric['value'] is None else f"{metric['value']:.6g}") + unit
-        if ref in table_values:
-            cell = table_values[ref]
-            return f'{cell:.6g}' if isinstance(cell, (int, float)) and not isinstance(cell, bool) else str(cell)
-        return '无法估计'
-
-
-    def paragraph(text):
-        return re.sub(r'\{\{([^{}]+)\}\}', lambda m: value(m.group(1)), text)
-
-    def anchor(ref):
-        import hashlib
-        return 'evidence-'+hashlib.sha1(ref.encode()).hexdigest()[:12]
+    # 编号按正文出现顺序：先天气因素图，再各段引用图，最后是未引用图。
+    ordered = []
+    for step in factor_steps:
+        for index in range(len(step['result']['charts'])):
+            ordered.append(f"{step['id']}.chart{index+1}")
+    for section in trace['sections']:
+        for cid in section['chart_ids']:
+            if cid in figures and cid not in ordered:
+                ordered.append(cid)
+    for cid in figures:
+        if cid not in ordered:
+            ordered.append(cid)
+    figure_no = {cid: index for index, cid in enumerate(ordered, 1)}
 
     h = lambda value: escape(str(value))
 
-    def cited(ref):
+    def link(ref):
         if ref not in sources:
-            return h(value(ref)) if (ref in metrics or ref in table_values) else '无法估计'
-        return h(value(ref)) + f'<a class="citation" href="#{anchor(ref)}">[{sources[ref]}]</a>'
+            return ''
+        return f'<a class="citation" href="#{anchor(ref)}">[{sources[ref]}]</a>'
+
+    def metric_text(ref, metric):
+        if metric['value'] is None:
+            return '无法计算'
+        number = _format_number(metric['value'], _is_pvalue(ref.rsplit('.metrics.', 1)[-1], metric))
+        unit = '' if metric.get('unit') in ('无量纲', '—', '1', '') else metric['unit']
+        return number + unit
+
+    def value(ref):
+        if ref in metrics:
+            return metric_text(ref, metrics[ref])
+        if ref in table_values:
+            return _table_text(table_values[ref])
+        return '无法估计'
+
+    def paragraph(text, cite=False, used=None):
+        def replace(match):
+            ref = match.group(1)
+            metric = metrics.get(ref)
+            deferred = False
+            if metric is not None:
+                if metric['value'] is None:
+                    out = '无法计算'
+                else:
+                    number = _format_number(metric['value'],
+                                            _is_pvalue(ref.rsplit('.metrics.', 1)[-1], metric))
+                    unit = '' if metric.get('unit') in ('无量纲', '—', '1', '') else metric['unit']
+                    if unit and text[match.end():].startswith(unit):
+                        out, deferred = number, True
+                    else:
+                        out = number + unit
+                out = h(out)
+            elif ref in table_values:
+                out = h(_table_text(table_values[ref]))
+            else:
+                out = '无法估计'
+            if cite and not deferred and link(ref):
+                if used is not None:
+                    used.append(ref)
+                out += link(ref)
+            return out
+        return re.sub(r'\{\{([^{}]+)\}\}', replace, text)
 
     state_label = '已完成' if result.status == 'succeeded' else '未完成'
     stop_label = {'model_finished': '模型检查后结束', 'budget_exhausted': '达到分析轮次上限',
@@ -102,7 +209,7 @@ def render_code_report(result, context, outdir):
     parts = ['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
              f'<meta name="mtsa-report-version" content="{REPORT_VERSION}">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
-             '<title>时序数据研究分析报告</title><style>'+CSS+'</style>']
+             '<title>时序数据研究分析报告</title><style>'+CSS+_EXTRA_CSS+'</style>']
     if figures:
         from plotly.offline import get_plotlyjs
         parts.append('<script>'+get_plotlyjs().replace('</script', '<\\/script')+'</script>')
@@ -113,6 +220,11 @@ def render_code_report(result, context, outdir):
                   '<p class="muted">模型：'+h(trace['model'])+' · '+state_label+' · '+h(stop_label.get(trace['terminate_reason'],trace['terminate_reason']))+'</p>'])
     if result.status != 'succeeded':
         parts.append('<p class="notice">本次未形成通过证据引用检查的最终回答。以下为已完成的中间计算，不代表任务完成。'+h(result.error.message if result.error else '')+'</p>')
+    if summary:
+        parts.append('<section class="section prose"><h2>结论摘要</h2><ol class="summary">')
+        for item in summary:
+            parts.append('<li>'+paragraph(item, cite=True)+'</li>')
+        parts.append('</ol></section>')
     parts.append('<section class="section prose"><h2>问题解读</h2>')
     if context.get('parent_report'):
         parts.append('<p class="muted">基于上一次报告的追问 · 原问题 '+h(context['parent_report']['question'])+'</p>')
@@ -147,10 +259,23 @@ def render_code_report(result, context, outdir):
             parts.append(f'<p><strong>{WEATHER_LABELS[kind]}</strong> {h(WEATHER_BACKGROUND[kind])}</p>')
     parts.append('</section>')
 
+    def figure_block(cid):
+        title, content = figures[cid]
+        return (f'<div class="chart" id="{h(cid)}">'
+                f'<p class="caption">图 {figure_no[cid]} · {h(title)}</p>{content}</div>')
+
+    def paragraph_blocks(text, cite=False, used=None):
+        """按空行拆成多个自然段，保持段落层次；单段文本行为与原渲染一致。"""
+        chunks = [chunk.strip() for chunk in re.split(r'\n\s*\n', text or '') if chunk.strip()]
+        return [paragraph(chunk, cite=cite, used=used) for chunk in (chunks or [''])]
+
     def model_paragraph(section):
-        links = ''.join(f'<a class="citation" href="#{anchor(ref)}">[{sources[ref]}]</a>'
-                        for ref in section['evidence_refs'])
-        return '<p>'+h(paragraph(section['paragraph']))+links+'</p>'
+        used = []
+        chunks = paragraph_blocks(section['paragraph'], cite=True, used=used)
+        extra = ''.join(link(ref) for ref in section['evidence_refs']
+                        if ref not in used and ref in sources)
+        chunks[-1] = chunks[-1] + extra
+        return ''.join('<p>'+chunk+'</p>' for chunk in chunks)
 
     sections = trace['sections']
     if sections:
@@ -160,41 +285,119 @@ def render_code_report(result, context, outdir):
     if sections or factor_steps:
         parts.append('<section class="section prose"><h2>图表与计算分析</h2>')
     for step in factor_steps:
-        parts.append(_weather_factor_analysis(step, metrics, cited, figures, shown, weather_aliases))
+        parts.append(_weather_factor_analysis(step, metrics, cited=lambda ref: h(value(ref))+link(ref),
+                                              figures=figures, shown=shown, aliases=weather_aliases,
+                                              figure_no=figure_no))
     for index, section in enumerate(sections):
         if index:
             parts.append('<h3>'+h(section['title'])+'</h3>'+model_paragraph(section))
         for cid in section['chart_ids']:
             if cid not in shown:
-                parts.append('<div class="chart" id="'+h(cid)+'">'+figures[cid][1]+'</div>')
+                parts.append(figure_block(cid))
                 shown.add(cid)
             elif section.get('chart_reading'):
-                parts.append('<p><a href="#'+h(cid)+'">查看'+h(figures[cid][0])+'</a></p>')
+                parts.append(f'<p><a href="#{h(cid)}">查看图 {figure_no[cid]} · {h(figures[cid][0])}</a></p>')
         reading = section.get('chart_reading')
         if reading:
-            parts.append('<div class="reading"><h3>结合图表的分析</h3><p>'+h(paragraph(reading))+'</p></div>')
+            reading_html = ''.join('<p>'+chunk+'</p>'
+                                   for chunk in paragraph_blocks(reading, cite=True))
+            parts.append('<div class="reading"><h3>结合图表的分析</h3>'+reading_html+'</div>')
         parts.append('<p class="limit">解释边界：'+h(paragraph(section.get('limitation') or ''))+'</p>')
         result.conclusions[index].text = paragraph(section['paragraph'])
         result.evidence[index].claim = paragraph(section['paragraph'])
+    for step in trace['steps']:
+        if step['action'] in ('financial_overview', 'financial_cash_check') and step['outcome'] == 'ok':
+            for note in step['result']['notes']:
+                parts.append('<p class="limit">'+h(note)+'</p>')
     if sections or factor_steps:
         parts.append('</section>')
-    unreferenced = [(title, content) for cid, (title, content) in figures.items() if cid not in shown]
+    unreferenced = [(cid, figures[cid]) for cid in figures if cid not in shown]
     if unreferenced:
         parts.append('<details class="section"><summary>其他计算图（未纳入主结论）</summary><p class="limit">这些图是执行产物，尚未形成对应的文字分析，不作为本报告的主要回答。</p>')
-        for title, content in unreferenced:
-            parts.append('<h3>'+h(title)+'</h3><div class="chart">'+content+'</div>')
+        for cid, (title, content) in unreferenced:
+            parts.append(f'<h3>图 {figure_no[cid]} · {h(title)}</h3><div class="chart" id="{h(cid)}">{content}</div>')
         parts.append('</details>')
+
+    # 正文引用的数据表直接渲染为 HTML 表格，不必再去翻 CSV。
+    source_texts = list(summary) + [section.get('paragraph', '') + '\n'
+                                    + section.get('chart_reading', '') + '\n'
+                                    + section.get('limitation', '') for section in sections]
+    table_refs = []
+    for text in source_texts:
+        for step_id, table_name in re.findall(r'(s\d+)\.tables\.([^\[\]]+)\[', text):
+            pair = (step_id, table_name)
+            if pair not in table_refs:
+                table_refs.append(pair)
+    steps_by_id = {step['id']: step for step in trace['steps'] if step['outcome'] == 'ok'}
+    rendered_tables = [(step_id, name, steps_by_id[step_id]['result'].get('tables', {}).get(name))
+                       for step_id, name in table_refs if step_id in steps_by_id]
+    rendered_tables = [item for item in rendered_tables if item[2]]
+    if rendered_tables:
+        parts.append('<section class="section"><h2>数据表</h2>')
+        for index, (step_id, name, rows) in enumerate(rendered_tables, 1):
+            columns = list(dict.fromkeys(key for row in rows if isinstance(row, dict) for key in row))
+            parts.append(f'<p class="subtable-caption">表 {index} · {h(step_id)} {h(name)}（{len(rows)} 行）</p>')
+            parts.append('<div class="table-wrap"><table><thead><tr>'
+                         + ''.join('<th>'+h(column)+'</th>' for column in columns) + '</tr></thead><tbody>')
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                parts.append('<tr>' + ''.join('<td>'+h(_table_text(row.get(column)))
+                                              for column in columns) + '</tr>')
+            parts.append('</tbody></table></div>')
+        parts.append('</section>')
+
     parts.append('<section class="section"><h2>计算依据</h2><div class="table-wrap"><table><tr><th>证据编号</th><th>计算值</th><th>方法与口径（代码给出）</th></tr>')
     for ref, metric in metrics.items():
         if ref not in sources:
             continue
-        parts.append('<tr id="'+anchor(ref)+'"><td>['+sources[ref]+'] '+h(ref.split('.metrics.',1)[1])+'</td><td>'+h(value(ref))+'</td><td>'+h(metric['method'])+'</td></tr>')
+        name = ref.rsplit('.metrics.', 1)[-1]
+        parts.append('<tr id="'+anchor(ref)+'"><td>['+sources[ref]+'] '+h(name)+'</td><td>'+h(metric_text(ref, metric))+'</td><td>'+h(metric['method'])+'</td></tr>')
     for ref in used_refs:
         if ref not in table_values:
             continue
         step_id, _, rest = ref.partition('.tables.')
         parts.append('<tr id="'+anchor(ref)+'"><td>['+sources[ref]+'] '+h(rest)+'</td><td>'+h(value(ref))+'</td><td>'+h(step_id+' 表格单元格')+'</td></tr>')
     parts.append('</table></div></section>')
+
+    # 统计口径自检：把 p 值指标、显著性引用与前提/校正/敏感性关键词检查固定展示出来。
+    corpus = ' '.join(source_texts)
+    if factor_steps:
+        # 天气因素报告由渲染器固定写出「p 值未做多重比较校正」，自检需计入该说明。
+        corpus += ' p 值未做多重比较校正'
+    p_items = [(ref, metric) for ref, metric in metrics.items()
+               if metric.get('value') is not None and _is_pvalue(ref.rsplit('.metrics.', 1)[-1], metric)]
+    sig_used = bool(_SIGNIFICANT_HINT.search(corpus))
+    if p_items or sig_used:
+        parts.append('<section class="section"><h2>统计口径自检</h2>')
+        if p_items:
+            parts.append('<p class="muted">本轮执行的 p 值类指标及正文引用情况：</p>'
+                         '<div class="table-wrap"><table><tr><th>指标</th><th>数值</th><th>正文/摘要引用</th></tr>')
+            for ref, metric in p_items:
+                name = ref.rsplit('.metrics.', 1)[-1]
+                cite = (f'<a class="citation" href="#{anchor(ref)}">[{sources[ref]}]</a>'
+                        if ref in sources else '未引用')
+                parts.append('<tr><td>'+h(name)+'</td><td>'+h(metric_text(ref, metric))+'</td><td>'+cite+'</td></tr>')
+            parts.append('</table></div>')
+        checks = []
+        if len(p_items) >= 2:
+            corrected = bool(re.search(r'多重比较|多重检验|校正|holm|bonferroni|fdr|multiple comparison|adjusted',
+                                       corpus, re.I))
+            checks.append(('多重比较校正',
+                           '正文已说明' if corrected else '本轮有多个 p 值指标，正文未说明多重比较校正；'
+                           '独立解释单个 p 值需谨慎'))
+        elif p_items:
+            checks.append(('多重比较校正', '仅 1 项 p 值指标，不涉及多重比较'))
+        checks.append(('方法前提/假设',
+                       '正文已说明' if re.search(r'前提|假设|残差|正态|独立性|自相关|样本量|'
+                                               r'assumption|normality|residual', corpus, re.I)
+                       else '正文未显式说明前提检查，需要结合解释边界阅读'))
+        checks.append(('阈值/窗口敏感性',
+                       '正文已说明' if re.search(r'敏感性|阈值|sensitivity|robustness|稳健性', corpus, re.I)
+                       else '正文未说明自定阈值或窗口的敏感性'))
+        parts.append('<ul class="selfcheck">'
+                     + ''.join(f'<li><strong>{h(key)}：</strong>{h(note)}</li>' for key, note in checks)
+                     + '</ul><p class="limit">以上为系统按指标名与文字关键词自动生成的口径提示，不替代统计判断。</p></section>')
     for step in factor_steps:
         output = step['result']
         rows = output['tables']['逐项因素判断']
@@ -232,17 +435,28 @@ def render_code_report(result, context, outdir):
     for review in trace['reviews']:
         if review.get('decision') == 'rejected':
             parts.append('<p>报告格式修正：'+h(review.get('reason'))+'</p>')
-    parts.append('</details></section><p class="notice">数值取自实际执行结果。正文结合模型解读和已登记的天气背景。天气机制用于解释可能性，因果判断需要额外观测与验证。</p>')
+    parts.append('</details></section><p class="notice">数值取自实际执行结果。正文结合模型解读与适用的领域背景。因果判断需要额外观测与验证。</p>')
     if context['scene'] == 'stock':
         parts.append('<p class="notice">收益和风险按输入价格口径计算，未自动保证复权正确。生成代码未自动通过旧流水线全部股票审计，需核查时间切分及未来信息泄漏。本报告不构成投资建议。</p>')
-    parts.append('<footer class="footer">运行编号：'+h(result.run_id)+'。模型代码、请求、反馈、计算结果保存在 code_analysis 目录。</footer></main></body></html>')
+    sha = ''
+    try:
+        sha = str(result.datasets[0].get('sha256', ''))[:12]
+    except (AttributeError, IndexError, KeyError, TypeError):
+        pass
+    generated = datetime.now().astimezone().strftime('%Y-%m-%d %H:%M')
+    footer_bits = [f'运行编号：{h(result.run_id)}', f'模型：{h(trace.get("model", "unknown"))}']
+    if sha:
+        footer_bits.append(f'数据 SHA1：{h(sha)}')
+    footer_bits.extend([f'报告版本：{h(REPORT_VERSION)}', f'生成时间：{h(generated)}'])
+    parts.append('<footer class="footer">'+' · '.join(footer_bits)
+                 + '。模型代码、请求、反馈、计算结果保存在 code_analysis 目录。</footer></main></body></html>')
     path = outdir/'report.html'
     path.write_text(''.join(parts), encoding='utf8')
     artifacts.append(Artifact(artifact_id='code_report_html', kind='report_html', path=str(path), title='研究分析图文报告'))
     return artifacts
 
 
-def _weather_factor_analysis(step, metrics, cited, figures, shown, aliases):
+def _weather_factor_analysis(step, metrics, cited, figures, shown, aliases, figure_no=None):
     from .factors import FACTOR_SUPPORT_RULE
 
     sid = step['id']
@@ -261,7 +475,8 @@ def _weather_factor_analysis(step, metrics, cited, figures, shown, aliases):
         cid = f'{sid}.chart{index}'
         if cid not in figures:
             continue
-        parts.append(f'<h4>{title}</h4>')
+        number = f'图 {figure_no[cid]} · ' if figure_no and cid in figure_no else ''
+        parts.append(f'<h4>{number}{title}</h4>')
         if cid in shown:
             parts.append(f'<p><a href="#{cid}">查看{h(figures[cid][0])}</a></p>')
         else:

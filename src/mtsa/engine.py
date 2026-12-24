@@ -46,7 +46,9 @@ from .models import (
     ErrorDetail,
     EventRecord,
 )
+from .scenarios import csi as csi_scene  # noqa: F401  注册适配器
 from .scenarios import financial as financial_scene  # noqa: F401  注册适配器
+from .scenarios import lottery as lottery_scene  # noqa: F401  注册适配器
 from .scenarios import stock as stock_scene  # noqa: F401  注册适配器
 from .scenarios import weather as weather_scene  # noqa: F401
 from .scenarios.base import ScenarioContext, detect_scene, get_adapter
@@ -141,12 +143,18 @@ def _sample_scale_warnings(clean, qrep, profile, plan) -> list[str]:
     if effective < 5000 and (not focused or analyses & {"test", "stationarity", "autocorr", "normality", "trend", "seasonal"}):
         detail = (f"每家实体约 {per} 期、共 {rows} 个时间点" if per and per != rows
                   else f"{rows} 行")
-        out.append(
-            f"样本量偏小：{detail}（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；"
-            "相关结论只能作探索性参考，不能当作稳定结论。"
-        )
+        if plan.scene_id == "lottery":
+            out.append(
+                f"样本量提示：{rows} 个开奖时间点（不足 5000）；频率/卡方与游程结论受样本量影响，"
+                "只能作探索性参考，未拒绝不等于证明均匀或随机。"
+            )
+        else:
+            out.append(
+                f"样本量偏小：{detail}（不足 5000），ADF/KPSS/STL 等检验在小样本下可能退化；"
+                "相关结论只能作探索性参考，不能当作稳定结论。"
+            )
     ta = profile.time_axis
-    if ta and ta.start and ta.end:
+    if ta and ta.start and ta.end and "seasonal" not in set(plan.not_supported or []):
         try:
             span_days = (datetime.fromisoformat(ta.end) - datetime.fromisoformat(ta.start)).total_seconds() / 86400.0
             if span_days < 60 and (not focused or analyses & {"seasonal", "spectrum"}):
@@ -526,7 +534,11 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         if request.planner == "llm" and plan_source == "rule" and getattr(planner,"last_error",None):
             return fail("PLANNER_UNAVAILABLE",planner.last_error)
         if plan_source in ("llm","cache"):
-            plan.parameters["question_focus"] = True
+            if plan.scene_id in ("csi", "lottery"):
+                # 新场景没有专项裁剪报告与词表：即使计划来源是模型，也按完整规则报告渲染。
+                plan.parameters["question_focus"] = False
+            else:
+                plan.parameters["question_focus"] = True
             usage=getattr(getattr(planner,"client",None),"usage_summary",None)
             if plan_source=="llm" and callable(usage):
                 planning_usage=usage()
@@ -630,6 +642,8 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     timer.run("clean_dataset", lambda: {"rows": len(clean.frame),
                                         "imputed": clean.imputed_cells,
                                         "unit_conversions": len(clean.unit_conversions)})
+    if plan.scene_id == "csi":
+        warnings.append("CSI 频谱与时频图仅使用各序列最长连续等间隔有效片段；不跨缺口插值，不能代表未覆盖时段。")
     if clean.frame.empty:
         return fail(ERR_EMPTY_NUMERIC_COLUMN, "清洗后数据集为空，无法继续分析")
     for msg in _sample_scale_warnings(clean, qrep, profile, plan):
@@ -847,6 +861,11 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
 
         # ---- 8. 统计检验 ----
         tests = stats_tests.run_stat_tests(clean, plan)
+        # 场景专属检验（可选钩子）：彩票的号码频率卡方、奇偶/区间分布、窗口同质性等。
+        # 与通用检验合并进同一张表，报告第 7 节与 needs 共用同一份 ctx.tests。
+        extra_tests_fn = getattr(adapter, "extra_tests", None)
+        if callable(extra_tests_fn):
+            tests = list(tests) + list(extra_tests_fn(clean, plan))
         timer.run("run_stat_tests", lambda: {"tests": len(tests)})
 
         # ---- 9. 异常与变化点 ----
@@ -857,9 +876,13 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
 
         # 计划里没选的检测项：这些小节一定是空的。必须显式说「没跑」，
         # 否则读者会把空当成零检出（与 agent 模式的 warnings 同一口径）。
-        omitted = [a for a in ("anomaly", "changepoint") if a not in plan.analyses]
+        # 场景显式标记 not_supported 的项（如彩票不做异常/变化点）不算漏跑，不告警。
+        _unsupported = set(plan.not_supported or [])
+        omitted = [a for a in ("anomaly", "changepoint")
+                   if a not in plan.analyses and a not in _unsupported]
         # 极值随 `anomaly` 一起产出，所以只有两者都没选时才算「没做」
-        if "extreme" not in plan.analyses and "anomaly" not in plan.analyses:
+        if ("extreme" not in plan.analyses and "anomaly" not in plan.analyses
+                and "extreme" not in _unsupported):
             omitted.append("extreme")
         if omitted:
             warnings.append(

@@ -14,7 +14,7 @@ CALLS = {
     'min', 'range', 'round', 'sorted', 'str', 'sum', 'zip', 'slice', 'set', 'tuple',
 }
 METHODS = set('''DataFrame Series concat to_numeric to_datetime Timedelta Timestamp
-    array arange linspace ones zeros column_stack stack concatenate asarray where
+    array arange linspace ones zeros zeros_like dot unwrap column_stack stack concatenate asarray where
     isnan isfinite nanmean nanstd nanmedian mean median std var min max sum abs sqrt
     log log1p exp sin cos diff quantile percentile nanquantile polyfit polyval corrcoef
     lstsq pearsonr spearmanr linregress ttest_ind mannwhitneyu chi2_contingency

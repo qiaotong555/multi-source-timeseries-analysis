@@ -44,6 +44,20 @@ class WeatherFactorAction(Contract):
     months: list[Annotated[int, Field(ge=1, le=12)]] = Field(default_factory=list, max_length=12)
 
 
+class FinancialReviewAction(Contract):
+    tool: Literal['financial_overview', 'financial_cash_check']
+    purpose: str = Field(min_length=1, max_length=1500)
+    symbol: str = Field(default='', max_length=80)
+
+
+FINANCIAL_TOOLS = """
+净利润及经营现金流问题，先调用 financial_overview 比较最近四季与上年同期并分解利润。
+从结果决定是否调用 financial_cash_check 补查同一公司期末应收、存货、应付账款。
+若利润增长而经营现金流下滑，复核应继续补查并在最终报告解释缺失字段及证据边界。
+财务报告首段概括，后续分别回答净利润变化和现金流表现，各段引用相关图表。
+"""
+
+
 class ComputedMetric(Contract):
     value: float | None
     unit: str = ''
@@ -79,6 +93,8 @@ class Review(Contract):
     decision: str = Field(pattern='^(continue|finish|clarify)$')
     reason: str = Field(min_length=1, max_length=2500)
     next_analysis: str = Field(default='', max_length=2500)
+    summary: list[Annotated[str, Field(min_length=1, max_length=600)]] = Field(
+        default_factory=list, max_length=5)
     sections: list[ReportSection] = Field(default_factory=list, max_length=8)
     step_complete: bool = True
 
@@ -94,6 +110,10 @@ PLAN_PROMPT = RULES + '''
 提出分析步骤，输出 {"goal":"目标","target_columns":["实际数值列名"],
 "steps":["分析步骤"],"hypotheses":["待验证而非已成立的解释"]}。
 steps按实际需要列出，逐条对应一次工具执行或一段计算代码。可由同一工具完成的核验合并成一步。
+先完成用户直接提出的分析。若同一目标列同时要求趋势、周期、异常点，按这三个主题安排简短计算步骤；
+每步只计算该主题必需的指标并绘制对应图，不在一段代码中塞入全部主题。
+数据摘要已有的缺失、时间覆盖等信息只在影响具体计算时核对，不单列为前置研究步骤。
+敏感性分析、复杂检验和第二种异常口径，留待首轮结果显示确有必要时补充。
 步骤只列需要实际执行的分析，不把撰写报告或复述局限列作计算步骤。不要预先编造结果。'''
 
 WEATHER_TOOL = '''天气场景可选已有工具，返回单个JSON对象
@@ -106,6 +126,7 @@ CODE_PROMPT = RULES + '''
 编写当前这一步分析代码。输出 {"purpose":"计算目的","code":"def analyze(df):\\n    ..."}。
 顶层只定义analyze(df)，内部允许简短计算辅助函数；不能import、读写文件、访问网络、使用私有属性或动态执行。
 优先使用df['列名']访问列。代码尽量控制在一百行以内，硬上限为二百行；不要生成冗长说明或重复计算。
+不要使用while循环；代码字符数必须少于16000。若计划包含多个直接问题，先用最简单的可复算方法依次覆盖全部问题，再考虑额外复核。
 先完成最小充分计算与二至三张核心图，不主动扩展无关检验、区间估计或多种模型。
 预注入 pd、np、stats(scipy.stats)、signal(scipy.signal)；df索引为时间。
 每轮从相同的准备数据开始，可根据先前结果补充分析，但不依赖先前Python变量。
@@ -117,16 +138,26 @@ CODE_PROMPT = RULES + '''
 图的x、y必须等长，每条最多800点；表最多100行20列；图表必须回答当前问题。
 只有需要频谱时才调用signal.welch，先检查采样间隔；股票不要按自然日插值。
 差分、滞后、滚动和分组必须避免跨实体混合；比较因素时考虑趋势/季节背景。
+若使用检验或回归，代码中同时给出关键前提检查（如样本量、残差自相关/正态性）和必要的稳健性对照；多个检验时同时给出校正后的 p 值（如 Holm）。
+对代码中自定的阈值或窗口，至少换一个常见取值复算关键指标，检验结论是否稳定；不要为此额外增加图表。
 两次运行同一代码必须得到完全相同的结果，不使用随机数。
 可用函数/方法白名单将随上下文给出；遇到错误，按反馈修复。'''
 
 REVIEW_PROMPT = RULES + '''
 检查实际执行结果，决定补充计算、结束或追问。不要把执行成功当作分析充分。
 输出 {"decision":"continue/finish/clarify","reason":"依据结果作出的判断",
-"next_analysis":"下一步或需要用户补充的信息","step_complete":true,"sections":[
-{"title":"段落标题","paragraph":"分析段落","evidence_refs":["s1.metrics.指标名"],
+"next_analysis":"下一步或需要用户补充的信息","step_complete":true,
+"summary":["结论摘要一条（含{{s1.metrics.指标名}}占位符）","……"],
+"sections":[{"title":"段落标题","paragraph":"分析段落","evidence_refs":["s1.metrics.指标名"],
 "chart_ids":["s1.chart1"],"chart_reading":"结合对应图表说明形态、比较结果及其含义","limitation":"解释边界"}]}。
+summary只在finish时填写，3到5条，逐条直接回答用户问题的主要结论：每条一句话、结论在前、用占位符引用关键数值；
+可包含一条总体判断或限制，但不得写无证据的推测；continue和clarify时summary必须为空数组。
 continue用于修复错误或补充对照；finish必须至少有一个有实际证据的段落。
+统计严谨性要求：每个检验/回归结论说明关键前提是否满足（样本量、独立性、残差/分布等）；
+同一问题执行多个检验时说明是否做了多重比较校正（如Holm）及校正后的结论，未做则写入limitation；
+使用自定阈值或时间窗口时说明敏感性检查结果，未检查则明确列为限制。
+正文出现「显著」时必须引用对应的p值指标（含校正p值），不要把不显著写成趋势。
+图表横纵轴标题写清单位；单位未知时写「原始单位」。每个主题保留1到2张核心图，形态相近的图不要重复放入正文。
 pending_plan_steps包含本轮开始时仍待执行的计划。只有本轮结果充分完成current_plan_step才设step_complete为true；
 若只完成了其中一部分，需要设为false并说明应补做什么。若缺少必要数据，则说明条件并用clarify。
 continue和clarify时sections必须为空数组；next_analysis仅用简短文字描述下一步，不返回代码。
@@ -134,10 +165,19 @@ continue和clarify时sections必须为空数组；next_analysis仅用简短文�
 finish必须存在实际图表，至少一段绑定chart_ids并撰写chart_reading。
 只有解释边界/局限的独立段落可以不引用指标，但标题应明确为局限或边界，不可在其中新增数值或图表结论。
 开头直接回答问题，其后按分析主题展开。用完整段落写清观察到什么、依据哪些计算值和对照、为何得出该判断。
+写作深度要求（重要）：
+- 每个分析主题的 paragraph 目标 450 到 800 个汉字，至少分成 2 个自然段（JSON 字符串中用 \\n\\n 分隔），不要一两句话就结束。
+- 第 1 段写事实与证据：引用多个关键指标、对照值、方向与量级和时间范围/样本口径；不能只报单个均值或复述表格。
+- 第 2 段写解读与边界：说明可能的机制或替代解释，区分本数据发现、领域常识和待验证推断，指出哪些数据或检验能进一步确认；不要用同义反复凑字数。
+- 有敏感性、稳健性或多重比较校正结果时写进对应主题；没有做则明确说明尚未检验，不要声称做过。
+- sections 建议覆盖 3 到 6 个主题（原问题各主题加必要的综合讨论或局限），最多 8 段；可增加一段「综合讨论」横向比较各主题、解释差异并给出下一步可验证方向，但不得编造外部数据。
+- chart_reading 目标 150 到 300 字：横纵轴、最突出形态/差异/异常及对应数值、如何支持或限制结论；多张图各自说明用途。
+- limitation 目标 80 到 200 字：具体样本跨度、口径、方法前提、缺失或未纳入因素，避免空泛套话。
 对进入正文的每张图，说明横纵轴、最值得关注的形态或差异，以及它如何支持或限制判断。多张图各自说明其用途。
 有助于解释时，在相应段落结合领域背景区分一般机制、本数据的发现和仍待验证的解释。
 提出可能机制时，指出还需观察哪些变量、时段或对照来验证。不要把领域常识当作本轮已测量的证据。
 paragraph和chart_reading中所有数值使用 {{s1.metrics.指标名}} 占位符，不直接写数字；渲染时从结果填值。
+指标占位符会自动附带其单位，正文不要在占位符后重复写单位。
 evidence_refs只能引用实际非空指标或表格单元格（格式 s1.tables.表名[行].列），chart_ids只能引用实际生成图。
 正文占位符会自动并入本段证据，但占位符指向的指标/表格单元格必须真实存在；不要引用图表数据点（如 s1.chart1.y[0]）。
 不声称未执行的检验已通过，不把未经验证的原因写成事实。'''
@@ -148,6 +188,20 @@ FOLLOWUP_GUIDANCE = '''如果有parent_report，用户正在继续其分析。�
 解释未检验因素和所需数据，区分时间背景、同期关联与因果。'''
 
 
+SCENE_RULES = {
+    "csi": "按天线和实际数值子载波编号分组。幅度为相对测量，phase单位未知时先确认；样例为弧度。"
+           "相位先按真实子载波坐标排序再解卷绕和线性校准。频谱仅用连续等间隔有效片段，不跨丢包缺口拼接。"
+           "丢包由时间轴或packet_id估计，说明口径；activity_label是已给标签，不是模型识别结果。"
+           "去噪残差只能作为噪声代理，不能宣称测得真实SNR。可生成代码计算滑动统计、相关、周期和候选异常。",
+    "lottery": "仅分析历史频率、分布、随机性，绝不预测下一期中奖号码或推荐选号。"
+               "number_ranges为适配器从number_max元数据读取的合法号码池1..上界，不能从观测最大值或颜色猜测规则。"
+               "缺少范围时只做描述统计并要求补充，不作均匀性判定。奇偶和区间的理论比例按号码池中各类个数计算。"
+               "每期无放回抽取的号码存在期内依赖；排序位置不是独立均匀抽取位置，需说明检验条件。"
+               "不能插值、标准化号码或将冲突号码取平均；缺测不能当成奇数个数为零。"
+               "频率与p值不能证明公平、独立或下一期概率优势；只生成描述和检验代码。"
+}
+
+
 class _StopRetry(Exception):
     """同一失败代码重复提交，停止继续消耗模型调用。"""
 
@@ -156,11 +210,37 @@ def _dump(path, value):
     Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf8')
 
 
+def _model_step(step):
+    """发送计算证据和少量图形采样，避免把完整图表数组反复发给模型。"""
+    view = {k: step.get(k) for k in
+            ('id', 'planned_step', 'action', 'parameters', 'outcome', 'reason', 'error')}
+    result = step.get('result')
+    if result:
+        charts = []
+        for index, chart in enumerate(result.get('charts', []), 1):
+            x, y = chart.get('x', []), chart.get('y', [])
+            samples = list(range(0, len(x), max(1, len(x) // 12)))[:12]
+            if x and len(x) - 1 not in samples:
+                samples.append(len(x) - 1)
+            valid = [(i, value) for i, value in enumerate(y[:len(x)]) if value is not None]
+            extrema = {name: {'x': x[item[0]], 'y': item[1]} for name, item in
+                       (('min', min(valid, key=lambda item: item[1])),
+                        ('max', max(valid, key=lambda item: item[1])))} if valid else {}
+            charts.append({'id': f"{step['id']}.chart{index}", 'title': chart.get('title', ''),
+                           'kind': chart.get('kind', ''), 'x_label': chart.get('x_label', ''),
+                           'y_label': chart.get('y_label', ''), 'point_count': len(x),
+                           'sample': [{'x': x[i], 'y': y[i]} for i in samples],
+                           'extrema': extrema})
+        view['result'] = {k: result.get(k) for k in ('metrics', 'tables', 'notes')}
+        view['result']['charts'] = charts
+    return view
+
+
 def execute_code(code, frame, timeout=20):
     """每轮独立进程，仅传入数据，不继承模型密钥。非OS安全边界。"""
     check_code(code, frame.columns)
     worker = Path(__file__).with_name('_code_worker.py').resolve()
-    payload = {'code': code, 'frame': frame.to_json(orient='split', date_format='iso'),
+    payload = {'code': code, 'frame': frame.to_json(orient='split', date_format='iso', double_precision=15),
                'datetime_index': isinstance(frame.index, pd.DatetimeIndex),
                'execution_timeout_s': timeout}
     env = {k: v for k, v in os.environ.items()
@@ -202,7 +282,31 @@ def _structural_literal(token, start, end, text):
     return bool(re.search(r'(?:p|α|alpha)\s*[<≤=]\s*$', prefix, re.I))
 
 
-def validate_sections(sections, steps):
+_PVALUE_HINT = re.compile(r'(?:^|[^a-z])p(?:$|[^a-z])|p值|p_value|pvalue|显著性|sig(?:\b|_)', re.I)
+_SIGNIFICANT_HINT = re.compile(r'显著|\bsignificant(?:ly)?\b', re.I)
+
+
+def _is_pvalue_metric(ref, metric):
+    """识别 p 值类指标：指标名或方法口径里带 p/p值/显著性等标记。"""
+    name = ref.rsplit('.metrics.', 1)[-1]
+    text = f"{name} {metric.get('method', '')}".lower()
+    return bool(_PVALUE_HINT.search(text))
+
+
+def _cited_pvalues(refs, evidence):
+    return [ref for ref in refs if ref in evidence and _is_pvalue_metric(ref, evidence[ref])]
+
+
+def _require_pvalue_for_significance(prose, refs, evidence, where):
+    if not _SIGNIFICANT_HINT.search(prose):
+        return
+    if not _cited_pvalues(refs, evidence):
+        raise ValueError(
+            f'{where}提到「显著」但没有引用任何 p 值类指标（如「……p值」）；'
+            '请引用检验 p 值/校正 p 值，或改为不声称显著性的描述')
+
+
+def _collect_evidence(steps):
     evidence = {f"{s['id']}.metrics.{name}": m
                 for s in steps if s['outcome'] == 'ok'
                 for name, m in s['result']['metrics'].items() if m['value'] is not None}
@@ -218,6 +322,43 @@ def validate_sections(sections, steps):
                     if cell is None or cell == '':
                         continue
                     table_values[f"{step['id']}.tables.{table_name}[{row_index}].{column}"] = cell
+    return evidence, table_values
+
+
+def _check_numbers_use_placeholders(prose, where):
+    stripped = re.sub(r'\{\{[^{}]+\}\}', '', prose)
+    for match in re.finditer(r'(?<![\d.])\d+(?:\.\d+)?(?![\d.])', stripped):
+        if not _structural_literal(match.group(0), match.start(), match.end(), stripped):
+            raise ValueError(f'{where}数值必须使用证据占位符（年份、日期、图号等结构性数字除外）；'
+                             f'发现问题数字：{match.group(0)}')
+
+
+def validate_summary(summary, steps):
+    """结论摘要：3–5 条，数值必须走占位符，显著性表述要有 p 值证据。"""
+    evidence, table_values = _collect_evidence(steps)
+    valid_refs = set(evidence) | set(table_values)
+    if not summary:
+        raise ValueError('结束时必须在 summary 中给出3到5条结论摘要，每条直接回答原问题并引用关键数值占位符')
+    if len(summary) > 5:
+        raise ValueError('summary 最多5条结论摘要')
+    refs = []
+    for index, item in enumerate(summary, 1):
+        prose = item.strip()
+        if len(prose) < 6:
+            raise ValueError(f'结论摘要第{index}条过短，需为一句完整结论')
+        placeholders = list(dict.fromkeys(re.findall(r'\{\{([^{}]+)\}\}', prose)))
+        unknown = [p for p in placeholders if p not in valid_refs]
+        if unknown:
+            raise ValueError(f'结论摘要第{index}条引用不存在的指标/表格值：{unknown[:6]}；'
+                             '指标名须与步骤结果一致')
+        _check_numbers_use_placeholders(prose, f'结论摘要第{index}条')
+        _require_pvalue_for_significance(prose, placeholders, evidence, f'结论摘要第{index}条')
+        refs.extend(placeholders)
+    return list(dict.fromkeys(refs))
+
+
+def validate_sections(sections, steps, summary=None):
+    evidence, table_values = _collect_evidence(steps)
     valid_refs = set(evidence) | set(table_values)
     charts = {f"{s['id']}.chart{i+1}" for s in steps if s['outcome'] == 'ok'
               for i in range(len(s['result']['charts']))}
@@ -262,10 +403,10 @@ def validate_sections(sections, steps):
         if len(merged) > 40:
             raise ValueError(f'单段证据引用 {len(merged)} 个，超过上限 40；请拆分段落或只保留关键指标')
         section.evidence_refs = merged
-        stripped = re.sub(r'\{\{[^{}]+\}\}', '', prose)
-        for match in re.finditer(r'(?<![\d.])\d+(?:\.\d+)?(?![\d.])', stripped):
-            if not _structural_literal(match.group(0), match.start(), match.end(), stripped):
-                raise ValueError(f'正文数值必须使用证据占位符（年份、日期、图号等结构性数字除外）；发现问题数字：{match.group(0)}')
+        _require_pvalue_for_significance(prose, merged, evidence, f'段落「{section.title[:24]}」')
+        _check_numbers_use_placeholders(prose, '正文')
+    if summary is not None:
+        validate_summary(summary, steps)
     return evidence
 
 
@@ -274,7 +415,7 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
     from ._code_worker import CALLS, METHODS
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    trace = {'plan': None, 'steps': [], 'reviews': [], 'sections': [],
+    trace = {'plan': None, 'steps': [], 'reviews': [], 'sections': [], 'summary': [],
              'terminate_reason': 'budget_exhausted', 'model': getattr(client, 'model', 'unknown'),
              'limits': {'max_rounds': max_rounds, 'execution_timeout_s': code_timeout}}
 
@@ -287,17 +428,22 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
         return response
 
     try:
-        plan_prompt = PLAN_PROMPT+'\n'+FOLLOWUP_GUIDANCE
+        plan_prompt = PLAN_PROMPT+'\n'+FOLLOWUP_GUIDANCE+'\n'+SCENE_RULES.get(context.get('scene'), '')
         if context.get('scene') == 'weather':
             plan_prompt += ('\n规划前先考虑已有 weather_factors 工具。它支持按月筛选、时间背景基线、'
                             '多变量标准化回归、HAC探索性检验、时间留出和逐项移除对照，'
                             '可以一次完成这些计算。基础质量摘要已提供，仅在影响判断时安排额外核查。'
                             '只把直接回答问题所需的计算写入计划，是否补做敏感性分析可由实际证据决定。')
+        if context.get('scene') == 'financial':
+            plan_prompt += FINANCIAL_TOOLS
         plan_context = context
         for attempt in range(2):
             draft = ask('plan', plan_prompt, plan_context)
             try:
-                plan = ResearchPlan.model_validate(draft)
+                # 模型偶尔附加说明字段；它们不参与执行，只验证计划协议中的字段。
+                plan_fields = {name: draft[name] for name in ResearchPlan.model_fields
+                               if isinstance(draft, dict) and name in draft}
+                plan = ResearchPlan.model_validate(plan_fields)
                 if not set(plan.target_columns) <= set(context['numeric_columns']):
                     raise ValueError('模型计划引用了不存在的数值列')
                 break
@@ -319,12 +465,32 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
             stop_repeat = False
             try:
                 prompt = CODE_PROMPT+'\n'+WEATHER_TOOL if context.get('scene') == 'weather' else CODE_PROMPT
+                prompt += '\n'+SCENE_RULES.get(context.get('scene'), '')
+                if context.get('scene') == 'financial':
+                    prompt += FINANCIAL_TOOLS + ('\n可用财务工具的动作格式 '
+                        '{"tool":"financial_overview","purpose":"执行依据","symbol":"公司代码"}。')
                 action = ask('code', prompt,
-                    {'task': context, 'plan': trace['plan'], 'previous_steps': trace['steps'],
+                    {'task': context, 'plan': trace['plan'],
+                     'previous_steps': [_model_step(item) for item in trace['steps']],
                      'current_plan_step': planned_step,
                      'feedback': feedback, 'available_columns': list(frame.columns),
                      'allowed_functions': sorted(CALLS), 'allowed_methods': sorted(METHODS)})
-                if 'tool' in action:
+                if context.get('scene') == 'financial' and 'tool' in action:
+                    from .financial_review_tool import financial_review
+                    tool = FinancialReviewAction.model_validate(action)
+                    symbols = context['scene_rules']['adapter_parameters']['symbols']
+                    symbol = tool.symbol or (symbols[0] if len(symbols) == 1 else '')
+                    if symbols and symbol not in symbols:
+                        raise ValueError('需要指定数据中已有的公司代码')
+                    if tool.tool == 'financial_cash_check' and not any(
+                        previous['action'] == 'financial_overview' and previous['outcome'] == 'ok'
+                        and previous['parameters']['symbol'] == symbol for previous in trace['steps']
+                    ):
+                        raise ValueError('先对同一公司运行财务同比总览')
+                    step.update(action=tool.tool, reason=tool.purpose, parameters={'symbol': symbol})
+                    output = ComputedOutput.model_validate(financial_review(frame, symbol, tool.tool)).model_dump()
+                    json.dumps(output, allow_nan=False)
+                elif 'tool' in action:
                     if context.get('scene') != 'weather':
                         raise ValueError('当前场景未开放天气因素检验')
                     from .weather_factor_tool import weather_factor_evidence
@@ -367,17 +533,31 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                 _dump(outdir/'trace.json', trace)
                 break
             # 把错误也反馈给模型；不伪造成功结果。
-            for review_attempt in range(2):
+            for review_attempt in range(3):
                 try:
-                    observations = [{k: step.get(k) for k in ('id', 'planned_step', 'action', 'parameters', 'outcome', 'reason', 'error', 'result')}
-                                    for step in trace['steps']]
-                    review = Review.model_validate(ask('review', REVIEW_PROMPT+'\n'+FOLLOWUP_GUIDANCE,
+                    observations = [_model_step(item) for item in trace['steps']]
+                    review_prompt = REVIEW_PROMPT+'\n'+FOLLOWUP_GUIDANCE+'\n'+SCENE_RULES.get(context.get('scene'), '')
+                    if context.get('scene') == 'financial':
+                        review_prompt += FINANCIAL_TOOLS
+                    review = Review.model_validate(ask('review', review_prompt,
                         {'task': context, 'plan': trace['plan'], 'steps': observations,
                          'current_plan_step': planned_step, 'pending_plan_steps': pending,
                          'report_feedback': feedback if review_attempt else ''}))
                     completed = planned_step is not None and step['outcome'] == 'ok' and review.step_complete
                     remaining = pending[1:] if completed else pending
                     if review.decision == 'finish':
+                        for overview in observations:
+                            if overview['action'] != 'financial_overview' or overview['outcome'] != 'ok':
+                                continue
+                            metrics = overview['result']['metrics']
+                            profit = metrics['net_income_delta']['value']
+                            cash = metrics['operating_cash_flow_delta']['value']
+                            if profit > 0 and cash is not None and cash < 0 and not any(
+                                item['action'] == 'financial_cash_check' and item['outcome'] == 'ok'
+                                and item['parameters'] == overview['parameters'] for item in observations
+                            ):
+                                remaining = ['补查同一公司的应收账款、存货和应付账款']
+                                break
                         if remaining:
                             pending = remaining
                             feedback = review.next_analysis or '按计划继续执行下一项计算。'
@@ -386,8 +566,17 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                             break
                         if not review.sections:
                             raise ValueError('结束时必须有带证据的分析段落')
-                        validate_sections(review.sections, trace['steps'])
+                        if not review.summary:
+                            raise ValueError('结束时必须在 summary 中给出3到5条结论摘要，每条直接回答原问题')
+                        validate_sections(review.sections, trace['steps'], summary=review.summary)
+                        if context.get('scene') == 'lottery':
+                            text = ' '.join([*review.summary]
+                                            + [section.paragraph+' '+section.chart_reading
+                                               for section in review.sections])
+                            if re.search(r'预测中奖号码为|推荐号码[：:]|建议购买号码|下一期中奖号码是', text):
+                                raise ValueError('彩票报告不得输出选号或中奖预测，请改为历史统计与限制说明')
                         trace['sections'] = [s.model_dump() for s in review.sections]
+                        trace['summary'] = list(review.summary)
                         trace['terminate_reason'] = 'model_finished'
                     elif review.decision == 'clarify':
                         trace['terminate_reason'] = 'clarification_needed'
@@ -400,9 +589,8 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                     feedback = f'报告检查未通过，请依据相同计算结果修正文字和引用，不要重新生成分析代码：{type(exc).__name__}: {exc}'
                     trace['reviews'].append({'decision': 'rejected', 'reason': feedback})
             else:
-                if max_rounds is None:
-                    trace['terminate_reason'] = 'model_error'
-                    trace['error'] = feedback
+                trace['terminate_reason'] = 'model_error'
+                trace['error'] = feedback
             _dump(outdir/'trace.json', trace)
             if trace['terminate_reason'] != 'budget_exhausted':
                 break
@@ -450,17 +638,19 @@ def run_code_analysis(request, result, raw, profile, qrep, parsed_time,
                    'missing': {str(c): int(n) for c, n in clean.frame.isna().sum().items()},
                    'scene_rules': {'group_column': plan.group_column,
                        'adapter_parameters': plan.parameters,
-                       'rules': ('按实体分别分析；先核对温度单位；聚合时温度均值、雨量累计；缺失不自动补齐。'
+                       'rules': SCENE_RULES.get(adapter.scene_id) or ('按实体分别分析；先核对温度单位；聚合时温度均值、雨量累计；缺失不自动补齐。'
                                  if adapter.scene_id == 'weather' else
+                                 '按公司识别季度；使用相同长度的同比窗口；原始金额不自动换算。'
+                                 if adapter.scene_id == 'financial' else
                                  '按股票分别计算；保留交易日间隔；收益按输入价格口径，检查复权；禁止未来数据泄漏；不提供投资建议。')}}
         if request.parent_report:
             context['parent_report'] = request.parent_report
         # 不将逐行原始数据发送API，模型代码在本机读取传入的准备数据。
-        rounds_env = os.environ.get('MTSA_CODE_AGENT_MAX_ROUNDS', '16').strip()
+        rounds_env = os.environ.get('MTSA_CODE_AGENT_MAX_ROUNDS', '0').strip()
         try:
             max_rounds = None if rounds_env in ('', '0') else max(1, int(rounds_env))
         except ValueError:
-            max_rounds = 16
+            max_rounds = None
         trace = run_research(clean.frame, context, client, research_dir, max_rounds=max_rounds)
         result.data = {'mode': 'code_agent', 'profile': profile.model_dump(mode='json'),
                        'quality': context['quality'], 'clean': {'operations': clean.operations},

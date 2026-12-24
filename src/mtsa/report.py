@@ -802,6 +802,20 @@ def render_report(
                      "或全部列有效样本不足；这是异常状态，不代表指标取值为 0）。")
     lines.append("")
 
+    # 5b) 场景专属章节（可选钩子）：CSI 信号质量/活动片段、彩票号码频率分布等。
+    # 天气/股票/财务不返回内容，章节与改动前逐字一致。
+    try:
+        from .scenarios.base import get_adapter
+        _adapter = get_adapter(ctx.plan.scene_id)
+    except KeyError:
+        _adapter = None
+    if _adapter is not None:
+        for _title, _sec_lines in _adapter.report_sections(ctx):
+            lines.append(_title)
+            lines.append("")
+            lines.extend(_sec_lines)
+            lines.append("")
+
     # 6) 频域（始终输出，保证章节编号连续；未执行要写明）
     lines.append("## 6. 频域分析")
     lines.append("")

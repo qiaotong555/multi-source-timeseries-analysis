@@ -72,6 +72,11 @@ RATIO_DIRECTION: dict[str, str] = {
 
 
 
+def net_income_effects(revenue, prior_revenue, margin, prior_margin):
+    """按先收入、后净利率的顺序拆解净利润变化。"""
+    return (revenue - prior_revenue) * prior_margin, revenue * (margin - prior_margin)
+
+
 def _lower_map(frame: pd.DataFrame) -> dict[str, str]:
     return {str(c).lower().replace(" ", "_"): str(c) for c in frame.columns}
 
@@ -491,8 +496,7 @@ class FinancialAdapter(ScenarioAdapter):
             if all(v is not None and math.isfinite(v)
                    for v in (R1, R0, N1, N0, m1, m0)):
                 d_ni = N1 - N0
-                rev_eff = (R1 - R0) * m0
-                ni_margin_eff = R1 * (m1 - m0)
+                rev_eff, ni_margin_eff = net_income_effects(R1, R0, m1, m0)
                 attr_pending += [
                     (sym, f"fin.ni_delta@{sym}", "净利润同比变化（TTM）", d_ni,
                      "百万美元", "difference", "NI(TTM) - NI(TTM, t-4)"),

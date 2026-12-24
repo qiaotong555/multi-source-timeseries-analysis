@@ -59,6 +59,7 @@ API 句柄是 `run_id`（形如 `api_1a2b3c4d`，本层生成，用来查状态�
 | `MTSA_API_WORKERS` | 2 | 并发执行的分析数（线程 + 子进程） |
 | `MTSA_API_QUEUE` | 32 | 排队上限，超过直接 429，不无限收 |
 | `MTSA_API_RUN_TIMEOUT` | 300 | 单次分析的硬超时秒数 |
+| `MTSA_CODE_AGENT_RUN_TIMEOUT` | 0 | 代码分析 Agent 的整任务超时；0 表示不强制截断，可在网页取消 |
 | `MTSA_API_MAX_UPLOAD_MB` | 50 | 上传文件大小上限 |
 | `MTSA_API_OUT` | `./artifacts/api` | 产物根目录（相对当前工作目录） |
 | `MTSA_API_DB` | `$MTSA_API_OUT/state.sqlite3` | 任务仓储；`off` 退回「重启即丢」 |
@@ -87,6 +88,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import run_analysis
 from .models import DEFAULT_SEED, AnalysisRequest
+from .run_comparison import RunComparison, compare_runs, summarize_run
 from .scenarios import stock as _stock        # noqa: F401  注册适配器
 from .scenarios import weather as _weather    # noqa: F401
 from .storage import RunStore
@@ -99,7 +101,7 @@ OUT_ROOT = os.path.abspath(os.environ.get("MTSA_API_OUT",
                                           os.path.join("artifacts", "api")))
 
 Mode = Literal["pipeline", "agent", "auto"]
-SceneId = Literal["weather", "stock"]
+SceneId = Literal["weather", "stock", "financial", "csi", "lottery"]
 ScopeMode = Literal["guided", "free"]
 
 # 「还占着并发槽」的状态。`cancel_requested` 也算：进程还没死，槽位没释放。
@@ -247,7 +249,8 @@ def _execute(app: FastAPI, run_id: str) -> None:
         req = AnalysisRequest(request_id=run_id, input_path=rec.input_path,
                               question=rec.question, output_dir=rec.out_dir,
                               mode=rec.mode, **rec.kwargs)
-        res = run_with_timeout(req, timeout_s=app.state.run_timeout,
+        timeout = app.state.code_agent_run_timeout if req.code_agent else app.state.run_timeout
+        res = run_with_timeout(req, timeout_s=timeout,
                                verbose=False, cancel_event=event)
         # 先算出终态，**最后**才写进 rec.status。轮询方以 status 为「可读」信号：
         # 先写状态再填 artifacts，会让它读到「succeeded 但产物为空」——全量并发跑时
@@ -371,6 +374,7 @@ def create_app(token: Optional[str] = None,
                    else int(os.environ.get("MTSA_API_QUEUE", "32")))
     run_timeout = (run_timeout if run_timeout is not None
                    else float(os.environ.get("MTSA_API_RUN_TIMEOUT", "300")))
+    code_agent_run_timeout = float(os.environ.get("MTSA_CODE_AGENT_RUN_TIMEOUT", "0"))
     max_upload_mb = (max_upload_mb if max_upload_mb is not None
                      else int(os.environ.get("MTSA_API_MAX_UPLOAD_MB", "50")))
     db_path = db_path if db_path is not None else os.environ.get("MTSA_API_DB", DEFAULT_DB)
@@ -418,6 +422,7 @@ def create_app(token: Optional[str] = None,
     app.state.lock = threading.Lock()
     app.state.queue_limit = max(1, queue_limit)
     app.state.run_timeout = run_timeout
+    app.state.code_agent_run_timeout = code_agent_run_timeout
     app.state.max_upload = max(1, max_upload_mb) * 1024 * 1024
 
     def require_token(request: Request,
@@ -486,6 +491,7 @@ def create_app(token: Optional[str] = None,
                                  question: str = Form(...),
                                  mode: Mode = Form("pipeline"),
                                  code_agent: bool = Form(False),
+                                 dataset_note: Optional[str] = Form(None, max_length=4000),
                                  scene_id: Optional[SceneId] = Form(None)) -> JSONResponse:
         name = os.path.basename((file.filename or "upload.csv").replace("\\", "/"))
         if not name or name in (".", "..") or name.startswith("."):
@@ -493,7 +499,7 @@ def create_app(token: Optional[str] = None,
                                       "message": "文件名不可用：%r" % file.filename})
         _check_capacity(app)
         rec = _new_run(input_path="", question=question, mode=mode,
-                       scene_id=scene_id, code_agent=code_agent)
+                       scene_id=scene_id, code_agent=code_agent, dataset_note=dataset_note)
         updir = os.path.join(OUT_ROOT, "uploads", rec.run_id)
         os.makedirs(updir, exist_ok=True)
         dest = os.path.join(updir, name)
@@ -585,6 +591,7 @@ def create_app(token: Optional[str] = None,
         recs = app.state.store.list_runs(status=status, limit=limit, offset=offset)
         items = [{
             "run_id": r.get("run_id"), "status": r.get("status"), "mode": r.get("mode"),
+            "scene_id": (r.get("kwargs") or {}).get("scene_id"),
             "question": (r.get("question") or "")[:80],
             "submitted_at": r.get("submitted_at"), "finished_at": r.get("finished_at"),
             "duration_s": r.get("duration_s"),
@@ -620,6 +627,25 @@ def create_app(token: Optional[str] = None,
                 "retention_days": app.state.retention_days,
             },
         }
+
+    @app.get("/api/v1/analyses/compare", dependencies=guard)
+    def compare_analyses(baseline: str, candidate: str) -> RunComparison:
+        if baseline == candidate:
+            raise HTTPException(422, '请选择两次不同的分析')
+        records = [_record(run_id) for run_id in (baseline, candidate)]
+        saved_results = []
+        for rec in records:
+            if rec.status != 'succeeded':
+                raise HTTPException(409, '只支持对比已完成的分析')
+            try:
+                saved_results.append(json.loads(Path(rec.out_dir, 'result.json').read_text(encoding='utf8')))
+            except (OSError, ValueError) as exc:
+                raise HTTPException(409, '已保存的结果无法读取') from exc
+        left, right = saved_results
+        left_summary, right_summary = (summarize_run(result, rec) for result, rec in zip(saved_results, records))
+        if not left_summary.scene or left_summary.scene != right_summary.scene:
+            raise HTTPException(409, '请选择同一场景的两次分析')
+        return compare_runs(left, right, left_summary, right_summary)
 
     @app.get("/api/v1/analyses/{run_id}", dependencies=guard)
     def get_status(run_id: str) -> dict[str, Any]:

@@ -26,6 +26,9 @@ UNIT_CONTINUITY_MAX = 0.25
 # 边界跳变至少是邻域典型步长的多少倍，才值得考虑「单位变化」。
 UNIT_JUMP_TYPICAL_MIN = 8.0
 TEMPERATURE_HINTS = ("temp", "tt_tu", "气温", "温度")
+# 角度列（相位/方向）：取值折叠在 (-π, π]，跨越 ±π 的相邻跳变是卷绕而不是量纲变化，
+# 也不适合用「中位数比值」判水平跳变；相位质量由场景的幅相校准单独评估。
+ANGLE_HINTS = ("phase", "相位", "angle", "角度", "orientation", "方向角")
 # 单个 issue 最多保留多少段可定位区间：防止缺测很多的列把报告撑大。
 MAX_ISSUE_RUNS = 20
 
@@ -77,6 +80,12 @@ def is_temperature_column(name: object) -> bool:
     """温度列才适用 °F→°C 判据；风速/降雨的量纲换算因子不同。"""
     low = str(name).lower()
     return any(h in low for h in TEMPERATURE_HINTS)
+
+
+def is_angle_column(name: object) -> bool:
+    """角度/相位列：卷绕跳变不是量纲变化，跳过水平跳变与疑似单位变化检测。"""
+    low = str(name).lower()
+    return any(h in low for h in ANGLE_HINTS)
 
 
 def _fahrenheit_step_evidence(values: np.ndarray, k: int, half_window: int = 6) -> bool:
@@ -254,9 +263,21 @@ def check_quality(
     columns = profile.numeric_columns or [
         c for c in frame.columns if pd.api.types.is_numeric_dtype(frame[c])
     ]
+    # 实体键：优先用 profiler 识别出的列组合（CSI 的 antenna×subcarrier、彩票的
+    # region×position 等）。多列组合时临时拼一个 __entity__ 列，后续按实体判重、
+    # 判跳变、找连续缺失都走这一列；不能退回 group_columns[0]。
+    entity_cols = [c for c in (getattr(profile, "entity_columns", None) or [])
+                   if c in frame.columns]
+    if not entity_cols:
+        entity_cols = [c for c in (profile.group_columns or []) if c in frame.columns][:1]
+    if len(entity_cols) > 1:
+        frame = frame.assign(__entity__=frame[entity_cols].astype(str).agg("/".join, axis=1))
+        entity_col = "__entity__"
+    else:
+        entity_col = entity_cols[0] if entity_cols else None
 
     # 1) 缺失：除了比率与总数，给出连续缺失段的起止与点数，便于对到原始数据。
-    missing_group = next((c for c in (profile.group_columns or []) if c in frame.columns), None)
+    missing_group = entity_col
     for c in columns:
         r = float(frame[c].isna().mean())
         missing_ratio[c] = round(r, 6)
@@ -289,7 +310,7 @@ def check_quality(
     dup_by_group: dict[str, int] = {}
     if profile.time_axis is not None:
         ta = profile.time_axis
-        group_col = next((c for c in (profile.group_columns or []) if c in frame.columns), None)
+        group_col = entity_col
         if group_col and parsed_time is not None:
             # 多实体共享时间轴：必须按 (实体, 时间) 判重，否则会把不同实体的
             # 同一时刻算成重复（R05 曾因此误报 17,568 条）。
@@ -357,12 +378,14 @@ def check_quality(
                 item["group"] = str(g["group"])
             gap_runs.append(item)
         gap_runs = gap_runs[:MAX_ISSUE_RUNS]
+        gap_sec = float(biggest["gap_seconds"])
+        gap_txt = f"{gap_sec:.1f}" if gap_sec < 10 else f"{gap_sec:.0f}"
         issues.append(QualityIssue(
             code="SAMPLING_GAP", severity="warn", count=gap_count,
             start=biggest["start"], end=biggest["end"],
             runs=gap_runs, run_count=gap_count,
             runs_truncated=gap_count > len(gap_runs),
-            detail=f"最大缺口 {biggest['gap_seconds']:.0f} 秒，预计缺失 {biggest['expected_missing']} 个采样点",
+            detail=f"最大缺口 {gap_txt} 秒，预计缺失 {biggest['expected_missing']} 个采样点",
         ))
 
     # 5) 异常值候选
@@ -380,13 +403,15 @@ def check_quality(
     # 6) 疑似单位变化 / 水平跳变
     # 两个前提：一是必须先按时间排序（否则在乱序数据上无意义）；
     # 二是多实体数据必须按分组分别检测（否则不同实体的序列交错会淹没跳变信号）。
-    group_col = profile.group_columns[0] if profile.group_columns else None
+    group_col = entity_col
     if group_col and group_col in frame.columns:
         series_plan = [(c, str(g), sub[c]) for g, sub in frame.groupby(group_col) for c in columns]
     else:
         series_plan = [(c, None, frame[c]) for c in columns]
 
     for c, gval, series in series_plan:
+        if is_angle_column(c):
+            continue
         is_temp = is_temperature_column(c)
         series_for_shift = series
         if parsed_time is not None and len(frame) > 1:

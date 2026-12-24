@@ -89,14 +89,34 @@ def runs_test(x: np.ndarray) -> tuple[float, float]:
 
 
 def chi_square_uniformity(x: np.ndarray, bins: int = 10) -> tuple[float, float, int]:
-    """卡方拟合优度检验：原假设为取值在观测区间上均匀分布。"""
+    """卡方拟合优度检验：原假设为取值在观测区间上均匀分布。
+
+    整数型小范围取值（如彩票号码 1..33）必须按每个区间内实际整数个数算期望频数：
+    等宽分箱下每箱包含的整数个数并不相等（3 个或 4 个），一律按 n/bins 当期望会把
+    离散均匀误判成偏离均匀。连续取值保持原口径（各箱期望相等）。
+    """
     if len(x) < bins * 5:
         return float("nan"), float("nan"), 0
-    counts, _ = np.histogram(x, bins=bins)
-    exp = counts.sum() / bins
+    counts, edges = np.histogram(x, bins=bins)
+    x = np.asarray(x, dtype=float)
+    is_integer = bool(np.all(np.isclose(x, np.round(x))))
+    span = float(np.nanmax(x) - np.nanmin(x)) if len(x) else 0.0
+    if is_integer and 2 <= span + 1 <= 1000:
+        support = np.arange(np.nanmin(x), np.nanmax(x) + 1, dtype=float)
+        per_bin = np.histogram(support, bins=edges)[0].astype(float)
+        total = per_bin.sum()
+        exp = counts.sum() * per_bin / total if total > 0 else np.zeros_like(per_bin)
+    else:
+        exp = np.full(len(counts), counts.sum() / bins, dtype=float)
+    keep = exp > 0
+    counts = counts[keep].astype(float)
+    exp = exp[keep]
+    if exp.size < 2:
+        return float("nan"), float("nan"), 0
     stat = float(((counts - exp) ** 2 / exp).sum())
-    p = float(1 - stats.chi2.cdf(stat, bins - 1))
-    return stat, p, bins - 1
+    dof = int(exp.size - 1)
+    p = float(1 - stats.chi2.cdf(stat, dof))
+    return stat, p, dof
 
 
 def apply_holm(rows: list[TestResultRow]) -> list[TestResultRow]:

@@ -5,7 +5,7 @@
 - 任务标识：`multi_source_timeseries_analysis`
 - 能力标识：`science.multi_source_timeseries_analysis`
 - 课题编号：12（AI for Science 类，S06）
-- 本项目只完成：输入带时间顺序的多源数据（当前支持天气主场景、股票、财务报表三个场景），自动识别数据结构，完成质量检查、预处理、量化指标计算、时域/频域分析、异常检测、统计检验和可视化，输出可复现的分析报告。三个场景均支持 `pipeline` 与 `agent` 两种模式（Agent 白名单按场景登记，见 `agent_runtime.AGENT_TOOLS_BY_SCENE`；财务仅 `compute_metrics` 与 `run_stat_tests` 两项）。
+- 本项目只完成：输入带时间顺序的多源数据（当前支持天气主场景、股票、财务报表、WiFi CSI、彩票五个场景），自动识别数据结构，完成质量检查、预处理、量化指标计算、时域/频域分析、异常检测、统计检验和可视化，输出可复现的分析报告。天气/股票/财务支持 `pipeline` 与 `agent` 两种模式（Agent 白名单按场景登记，见 `agent_runtime.AGENT_TOOLS_BY_SCENE`；财务仅 `compute_metrics` 与 `run_stat_tests` 两项）；CSI 与彩票支持固定流水线和代码分析 Agent（`--code-agent`）；不带代码分析开关的旧工具调度模式仍返回 `AGENT_SCENE_UNSUPPORTED`。
 - 不完成：通用聊天、跨系统规划、未经授权的外部操作、自动修改原始输入文件、提供真实投资建议或自动交易、预测彩票中奖号码。
 - 输入、输出、错误和证据必须结构化，经 Pydantic 校验后落盘。
 
