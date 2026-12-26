@@ -145,6 +145,9 @@ def render_html_report(result, outdir, filename='report.html'):
     parts.append('<section class="section prose"><h2>背景与数据说明</h2>' if stock_report else
                  '<section class="section prose"><div class="section-number">01 / DATA</div><h2>数据来源与分析口径</h2>')
     parts.extend(paragraph_html(p) for p in narrative['data_paragraphs'])
+    if data.get('weather_web'):
+        from .weather_web import render_html as render_weather_web_html
+        parts.append(render_weather_web_html(data['weather_web']))
     if stock_report and narrative['stock_paragraphs']:
         parts.append('<h3>理解收益、回撤和复权</h3>'
                      '<p>累计收益取决于区间起点与终点；最大回撤取决于途中先出现的高点和随后出现的低点。'

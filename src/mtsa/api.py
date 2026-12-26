@@ -164,6 +164,8 @@ class AnalysisIn(BaseModel):
     analyses: Optional[list[str]] = Field(
         default=None, description="显式指定分析项（如 [\"trend\",\"test\"]）；None=按计划层")
     question_focus: bool = False
+    # 天气场景联网检索（外部资料作为候选假设/参考，数值仍由本地计算）；None=研究模式默认开，False=显式关闭
+    web_search: bool | None = None
     forecast: bool = False
     forecast_horizon: Optional[int] = None
     agent_max_steps: int = 8
@@ -459,6 +461,7 @@ def create_app(token: Optional[str] = None,
                               seed=body.seed, param_overrides=body.param_overrides,
                               analyses=body.analyses,
                               question_focus=body.question_focus,
+                              web_search=body.web_search,
                               forecast=body.forecast,
                               forecast_horizon=body.forecast_horizon,
                               agent_max_steps=body.agent_max_steps,

@@ -3,7 +3,9 @@
 from pathlib import Path
 import json
 import os
+import re
 import secrets
+from datetime import date
 
 from fastapi import Header, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, Response
@@ -47,6 +49,64 @@ def create_web_app(token=None, **kwargs):
         if name and (root / 'fixtures' / name).is_file():
             return FileResponse(root / 'fixtures' / name, media_type='text/csv')
         raise HTTPException(404, '没有该场景的内置样例')
+
+    @app.get('/web/fetch-weather')
+    def fetch_weather_data(lat: float, lon: float, start: str, end: str, station: str = '',
+                           x_api_token: str = Header(default='', alias='X-API-Token')):
+        """网页端受控取数：按经纬度/日期下载 Open-Meteo 小时天气，返回 CSV 文本供上传分析。"""
+        authorize(x_api_token)
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise HTTPException(400, '经纬度超出范围')
+        try:
+            d0, d1 = date.fromisoformat(start), date.fromisoformat(end)
+        except ValueError:
+            raise HTTPException(400, '日期格式应为 YYYY-MM-DD') from None
+        if d1 < d0 or (d1 - d0).days > 366:
+            raise HTTPException(400, '日期范围无效：结束日期需不早于起始日期，单次最多约一年')
+        alias = re.sub(r'[^A-Za-z0-9_-]', '', station or '')[:24] or f'{lat:.2f}_{lon:.2f}'.replace('.', 'p')
+        csv_path = root / 'artifacts' / 'web_fetch' / f'{alias}_{start}_{end}.csv'
+        try:
+            from .fetch_weather import fetch_weather
+            meta = fetch_weather(lat, lon, start, end, csv_path, station=station or alias)
+        except Exception as exc:
+            raise HTTPException(502, f'联网取数失败：{type(exc).__name__}: {exc}'[:300]) from None
+        units = '、'.join(f'{k}={v}' for k, v in (meta.get('hourly_units') or {}).items()
+                         if k in ('temperature_2m', 'relative_humidity_2m', 'surface_pressure',
+                                  'wind_speed_10m', 'precipitation'))
+        note = (f'Open-Meteo Archive API 抓取快照（{meta["station"]}，{start} 至 {end}，'
+                f'时区 {meta["timezone"]}；单位：{units or "见元数据"}；CSV SHA1 {meta["csv_sha1"][:12]}）。')
+        return {'filename': csv_path.name, 'csv': csv_path.read_text(encoding='utf-8-sig'),
+                'rows': meta['rows'], 'note': note, 'meta': meta}
+
+    @app.get('/web/fetch-stock')
+    def fetch_stock_data(symbol: str, start: str, end: str, adjust: str = 'qfq',
+                         x_api_token: str = Header(default='', alias='X-API-Token')):
+        """网页端受控取数：按股票代码/日期下载 A 股日线，返回 CSV 文本供上传分析。"""
+        authorize(x_api_token)
+        if adjust not in ('qfq', 'hfq', 'none'):
+            raise HTTPException(400, '复权方式仅支持 qfq、hfq、none')
+        try:
+            d0, d1 = date.fromisoformat(start), date.fromisoformat(end)
+        except ValueError:
+            raise HTTPException(400, '日期格式应为 YYYY-MM-DD') from None
+        if d1 < d0 or (d1 - d0).days > 7305:
+            raise HTTPException(400, '日期范围无效：结束日期需不早于起始日期，单次最多约 20 年')
+        alias = re.sub(r'[^A-Za-z0-9_-]', '', symbol or '')[:20]
+        if not alias:
+            raise HTTPException(400, '请填写股票代码')
+        csv_path = root / 'artifacts' / 'web_fetch' / f'stock_{alias}_{start}_{end}.csv'
+        try:
+            from .fetch_stock import fetch_stock
+            meta = fetch_stock(symbol, start, end, csv_path, adjust=adjust)
+        except ValueError as exc:
+            raise HTTPException(400, f'股票取数参数错误：{exc}'[:300]) from None
+        except Exception as exc:
+            raise HTTPException(502, f'联网取数失败：{type(exc).__name__}: {exc}'[:300]) from None
+        note = (f"腾讯证券行情接口 抓取快照（{meta['symbol']}，{start} 至 {end}，"
+                f"{meta['adjust_label']}；开高低收：元，成交量：股；CSV SHA1 {meta['csv_sha1'][:12]}）。"
+                f"{meta['price_note']}；{meta['disclaimer']}。")
+        return {'filename': csv_path.name, 'csv': csv_path.read_text(encoding='utf-8-sig'),
+                'rows': meta['rows'], 'note': note, 'meta': meta}
 
     @app.get('/web/example/result')
     def example_result(x_api_token: str = Header(default='', alias='X-API-Token')):

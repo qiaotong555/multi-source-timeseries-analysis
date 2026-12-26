@@ -500,6 +500,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     # ---- 4. 场景识别与计划 ----
     # 计划由「计划层」产出：有 LLM 配置且校验通过则用模型计划，否则回退规则计划。
     # 无论来源如何，节点 5 至 12 的执行逻辑完全一致，数值结论仍由代码产出。
+    web_block = None
     if replay_source is not None:
         # 重放不重新规划：使用记录里的计划快照，参数与目标列完全一致。
         plan_data = replay_source["plan"]
@@ -524,6 +525,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
         planner = build_planner(adapter, mode=request.planner)
         plan, plan_source = planner.plan(request.question, profile, qrep, adapter, raw.frame)
         from .question_focus import focus_stock_plan, focus_weather_plan
+        from . import weather_web
         decision = plan.parameters.get("planning_decision")
         if decision in ("clarify","unsupported","unavailable"):
             result.data = {"plan":plan.model_dump(mode="json")}
@@ -548,10 +550,41 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
             if plan.scene_id == "stock" and "stock_tasks" not in plan.parameters:
                 scoped = focus_stock_plan(plan,raw.frame)
                 plan.parameters["stock_tasks"] = scoped.parameters.get("stock_tasks",[])
-        elif request.question_focus:
+        elif request.question_focus or (request.web_search and plan.scene_id == "weather"
+                                        and weather_web.is_factor_question(request.question)):
             plan = focus_stock_plan(focus_weather_plan(plan, forecast=request.forecast), raw.frame)
         if plan.parameters.get("question_focus_error"):
             return fail(ERR_EMPTY_NUMERIC_COLUMN, plan.parameters["question_focus_error"])
+        # 天气场景联网检索（显式 --web-search）：先搜外部资料、抽取候选因素并与数据列对齐，
+        # 再把“已对齐”的候选送入因素检验；未覆盖因素只进报告清单，不参与计算。
+        if request.web_search and plan.scene_id == "weather":
+            web_block = weather_web.build_weather_web(
+                request.question, raw.frame,
+                target_col=plan.parameters.get("factor_target"),
+                outdir=outdir)
+            if "factors" in plan.analyses:
+                target = plan.parameters.get("factor_target")
+                chosen = [m for m in web_block.get("matched", [])
+                          if m.get("column") and m.get("column") != target][:5]
+                candidates = [m["column"] for m in chosen]
+                if candidates:
+                    plan.parameters["factor_candidates"] = candidates
+                    plan.parameters["hypotheses"] = [
+                        f"{m['factor']}可能与{web_block.get('target_name') or target}存在关联，"
+                        "需控制时间背景后检验" for m in chosen]
+                    if set(plan.analyses) <= {"factors"}:
+                        plan.target_columns = [target] + candidates
+                    web_block["analysis_candidates"] = candidates
+                    web_block["candidate_source"] = "检索候选因素（已与数据字段对齐）"
+                else:
+                    existing = list(plan.parameters.get("factor_candidates") or [])
+                    web_block["analysis_candidates"] = existing
+                    web_block["candidate_source"] = "检索因素在数据中无对应字段，沿用数据现有数值列作为候选"
+                    web_block.setdefault("notes", []).append(
+                        "检索得到的候选因素在上传数据中没有对应字段；因素分析改用数据现有数值列，"
+                        "未覆盖因素见清单，不能写成“本数据发现”。")
+                    if existing and set(plan.analyses) <= {"factors"}:
+                        plan.target_columns = [target] + existing
         plan.scene_confidence = round(float(confidence), 4)
         plan.plan_source = plan_source
         if getattr(planner, "last_error", None):
@@ -1041,6 +1074,9 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     # 数据说明：给了才写，没给时 datasets[0] 的字段集合与改动前完全一致。
     if request.dataset_note:
         dataset_info["dataset_note"] = request.dataset_note
+    # 天气联网检索（--web-search）：只在显式开启且场景为天气时出现。
+    if web_block is not None:
+        dataset_info["weather_web"] = web_block
     # 行业分组（#75）：给了映射才有这两个键；不给时报告与数据集字段集不变。
     if industry_block is not None:
         dataset_info["industry"] = industry_block
@@ -1178,6 +1214,7 @@ def _run_analysis_impl(request: AnalysisRequest, verbose: bool, run_id: str,
     data = {
         **evidence_view,
         **({"forecast": forecast_res} if forecast_res is not None else {}),
+        **({"weather_web": web_block} if web_block is not None else {}),
         **({"verify": verify_block} if verify_block else {}),
         **({"explore": [explore_res]} if explore_res is not None else {}),
         "review": review_block,

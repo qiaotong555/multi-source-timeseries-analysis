@@ -124,3 +124,16 @@ def test_significant_claim_requires_pvalue_evidence():
     ok = dict(base)
     ok['paragraph'] = '温度变化显著（p 值 {{s1.metrics.趋势检验p值}}），均值为 {{s1.metrics.均温}}。'
     validate_sections([ReportSection.model_validate(ok)], [step])
+
+
+def test_report_separates_background_findings_and_unverified_explanations(tmp_path):
+    answer = _finish()
+    answer["domain_background"] = "背景：湿度与辐射收支有关。[w1:1]"
+    answer["unverified_explanations"] = "云量可能影响温度，但数据缺少云量，尚未验证。"
+    trace = _run(tmp_path, answer)
+    html = _report(trace, tmp_path)
+    assert "领域背景（外部资料与一般机制）" in html
+    assert "背景：湿度与辐射收支有关。" in html
+    assert "尚未验证的解释与验证方向" in html
+    assert "数据缺少云量" in html
+    assert trace["domain_background"] == answer["domain_background"]

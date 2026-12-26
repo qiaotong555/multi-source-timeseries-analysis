@@ -597,6 +597,9 @@ def render_report(
         info_rows.append(["数据说明", dataset_info["dataset_note"]])
     lines.append(_md_table(["项目", "取值"], info_rows))
     lines.append("")
+    if dataset_info.get("weather_web"):
+        from .weather_web import render_markdown
+        lines += render_markdown(dataset_info["weather_web"])
 
     # 2) 数据质量
     lines.append("## 2. 数据质量报告")
@@ -1350,6 +1353,7 @@ def write_repro_script(dataset_info: dict, outdir: str,
         imp = (str(dataset_info["industry_map_path"]).replace("\\", "\\\\")
                .replace('"', '\\"'))
         industry_args = '\n        "--industry-map", r"%s",' % imp
+    web_args = '\n        "--web-search",' if dataset_info.get("weather_web") else ""
     content = f'''# -*- coding: utf-8 -*-
 """复现脚本：与本次运行完全相同的参数。"""
 import sys, os
@@ -1363,7 +1367,7 @@ if __name__ == "__main__":
         "--scene", "{dataset_info.get("scene_id")}",
         "--input", r"{dataset_info.get("input_path")}",
         "--question", "{dataset_info.get("question")}",
-        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}{analyses_args}{industry_args}
+        "--seed", "{dataset_info.get("seed")}",{planner_args}{mode_args}{forecast_args}{note_args}{analyses_args}{industry_args}{web_args}
     ]
     raise SystemExit(main())
 '''

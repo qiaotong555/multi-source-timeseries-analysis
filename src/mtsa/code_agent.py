@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ._code_worker import check_code
 from .llm_client import client_from_env
+from . import agent_web
 from .models import Artifact, Conclusion, ErrorDetail, Evidence, MetricRow
 
 
@@ -29,11 +30,14 @@ class ResearchPlan(Contract):
     target_columns: list[str] = Field(min_length=1, max_length=20)
     steps: list[str] = Field(min_length=1)
     hypotheses: list[str] = Field(default_factory=list)
+    # 模型判断需要补充外部方法/定义/背景时给出的检索词；不需要时留空，由系统代执行。
+    search_queries: list[Annotated[str, Field(min_length=2, max_length=200)]] = Field(
+        default_factory=list, max_length=3)
 
 
 class GeneratedCode(Contract):
     purpose: str = Field(min_length=1, max_length=1500)
-    code: str = Field(min_length=1, max_length=16000)
+    code: str = Field(min_length=1, max_length=24000)
 
 
 class WeatherFactorAction(Contract):
@@ -42,6 +46,46 @@ class WeatherFactorAction(Contract):
     target: str
     candidates: list[str] = Field(min_length=1, max_length=5)
     months: list[Annotated[int, Field(ge=1, le=12)]] = Field(default_factory=list, max_length=12)
+
+
+class WebSearchAction(Contract):
+    tool: Literal['web_search']
+    purpose: str = Field(min_length=1, max_length=1500)
+    query: str = Field(min_length=2, max_length=200)
+    max_results: int = Field(default=6, ge=1, le=10)
+
+
+WEB_SEARCH_TOOL = '''遇到需要外部知识、方法选择、判定标准或指标定义时，应先用 web_search 补充资料，再写代码。
+只输出检索动作，不写代码：
+{"tool":"web_search","purpose":"需要补充什么","query":"2到80字检索词","max_results":6}
+系统执行后会把结果放入 web_search_history，再由你决定继续检索、调用工具或给出分析代码。
+先检查标题和摘要是否真正支持当前问题：城市天气预报、词典或仅出现同名关键词不构成机制与方法依据。资料不相关时缩小检索词补搜；仍不可用则报告资料不足，不引用它们证明背景。
+检索资料只作候选知识、方法和背景参考，不能作为数据证据；不得把网页中的数值写成指标或结论，也不得编造未出现的来源。
+同一检索词不要重复请求；剩余可用检索次数：{remaining}。'''
+
+STOCK_WEB_RULES = '''股票场景的联网检索只用于核对交易规则、复权口径、行业与公司背景以及分析方法等公开知识。
+检索结果不是行情数据，不能作为收益、波动、回撤、量价或回测的数值证据；不得把检索中晚于分析时点的信息带入回测或结论，
+不得给出买卖建议、目标价或价格预测。若引用公司公告或行业事件等时效信息，须注明信息日期，只作背景并写入限制说明。'''
+
+FINANCIAL_WEB_RULES = '''财务报表场景的联网检索只用于核对会计准则、指标定义（如 TTM、同比、杜邦分解）、行业背景与分析方法。
+检索结果不能替代上传报表，也不能替代样本内同行中位数；不得用外部数据填补缺失报表字段，不得据此给出估值、评级或买卖建议。
+引用外部口径或行业资料时须注明来源与适用条件，外部金额和比率只作背景，不能写成数据证据。'''
+
+CSI_WEB_RULES = '''WiFi CSI 场景的联网检索只用于核对信号处理术语、相位解卷绕与校准、子载波相关、PCA、活动识别等公开方法与参数口径。
+检索结果不能替代 CSI 观测数据，不能把 activity_label 说成模型识别结果；不得把外部示例数值或经验阈值当作本数据证据。
+相位单位、噪声代理与频段口径仍需在报告中如实说明。'''
+
+LOTTERY_WEB_RULES = '''彩票场景的联网检索只用于玩法规则术语与统计方法定义（如卡方、游程、Ljung-Box 的适用前提）。
+禁止检索或引用预测中奖号码、推荐号码、选号技巧、杀号或投注建议类内容；不得用外部开奖数据补充样本；
+缺失的 number_max 合法号码池不能由检索结果代替。结论仍限于历史样本的分布与随机性检验，不证明公平也不构成预测。'''
+
+SCENE_WEB_RULES = {
+    'stock': STOCK_WEB_RULES,
+    'financial': FINANCIAL_WEB_RULES,
+    'csi': CSI_WEB_RULES,
+    'lottery': LOTTERY_WEB_RULES,
+}
+
 
 
 class FinancialReviewAction(Contract):
@@ -75,7 +119,7 @@ class ChartSpec(Contract):
 
 class ComputedOutput(Contract):
     metrics: dict[str, ComputedMetric] = Field(min_length=1, max_length=80)
-    tables: dict[str, list[dict]] = Field(default_factory=dict, max_length=5)
+    tables: dict[str, list[dict]] = Field(default_factory=dict, max_length=8)
     charts: list[ChartSpec] = Field(default_factory=list, max_length=6)
     notes: list[str] = Field(default_factory=list, max_length=15)
 
@@ -95,6 +139,8 @@ class Review(Contract):
     next_analysis: str = Field(default='', max_length=2500)
     summary: list[Annotated[str, Field(min_length=1, max_length=600)]] = Field(
         default_factory=list, max_length=5)
+    domain_background: str = Field(default='', max_length=6000)
+    unverified_explanations: str = Field(default='', max_length=6000)
     sections: list[ReportSection] = Field(default_factory=list, max_length=8)
     step_complete: bool = True
 
@@ -125,8 +171,9 @@ WEATHER_TOOL = '''天气场景可选已有工具，返回单个JSON对象
 CODE_PROMPT = RULES + '''
 编写当前这一步分析代码。输出 {"purpose":"计算目的","code":"def analyze(df):\\n    ..."}。
 顶层只定义analyze(df)，内部允许简短计算辅助函数；不能import、读写文件、访问网络、使用私有属性或动态执行。
-优先使用df['列名']访问列。代码尽量控制在一百行以内，硬上限为二百行；不要生成冗长说明或重复计算。
-不要使用while循环；代码字符数必须少于16000。若计划包含多个直接问题，先用最简单的可复算方法依次覆盖全部问题，再考虑额外复核。
+优先使用df['列名']访问列。代码尽量控制在一百二十行以内，硬上限为三百行；不要生成冗长说明或重复计算。
+不要使用while循环，也不要使用 lambda；需要自定义计算时写普通 for 循环或先新建列，聚合直接写 mean、std 等字面量名称。
+代码字符数必须少于24000。若计划包含多个直接问题，先用最简单的可复算方法依次覆盖全部问题，再考虑额外复核；若逻辑接近上限，留到下一步再算。
 先完成最小充分计算与二至三张核心图，不主动扩展无关检验、区间估计或多种模型。
 预注入 pd、np、stats(scipy.stats)、signal(scipy.signal)；df索引为时间。
 每轮从相同的准备数据开始，可根据先前结果补充分析，但不依赖先前Python变量。
@@ -174,7 +221,11 @@ finish必须存在实际图表，至少一段绑定chart_ids并撰写chart_readi
 - chart_reading 目标 150 到 300 字：横纵轴、最突出形态/差异/异常及对应数值、如何支持或限制结论；多张图各自说明用途。
 - limitation 目标 80 到 200 字：具体样本跨度、口径、方法前提、缺失或未纳入因素，避免空泛套话。
 对进入正文的每张图，说明横纵轴、最值得关注的形态或差异，以及它如何支持或限制判断。多张图各自说明其用途。
-有助于解释时，在相应段落结合领域背景区分一般机制、本数据的发现和仍待验证的解释。
+最终finish时额外返回domain_background和unverified_explanations两个字符串。
+domain_background用完整段落解释领域机制与方法前提，引用真实检索来源编号如[w1:1]（搜索编号:结果序号）；不得编造来源。检索失败或资料不相关须说明未取得可用资料，通用知识应注明未由本轮资料核实。
+sections只陈述本地计算支持的发现及图表解读，不将领域机制当成已验证原因。
+unverified_explanations用完整段落列出尚未验证的解释、缺少的观测字段与下一步验证办法；没有做过的检验不能声称通过。
+三个部分明确区分领域背景、数据实际发现、未验证解释。
 提出可能机制时，指出还需观察哪些变量、时段或对照来验证。不要把领域常识当作本轮已测量的证据。
 paragraph和chart_reading中所有数值使用 {{s1.metrics.指标名}} 占位符，不直接写数字；渲染时从结果填值。
 指标占位符会自动附带其单位，正文不要在占位符后重复写单位。
@@ -266,19 +317,27 @@ def execute_code(code, frame, timeout=20):
 
 def _structural_literal(token, start, end, text):
     """允许正文出现结构性数字（年份、日期、图号、样本折号、方法阈值），其余数字必须走占位符。"""
+    suffix2 = text[end:end + 4]
+    prefix = text[max(0, start - 8):start]
+    prefix_trim = prefix.rstrip()
     if '.' not in token:
         value = int(token)
         if 1900 <= value <= 2099 and len(token) == 4:
             return True
         if text[end:end + 1] == '%':
             return True
+        # 方法阈值写法：≥35℃、<30℃、连续3天、90百分位等，属于判定口径而非计算结果
+        if re.search(r'(?:≥|≤|>=|<=|>|<)\s*$', prefix_trim):
+            return True
+        if suffix2.startswith(('℃', '°C', '°c', '百分位', '分位')):
+            return True
+        if suffix2.startswith('天') and re.search(r'连续\s*$', prefix):
+            return True
         if value <= 31:            # 月份/日期/折/段 等小序号
             return True
-        prefix = text[max(0, start - 6):start]
         if re.search(r'(?:图|表|第|折|步|节|项|个|版|式|S)\s*$', prefix):
             return True
         return False
-    prefix = text[max(0, start - 8):start]
     return bool(re.search(r'(?:p|α|alpha)\s*[<≤=]\s*$', prefix, re.I))
 
 
@@ -415,9 +474,13 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
     from ._code_worker import CALLS, METHODS
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    trace = {'plan': None, 'steps': [], 'reviews': [], 'sections': [], 'summary': [],
+    opening = context.get('web_search') or {}
+    search_enabled = bool(opening.get('enabled'))
+    max_searches = int(opening.get('max_searches') or agent_web.max_searches()) if search_enabled else 0
+    trace = {'plan': None, 'steps': [], 'searches': [], 'reviews': [], 'sections': [], 'summary': [],
              'terminate_reason': 'budget_exhausted', 'model': getattr(client, 'model', 'unknown'),
-             'limits': {'max_rounds': max_rounds, 'execution_timeout_s': code_timeout}}
+             'limits': {'max_rounds': max_rounds, 'execution_timeout_s': code_timeout,
+                        'max_searches': max_searches if search_enabled else 0}}
 
     def ask(stage, system, payload):
         # 每次请求和返回均保存；这里只保存任务数据，不包含认证头。
@@ -436,6 +499,14 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                             '只把直接回答问题所需的计算写入计划，是否补做敏感性分析可由实际证据决定。')
         if context.get('scene') == 'financial':
             plan_prompt += FINANCIAL_TOOLS
+        if search_enabled:
+            plan_prompt += ('\n规划时可评估是否需要外部方法、判定标准、口径或背景知识：'
+                            '研究分析默认先检索一轮：在 search_queries 给出 1 条最相关的检索词（系统先检索并把来源摘要返回给你），'
+                            '检索词优先覆盖问题相关的领域背景、规则口径与方法前提。若检索后仍缺资料，结合计算结果决定是否继续调用 web_search；不要为增加篇幅重复搜索；'
+                            '检索资料只作背景参考，不能作为数据证据。')
+            scene_web_rules = SCENE_WEB_RULES.get(context.get('scene'))
+            if scene_web_rules:
+                plan_prompt += '\n' + scene_web_rules
         plan_context = context
         for attempt in range(2):
             draft = ask('plan', plan_prompt, plan_context)
@@ -452,9 +523,43 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                     raise
                 plan_context = {**context, 'plan_feedback': str(exc)[:1000]}
         trace['plan'] = plan.model_dump()
+        if not trace['plan'].get('search_queries'):
+            trace['plan'].pop('search_queries', None)
+        # 首轮使用模型检索词；模型遗漏时，以原始问题和场景构建可追踪检索词。
+        if search_enabled and not plan.search_queries:
+            scene_name = str(context.get('scene', ''))
+            fallback_topic = {'weather': '气象 天气 领域背景 分析方法',
+                              'stock': '股票 行情 背景 分析方法',
+                              'financial': '财务 报表 会计准则 指标口径 分析方法',
+                              'csi': 'WiFi CSI 信道状态信息 信号处理 分析方法',
+                              'lottery': '彩票 玩法规则 统计检验 方法定义'}.get(
+                                  scene_name, scene_name + ' 领域背景 分析方法')
+            plan.search_queries = [(str(context.get('question') or plan.goal)[:120]
+                                    + ' ' + fallback_topic)[:200]]
+        if search_enabled:
+            plan.search_queries = plan.search_queries[:1]
+            trace['plan']['search_queries'] = plan.search_queries
+        # 后续补搜由模型结合首次资料与计算结果决定。
+        if search_enabled and plan.search_queries:
+            for query in plan.search_queries:
+                if len(trace['searches']) >= max_searches:
+                    break
+                q = query.strip()
+                if len(q) < 2 or any(item['query'].lower() == q.lower() for item in trace['searches']):
+                    continue
+                block = agent_web.search(q, max_results=6, scene=context.get('scene'))
+                block.update({'id': f"w{len(trace['searches']) + 1}", 'purpose': '规划阶段检索',
+                              'max_results': 6})
+                trace['searches'].append(block)
+                _dump(outdir / f"web_search_{len(trace['searches']):02d}.json", block)
+            _dump(outdir / 'trace.json', trace)
         feedback = '请执行本轮指定的计划步骤，只选择能够完成该步骤的工具或代码。'
         pending = list(plan.steps)
-        while max_rounds is None or len(trace['steps']) < max_rounds:
+        action_guard = 0
+        action_limit = ((max_rounds if max_rounds is not None else (40 if search_enabled else 10**9))
+                        + max_searches + 4)
+        while (max_rounds is None or len(trace['steps']) < max_rounds) and action_guard < action_limit:
+            action_guard += 1
             index = len(trace['steps'])
             sid = f's{index+1}'
             step = {'id': sid, 'action': 'execute_analysis_code', 'outcome': 'error', 'result': None}
@@ -469,12 +574,39 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                 if context.get('scene') == 'financial':
                     prompt += FINANCIAL_TOOLS + ('\n可用财务工具的动作格式 '
                         '{"tool":"financial_overview","purpose":"执行依据","symbol":"公司代码"}。')
-                action = ask('code', prompt,
-                    {'task': context, 'plan': trace['plan'],
+                if search_enabled:
+                    scene_web_rules = SCENE_WEB_RULES.get(context.get('scene'))
+                    if scene_web_rules:
+                        prompt += '\n' + scene_web_rules
+                    prompt += '\n' + WEB_SEARCH_TOOL.replace(
+                        '{remaining}', str(max(0, max_searches - len(trace['searches']))))
+                code_payload = {'task': context, 'plan': trace['plan'],
                      'previous_steps': [_model_step(item) for item in trace['steps']],
                      'current_plan_step': planned_step,
                      'feedback': feedback, 'available_columns': list(frame.columns),
-                     'allowed_functions': sorted(CALLS), 'allowed_methods': sorted(METHODS)})
+                     'allowed_functions': sorted(CALLS), 'allowed_methods': sorted(METHODS)}
+                if search_enabled:
+                    code_payload['web_search_history'] = trace['searches']
+                action = ask('code', prompt, code_payload)
+                if isinstance(action, dict) and action.get('tool') == 'web_search':
+                    if not search_enabled:
+                        raise ValueError('当前场景未开放联网检索工具')
+                    wanted = WebSearchAction.model_validate(action)
+                    if len(trace['searches']) >= max_searches:
+                        raise ValueError(f'联网检索已达 {max_searches} 次上限，请基于已有检索结果继续分析或说明资料限制')
+                    if any(item['query'].lower() == wanted.query.strip().lower() for item in trace['searches']):
+                        raise ValueError('该检索词已执行过，请直接使用已有结果，不要重复检索')
+                    block = agent_web.search(wanted.query, max_results=wanted.max_results, scene=context.get('scene'))
+                    block.update({'id': f"w{len(trace['searches']) + 1}", 'purpose': wanted.purpose,
+                                  'max_results': wanted.max_results})
+                    trace['searches'].append(block)
+                    _dump(outdir / f"web_search_{len(trace['searches']):02d}.json", block)
+                    _dump(outdir / 'trace.json', trace)
+                    feedback = (f'已完成第 {len(trace["searches"])} 次联网检索，结果见 web_search_history。'
+                                f'剩余检索次数 {max_searches - len(trace["searches"])}。'
+                                '请继续检索、调用已有工具或给出当前步骤的分析代码；'
+                                '检索资料只作参考，不得当作数据证据。')
+                    continue
                 if context.get('scene') == 'financial' and 'tool' in action:
                     from .financial_review_tool import financial_review
                     tool = FinancialReviewAction.model_validate(action)
@@ -539,10 +671,18 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                     review_prompt = REVIEW_PROMPT+'\n'+FOLLOWUP_GUIDANCE+'\n'+SCENE_RULES.get(context.get('scene'), '')
                     if context.get('scene') == 'financial':
                         review_prompt += FINANCIAL_TOOLS
-                    review = Review.model_validate(ask('review', review_prompt,
-                        {'task': context, 'plan': trace['plan'], 'steps': observations,
+                    if search_enabled:
+                        review_prompt += ('\n若本轮使用了 web_search_history 中的外部资料，只能作为方法或背景说明，'
+                                          '不得把网页中的数值写成结论；不得编造未检索到的来源。')
+                        scene_web_rules = SCENE_WEB_RULES.get(context.get('scene'))
+                        if scene_web_rules:
+                            review_prompt += '\n' + scene_web_rules
+                    review_payload = {'task': context, 'plan': trace['plan'], 'steps': observations,
                          'current_plan_step': planned_step, 'pending_plan_steps': pending,
-                         'report_feedback': feedback if review_attempt else ''}))
+                         'report_feedback': feedback if review_attempt else ''}
+                    if search_enabled:
+                        review_payload['web_search_history'] = trace['searches']
+                    review = Review.model_validate(ask('review', review_prompt, review_payload))
                     completed = planned_step is not None and step['outcome'] == 'ok' and review.step_complete
                     remaining = pending[1:] if completed else pending
                     if review.decision == 'finish':
@@ -575,6 +715,8 @@ def run_research(frame, context, client, outdir, max_rounds=None, code_timeout=2
                                                for section in review.sections])
                             if re.search(r'预测中奖号码为|推荐号码[：:]|建议购买号码|下一期中奖号码是', text):
                                 raise ValueError('彩票报告不得输出选号或中奖预测，请改为历史统计与限制说明')
+                        trace['domain_background'] = review.domain_background
+                        trace['unverified_explanations'] = review.unverified_explanations
                         trace['sections'] = [s.model_dump() for s in review.sections]
                         trace['summary'] = list(review.summary)
                         trace['terminate_reason'] = 'model_finished'
@@ -645,6 +787,13 @@ def run_code_analysis(request, result, raw, profile, qrep, parsed_time,
                                  '按股票分别计算；保留交易日间隔；收益按输入价格口径，检查复权；禁止未来数据泄漏；不提供投资建议。')}}
         if request.parent_report:
             context['parent_report'] = request.parent_report
+        # 联网检索由模型在分析过程中按需发起（工具调用），不在模型调用前预取固定结果。
+        context['web_search'] = {
+            'enabled': bool(request.web_search is not False and agent_web.is_enabled(adapter.scene_id)),
+            'max_searches': agent_web.max_searches(),
+            'note': ((agent_web.scene_note(adapter.scene_id) + ' ' if agent_web.scene_note(adapter.scene_id) else '')
+                     + '可在需要外部知识或方法参考时调用 web_search；检索只作背景参考，不能作为数据证据。'),
+        }
         # 不将逐行原始数据发送API，模型代码在本机读取传入的准备数据。
         rounds_env = os.environ.get('MTSA_CODE_AGENT_MAX_ROUNDS', '0').strip()
         try:
@@ -656,6 +805,12 @@ def run_code_analysis(request, result, raw, profile, qrep, parsed_time,
                        'quality': context['quality'], 'clean': {'operations': clean.operations},
                        'research': trace, 'metrics': [], 'scenario_metrics': [],
                        'plan': plan.model_dump(mode='json')}
+        if context['web_search']['enabled']:
+            result.data['agent_web'] = {'enabled': True,
+                'scene': adapter.scene_id,
+                'scene_note': agent_web.scene_note(adapter.scene_id),
+                'max_searches': context['web_search']['max_searches'],
+                'searches': trace.get('searches', [])}
         if request.parent_report:
             result.data['parent_report'] = request.parent_report
         if trace['plan']:

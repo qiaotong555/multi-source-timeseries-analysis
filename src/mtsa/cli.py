@@ -114,6 +114,9 @@ def _build_parser() -> argparse.ArgumentParser:
                         "不写产物、不运行检测器。用于确认分析目标是否正确")
     r.add_argument("--agent-max-steps", type=int, default=8, metavar="N",
                    help="Agent 模式最大决策步数，默认 8")
+    r.add_argument("--web-search", action=argparse.BooleanOptionalAction, default=None,
+                   help="天气/股票场景联网检索：搜索外部资料作背景或方法参考"
+                        "（天气/股票代码分析默认先搜一轮，--no-web-search关闭；外部资料不是本地计算证据）")
     r.add_argument("--focus", action="store_true",
                    help="专项裁剪：按问题关键词把天气/股票分析限制到目标列与分析项（默认关闭，"
                         "保持完整规则计划与既有评估口径）")
@@ -156,6 +159,35 @@ def _build_parser() -> argparse.ArgumentParser:
                    help=f"分析超时秒数，默认 {DEFAULT_TIMEOUT_S:.0f}；0 表示进程内直接执行")
 
     sub.add_parser("list-scenes", help="列出已注册场景")
+
+    f = sub.add_parser("fetch-weather",
+                       help="从 Open-Meteo 下载小时天气并落盘快照（可选直接分析）")
+    f.add_argument("--lat", type=float, required=True, help="纬度，如柏林 52.52")
+    f.add_argument("--lon", type=float, required=True, help="经度，如柏林 13.41")
+    f.add_argument("--start", required=True, metavar="YYYY-MM-DD", help="起始日期（含）")
+    f.add_argument("--end", required=True, metavar="YYYY-MM-DD", help="结束日期（含）")
+    f.add_argument("--station", default=None, help="站点标识，默认使用经纬度")
+    f.add_argument("--csv", default=None, help="输出 CSV 路径，默认 artifacts/fetch_weather/<站点>_<起>_<止>.csv")
+    f.add_argument("--timezone", default="Europe/Berlin", help="时区，默认 Europe/Berlin；可用 auto")
+    f.add_argument("--question", default=None, help="给定则下载完成后立即按该问题运行分析")
+    f.add_argument("--code-agent", action="store_true", help="配合 --question：使用代码分析 Agent")
+    f.add_argument("--output", default=None, help="配合 --question：分析产物目录")
+    f.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, metavar="SEC",
+                   help=f"分析超时秒数，默认 {DEFAULT_TIMEOUT_S:.0f}")
+
+    s = sub.add_parser("fetch-stock",
+                       help="从腾讯行情接口下载 A 股日线并落盘快照（可选直接分析）")
+    s.add_argument("--symbol", required=True, help="股票代码，如 600519、sh600519、sz000001")
+    s.add_argument("--start", required=True, metavar="YYYY-MM-DD", help="起始日期（含）")
+    s.add_argument("--end", required=True, metavar="YYYY-MM-DD", help="结束日期（含）")
+    s.add_argument("--adjust", default="qfq", choices=["qfq", "hfq", "none"],
+                   help="复权方式：qfq 前复权（默认）、hfq 后复权、none 不复权")
+    s.add_argument("--csv", default=None, help="输出 CSV 路径，默认 artifacts/fetch_stock/<代码>_<起>_<止>.csv")
+    s.add_argument("--question", default=None, help="给定则下载完成后立即按该问题运行分析")
+    s.add_argument("--code-agent", action="store_true", help="配合 --question：使用代码分析 Agent")
+    s.add_argument("--output", default=None, help="配合 --question：分析产物目录")
+    s.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, metavar="SEC",
+                   help=f"分析超时秒数，默认 {DEFAULT_TIMEOUT_S:.0f}")
     return p
 
 
@@ -232,6 +264,86 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{k}\t{ad.name}")
         return 0
 
+    if args.cmd == "fetch-weather":
+        from .fetch_weather import fetch_weather
+        csv_path = args.csv or os.path.join(
+            "artifacts", "fetch_weather",
+            f"{(args.station or f'{args.lat:.2f}_{args.lon:.2f}')}_{args.start}_{args.end}.csv")
+        try:
+            meta = fetch_weather(args.lat, args.lon, args.start, args.end, csv_path,
+                                 station=args.station, timezone=args.timezone)
+        except Exception as exc:
+            print(f"[WEATHER_FETCH_FAILED] {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(f"已下载：{meta['csv']}（{meta['rows']} 行；来源：{meta['source']}；许可：CC BY 4.0）")
+        print(f"快照元数据：{meta['meta_path']}")
+        if not args.question:
+            print(f'下一步：python -m mtsa.cli run --scene weather --input "{meta["csv"]}" '
+                  f'--question "分析气温的季节变化和日变化" --planner rule')
+            return 0
+        kinds = "、".join(f"{k}={v}" for k, v in (meta.get("hourly_units") or {}).items()
+                         if k in ("temperature_2m", "relative_humidity_2m", "surface_pressure",
+                                  "wind_speed_10m", "precipitation"))
+        note = (f"Open-Meteo Archive API 抓取快照（{meta['station']}，{args.start} 至 {args.end}，"
+                f"时区 {meta['timezone']}；单位：{kinds or '见 meta'}；来源与 SHA1 见 {meta['meta_path']}）。")
+        req = AnalysisRequest(request_id=f"fetch_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+                              input_path=meta["csv"], scene_id="weather", question=args.question,
+                              code_agent=args.code_agent, output_dir=args.output,
+                              dataset_note=note)
+        if args.timeout and args.timeout > 0:
+            result = run_with_timeout(req, timeout_s=args.timeout, verbose=False)
+        else:
+            result = run_analysis(req)
+        if result.status == "succeeded":
+            outdir = os.path.dirname(result.artifacts[0].path) if result.artifacts else req.output_dir
+            print(f"分析完成：run_id={result.run_id}  场景=weather  模式={(result.datasets[0].get('mode') if result.datasets else None)}")
+            print(f"产物目录：{os.path.abspath(outdir) if outdir else '—'}")
+            return 0
+        code = result.error.code if result.error else "FAILED"
+        msg = result.error.message if result.error else "分析失败"
+        print(f"[{code}] {msg}", file=sys.stderr)
+        return 1
+
+    if args.cmd == "fetch-stock":
+        from .fetch_stock import fetch_stock
+        csv_path = args.csv or os.path.join(
+            "artifacts", "fetch_stock", f"{args.symbol}_{args.start}_{args.end}.csv")
+        try:
+            meta = fetch_stock(args.symbol, args.start, args.end, csv_path,
+                               adjust=args.adjust)
+        except Exception as exc:
+            print(f"[STOCK_FETCH_FAILED] {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(f"已下载：{meta['csv']}（{meta['rows']} 行；{meta['symbol']}；"
+              f"{meta['adjust_label']}；来源：{meta['source']}）")
+        print(f"快照元数据：{meta['meta_path']}")
+        print(f"提示：{meta['price_note']}；{meta['disclaimer']}")
+        if not args.question:
+            print(f'下一步：python -m mtsa.cli run --scene stock --input "{meta["csv"]}" '
+                  f'--question "分析收益、回撤和波动" --planner rule')
+            return 0
+        note = (f"腾讯证券行情接口 抓取快照（{meta['symbol']}，{args.start} 至 {args.end}，"
+                f"{meta['adjust_label']}；开高低收单位：元，成交量单位：股；"
+                f"CSV SHA1 {meta['csv_sha1'][:12]}；来源与 SHA1 见 {meta['meta_path']}）。"
+                f"{meta['price_note']}；{meta['disclaimer']}。")
+        req = AnalysisRequest(request_id=f"fetch_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+                              input_path=meta["csv"], scene_id="stock", question=args.question,
+                              code_agent=args.code_agent, output_dir=args.output,
+                              dataset_note=note)
+        if args.timeout and args.timeout > 0:
+            result = run_with_timeout(req, timeout_s=args.timeout, verbose=False)
+        else:
+            result = run_analysis(req)
+        if result.status == "succeeded":
+            outdir = os.path.dirname(result.artifacts[0].path) if result.artifacts else req.output_dir
+            print(f"分析完成：run_id={result.run_id}  场景=stock  模式={(result.datasets[0].get('mode') if result.datasets else None)}")
+            print(f"产物目录：{os.path.abspath(outdir) if outdir else '—'}")
+            return 0
+        code = result.error.code if result.error else "FAILED"
+        msg = result.error.message if result.error else "分析失败"
+        print(f"[{code}] {msg}", file=sys.stderr)
+        return 1
+
     # 冲突先于 replay 解析判断：否则不存在的文件会先报 REPLAY_INVALID，掩盖真正原因
     if getattr(args, "dry_run", False) and args.replay:
         print("--dry-run 不能与 --replay 同时使用：重放的是已有轨迹，没有可确认的计划",
@@ -283,6 +395,7 @@ def main(argv: list[str] | None = None) -> int:
         explore=args.explore,
         replay_from=args.replay,
         question_focus=args.focus,
+        web_search=args.web_search,
         forecast=args.forecast,
         forecast_horizon=args.forecast_horizon,
     )

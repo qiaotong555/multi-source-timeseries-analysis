@@ -28,8 +28,11 @@ def render_focused_report(ctx, artifacts, conclusions, evidences, quality, datas
                   ["原始行数／清洗后行数", f"{dataset_info.get('row_count')}／{len(ctx.clean.frame)}"],
                   ["目标列", "、".join(ctx.plan.target_columns)],
                   ["运行模式", dataset_info.get("mode", "pipeline")],
-              ]), "",
-              "## 2. 针对问题的回答", ""]
+              ]), ""]
+    if dataset_info.get("weather_web"):
+        from .weather_web import render_markdown
+        lines += render_markdown(dataset_info["weather_web"])
+    lines += ["## 2. 针对问题的回答", ""]
     evmap = {e.evidence_id: e for e in evidences}
     if dataset_info.get("dataset_note"):
         from .report import _md_table

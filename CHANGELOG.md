@@ -1,8 +1,24 @@
 # 变更记录
+- **股票受控取数（2026-12-25）**：新增 `src/mtsa/fetch_stock.py`（腾讯证券行情接口 `web.ifzq.gtimg.cn/appstock/app/fqkline/get`，A 股日线，支持前/后/不复权，500 天分段请求 + 640 行截断保护 + 去重排序，成交量由手×100 换算为股）与 CLI `fetch-stock --symbol --start --end [--adjust qfq|hfq|none --csv --question --code-agent --output --timeout]`；写入 `timestamp,symbol,open,high,low,close,volume`（utf-8-sig）及 `.meta.json`（来源 URL、代码/交易所、复权口径、单位、分段原始响应 SHA1、CSV SHA1、免责声明）；支持 `--question` 直接串联股票分析。网页新增鉴权接口 `GET /web/fetch-stock?symbol&start&end&adjust`（上限约 20 年、非法代码/参数返回 400），`web.html` 股票场景新增折叠块“没有数据？从腾讯行情联网获取 A 股日线”。测试 `tests/test_fetch_stock.py` 与 `tests/test_web.py` 共 20 项通过；实测 600519 全年 242 行约 6 秒，流水线分析成功（累计收益 -6.97%、年化波动 30.19%、最大回撤 -29.70%）。
+- **网页端天气取数（2026-12-25）**：`src/mtsa/web.py` 新增鉴权接口 `GET /web/fetch-weather?lat&lon&start&end&station`：校验经纬度与日期范围（单次最多约一年），调用 `fetch_weather` 写快照并返回 `{filename,csv,rows,note,meta}`（note 含来源、单位与 CSV SHA1）；`src/mtsa/web.html` 天气场景下表单新增折叠块“没有数据？按经纬度从 Open-Meteo 联网获取”，填入经纬度/日期/站点后点击“下载并填入数据”，前端将其作为上传 CSV 填入“输入数据”，沿用原上传/分析流程（也可配合代码分析 Agent）。测试 `tests/test_web.py` 新增接口用例（鉴权、日期校验、返回内容），`tests/test_fetch_weather.py` 与 `test_web.py` 共 6 项通过；实测接口抓柏林 3 天返回 72 行。
+- **天气受控取数命令（2026-12-25）**：新增 `src/mtsa/fetch_weather.py` 与 CLI `fetch-weather`：输入经纬度/日期/时区，从 Open-Meteo Archive API 下载小时天气，字段映射为 `timestamp, station, temperature, humidity, pressure, wind_speed, rainfall`，写入 CSV（utf-8-sig）与同名 `.meta.json`（来源 URL、经纬度、时区、单位、行数、CSV/原始响应 SHA1、CC BY 4.0 许可）。支持 `--question` 直接串联分析（可配合 `--code-agent`），把数据说明带上来源与单位。测试 `tests/test_fetch_weather.py` 2 项通过；实测抓取柏林 3 天并自动完成固定流水线分析。取数由用户给参数、系统受控执行并留快照；模型不会自行决定位置或联网下载。
 
 版本号按语义化递增；**发布状态以 GitHub tag 与 PyPI 为准**——PyPI 上的 `mtsa-agent`
 已发布 **0.11.0**（2026-12-20）；0.7.0–0.10.0 未上传（当时缺发布令牌）。
 每个版本的能力边界与实测数字见 `README.md` 第 3、4 节，完整评估结论在 `evals/`。
+
+## 未发布 — 2026-12-25
+
+- **五场景联网检索补齐（2026-12-25）**：`agent_web.SUPPORTED_SCENES` 扩为 `weather/stock/financial/csi/lottery`，五个场景的代码分析 Agent 行为一致——默认在首个代码步骤前执行一次规划阶段检索（模型给 `search_queries` 取首条，否则按“问题 + 场景主题词”回退），之后模型可在执行阶段继续调用 `web_search` 补搜（默认上限 4，可用 `MTSA_CODE_AGENT_MAX_SEARCHES` 调整）；`--no-web-search` / `web_search=false` 关闭。新增 `FINANCIAL_WEB_RULES`/`CSI_WEB_RULES`/`LOTTERY_WEB_RULES` 注入规划、代码与复核提示：财务只作会计准则/口径/行业背景、不替代报表与样本内同行；CSI 只作信号处理方法参考、不替代观测与活动标签；彩票只作玩法规则与统计方法定义、缺失 `number_max` 不能由检索补，且 `agent_web.search` 对彩票禁止预测/选号类查询与结果；报告检索章节附带各场景说明。测试新增 13 项（五场景开关、新场景规则注入与默认首搜、彩票拦截、股票边界）；
+- **股票场景联网检索（2026-12-25 补充）**：`agent_web.SUPPORTED_SCENES` 增加 `stock`，行为与天气一致：默认先执行一次规划阶段检索（模型给 `search_queries` 取首条，缺失时按问题+股票场景词回退），之后模型可在代码阶段继续调用 `web_search` 补搜（上限 `MTSA_CODE_AGENT_MAX_SEARCHES`，默认 4）。Prompt 注入股票检索边界：仅用于交易规则、复权口径、行业/公司背景与方法参考，检索结果不是行情数据证据，不得引入未来信息、不得给出买卖建议或价格预测。报告“外部检索资料（模型按需检索）”章节带股票场景说明；`--no-web-search` / `web_search=false` 可关闭。
+- **代码分析 Agent 按需检索（2026-12-25）**：`--code-agent --web-search` 不再由引擎在调用模型前预取检索；模型在计划/写码过程中可主动输出 `{"tool":"web_search","purpose":...,"query":...,"max_results":6}`，系统执行搜索、过滤图片/视频、记录来源与摘要并写入 `code_analysis/web_search_*.json` 与 `trace.json → searches`，模型还可在计划中给出 `search_queries`（1–3 条），系统在代码阶段前代执行并写入 `web_search_history`；执行中仍可继续调用 `web_search`。结果经 `web_search_history` 返回模型继续决策。上限 `MTSA_CODE_AGENT_MAX_SEARCHES`（默认 4），同一检索词禁止重复；检索仅作候选知识/方法/背景参考，不作为数据证据。报告新增“外部检索资料（模型按需检索）”章节（可点击来源链接）；固定流水线预取逻辑保持不变。
+**天气场景联网检索（`--web-search`，仅 weather）**
+
+- **流程**：按问题联网搜索（默认移动 360 `m.so.com`，失败依次回退桌面 360、Bing RSS；都不可用或结果不相关时回退内置天气知识库）→ 从检索文本中抽取候选因素（当前词典覆盖 14 类气温影响因素）→ 与上传数据真实列对齐（已对齐 / 数据未覆盖 / 时间派生）→ 已对齐字段进入既有 `weather_factors` 因素检验（控制时间背景、时间留出、逐项移除）；未覆盖因素只列清单并提示补数据，不写成“本数据发现”。
+- **入口**：`weather_web.py`；`AnalysisRequest.web_search`、CLI `--web-search`、API `web_search` 字段；问题为“影响因素/为什么/原因”等且开启检索时自动做天气专项裁剪（目标变量+候选因素）。固定流水线与代码分析 Agent（`--code-agent`）均支持（代码分析路径把检索摘要放入模型上下文，报告追加外部检索章节）。
+- **留痕与报告**：检索词、来源标题/链接/摘要、获取时间、尝试的搜索源、因素证据与对齐结果保存在 `weather_web.json`（报告与 `result.json → data.weather_web`）；Markdown/HTML 报告新增“1b. 外部检索资料（天气场景）”章节；`reproduce.py` 在开启时带上 `--web-search`。外部检索只作候选假设/背景参考，数值结论仍由本地计算与检验得出。
+- **需求词表**：`needs.py` 新增天气/股票“因素分析”需求项，`question_focus.focus_weather_plan` 的因素关键词补充“因素”。
+- **测试**：新增 `tests/test_weather_web.py`（7 项：检索抽取、字段对齐、多站点同一实体、断网回退、一般性检索、固定流水线端到端、代码分析 Agent 端到端）；天气问题聚焦、因素分析、需求、报告、API、复现脚本、代码分析相关回归通过。真实联网示例见 `artifacts/weather_web_demo/`。
 
 ## 未发布 — 2026-12-23
 

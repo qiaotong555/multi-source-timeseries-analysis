@@ -36,3 +36,10 @@ def _offline_planner(monkeypatch):
     且结果随模型输出波动。需要测 LLM 的用例都显式传入 env dict，不受此影响。
     """
     monkeypatch.setenv("MTSA_PLANNER", "rule")
+
+
+@pytest.fixture(autouse=True)
+def _offline_web_search(monkeypatch):
+    """测试中不访问真实搜索源；需要搜索的用例通过 monkeypatch _search_web 注入。"""
+    monkeypatch.setenv("MTSA_SEARCH_PROVIDER", "off")
+    monkeypatch.setenv("MTSA_SEARCH_TIMEOUT", "1")

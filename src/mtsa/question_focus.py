@@ -37,7 +37,7 @@ def focus_weather_plan(plan: AnalysisPlan, *, forecast: bool = False) -> Analysi
         "seasonal": ("季节", "分解", "seasonal"),
         "volatility": ("波动", "volatility"),
         "test": ("统计检验", "statistical tests"),
-        "factors": ("为什么", "原因", "影响因素", "受哪些因素", "受什么影响", "因素影响"),
+        "factors": ("为什么", "原因", "影响因素", "受哪些因素", "受什么影响", "因素影响", "因素"),
     }
     analyses = [name for name, words in intents.items() if any(_mentions(question, w) for w in words)]
     if "自相关" in question and not any(w in question for w in ("互相关", "变量间", "之间")):

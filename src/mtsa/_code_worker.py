@@ -27,7 +27,9 @@ METHODS = set('''DataFrame Series concat to_numeric to_datetime Timedelta Timest
     add sub mul div join merge assign pivot_table melt drop duplicated drop_duplicates
     isin select_dtypes replace squeeze flatten reshape ravel repeat tile total_seconds append
     isocalendar
-    iterrows itertuples to_frame
+    iterrows itertuples to_frame to_series sort pop strftime date
+    DatetimeIndex date_range ones_like full full_like
+    kruskal f_oneway wilcoxon friedmanchisquare shapiro jarque_bera
     ceil floor trunc sign exp expm1 log10 log2 power square arctan2 isclose allclose
     delete
     nanmin nanmax nansum nanvar nanpercentile kendalltau theilslopes
@@ -35,9 +37,9 @@ METHODS = set('''DataFrame Series concat to_numeric to_datetime Timedelta Timest
     maximum minimum argmax argmin argsort eye diag triu tril
     sf cdf ppf isf pdf pmf t f norm chi2
 '''.split())
-ATTRS = METHODS | set('iloc loc index columns shape size empty dt hour day month year '
-                      'dayofweek dayofyear quarter week weekofyear isocalendar days_in_month '
-                      'days seconds total_seconds linalg statistic pvalue '
+ATTRS = METHODS | set('iloc loc index columns shape size empty dt hour minute second microsecond '
+                      'day month year dayofweek dayofyear quarter week weekofyear isocalendar '
+                      'days_in_month days seconds total_seconds linalg statistic pvalue '
                       'slope intercept rvalue stderr iloc name T real imag pi nan inf'.split())
 NODES = (
     ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Assign,
@@ -52,8 +54,8 @@ NODES = (
 
 
 def check_code(code, columns=()):
-    if len(code) > 16000 or len(code.splitlines()) > 200:
-        raise ValueError('代码上限为200行、16000字符')
+    if len(code) > 24000 or len(code.splitlines()) > 300:
+        raise ValueError('代码上限为300行、24000字符')
     tree = ast.parse(code)
     if len(tree.body) != 1 or not isinstance(tree.body[0], ast.FunctionDef):
         raise ValueError('只能定义一个 analyze(df) 函数')
@@ -177,7 +179,8 @@ def main():
     def library_import(name, globals=None, locals=None, fromlist=(), level=0):
         # NumPy/Pandas的部分日期/线性代数C扩展会从调用者builtins延迟导入。
         # 模型AST仍禁止import和任何私有名称，钩子仅支持计算库内部所需导入。
-        if name.split('.')[0] not in {'numpy', 'pandas', 'scipy', 'datetime', 'math'}:
+        if name.split('.')[0] not in {'numpy', 'pandas', 'scipy', 'datetime', 'math',
+                                      'time', 'calendar', 'collections', 'numbers', 'functools'}:
             raise ValueError(f'不允许计算库之外的导入：{name}')
         return builtins.__import__(name, globals, locals, fromlist, level)
     scope = {'__builtins__': {k: getattr(builtins, k) for k in CALLS},

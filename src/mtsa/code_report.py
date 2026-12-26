@@ -257,7 +257,16 @@ def render_code_report(result, context, outdir):
                      '<p>日照、云量、气团和站点条件都可能影响气温。以下机制为解读本次数据提供背景。</p>')
         for kind in weather_kinds:
             parts.append(f'<p><strong>{WEATHER_LABELS[kind]}</strong> {h(WEATHER_BACKGROUND[kind])}</p>')
+    if trace.get('domain_background'):
+        parts.append('<h3>领域背景（外部资料与一般机制）</h3><p>'
+                     + h(trace['domain_background']).replace('\n\n', '</p><p>') + '</p>')
     parts.append('</section>')
+    if result.data.get('weather_web'):
+        from .weather_web import render_html as render_weather_web_html
+        parts.append(render_weather_web_html(result.data['weather_web']))
+    if result.data.get('agent_web'):
+        from .agent_web import render_html as render_agent_web_html
+        parts.append(render_agent_web_html(result.data['agent_web']))
 
     def figure_block(cid):
         title, content = figures[cid]
@@ -311,6 +320,9 @@ def render_code_report(result, context, outdir):
                 parts.append('<p class="limit">'+h(note)+'</p>')
     if sections or factor_steps:
         parts.append('</section>')
+    if trace.get('unverified_explanations'):
+        parts.append('<section class="section prose"><h2>尚未验证的解释与验证方向</h2><p>'
+                     + h(trace['unverified_explanations']).replace('\n\n', '</p><p>') + '</p></section>')
     unreferenced = [(cid, figures[cid]) for cid in figures if cid not in shown]
     if unreferenced:
         parts.append('<details class="section"><summary>其他计算图（未纳入主结论）</summary><p class="limit">这些图是执行产物，尚未形成对应的文字分析，不作为本报告的主要回答。</p>')
